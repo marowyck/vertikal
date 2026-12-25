@@ -50,6 +50,8 @@ export interface TemplateDefinition<Data = unknown> {
   format: VideoFormat;
   schema: ZodType<Data>;
   example: unknown;
+  /** Optional, by language tag: the fields that replace those of `example` in the playground. */
+  examples?: Record<string, Partial<Data>>;
   /** Optional, by language tag. The playground falls back to the schema, in English. */
   translations?: Record<string, TemplateTexts>;
   media(data: Data): MediaManifest;

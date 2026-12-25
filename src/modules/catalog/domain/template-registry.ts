@@ -9,9 +9,11 @@ export class TemplateRegistry {
     for (const template of templates) {
       if (!TEMPLATE_ID.test(template.id)) throw new Error(`Invalid template id: "${template.id}"`);
       if (this.#templates.has(template.id)) throw new Error(`Duplicate template id: "${template.id}"`);
-      const example = template.schema.safeParse(template.example);
-      if (!example.success) {
-        throw new Error(`The example of template "${template.id}" does not match its schema: ${example.error.message}`);
+      for (const [language, changes] of [['default', {}], ...Object.entries(template.examples ?? {})] as const) {
+        const example = template.schema.safeParse({ ...(template.example as object), ...(changes as object) });
+        if (!example.success) {
+          throw new Error(`The ${language} example of template "${template.id}" does not match its schema: ${example.error.message}`);
+        }
       }
       this.#templates.set(template.id, template);
     }

@@ -6,7 +6,8 @@ import example from '../../templates/property-spotlight/example.json' with { typ
 import { formatArea, formatPrice } from '../../templates/property-spotlight/format.ts';
 import { pickCover } from '../../templates/property-spotlight/scenes/stage.ts';
 import { schema } from '../../templates/property-spotlight/schema.ts';
-import { loadTemplates } from '../../src/modules/catalog/index.ts';
+import { locales } from '../../web/i18n/index.ts';
+import { loadTemplates, TemplateRegistry } from '../../src/modules/catalog/index.ts';
 import { templateFields } from '../../src/modules/videos/index.ts';
 
 test('formats prices and areas', () => {
@@ -70,6 +71,12 @@ test('text on the client colour is always readable', () => {
 test('the cover is the photo that survives a vertical crop best', () => {
   expect(pickCover([{ width: 4000, height: 1000 }, { width: 1200, height: 2000 }, { width: 1800, height: 1200 }])).toBe(1);
   expect(pickCover([{ width: 1800, height: 1200 }, { width: 1800, height: 1200 }])).toBe(0);
+});
+
+test('every language of the site has its own example, and a bad one stops the start', async () => {
+  const template = (await loadTemplates()).find('property-spotlight')!;
+  expect(Object.keys(template.examples!).sort()).toEqual(locales.map((l) => l.tag).filter((tag) => tag !== 'pt-BR').sort());
+  expect(() => new TemplateRegistry([{ ...template, examples: { ja: { title: '家' } } }])).toThrow(/ja example/);
 });
 
 test('a translated template names every field, in every language it offers', async () => {

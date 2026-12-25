@@ -1,5 +1,6 @@
 import { defineTemplate } from '../../src/modules/catalog/index.ts';
 import example from './example.json' with { type: 'json' };
+import { examples } from './examples.ts';
 import { type PropertyData, schema } from './schema.ts';
 import { translations } from './translations.ts';
 
@@ -10,6 +11,7 @@ export default defineTemplate<PropertyData>({
   format: { width: 1080, height: 1920, fps: 30 },
   schema,
   example,
+  examples,
   translations,
   media: (data) => ({
     images: {

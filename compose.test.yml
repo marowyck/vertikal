@@ -19,7 +19,7 @@ services:
     image: vertikal-dev
     init: true
     working_dir: /app
-    volumes: ["./src:/app/src:ro", "./templates:/app/templates:ro", "./tests:/app/tests:ro", "./migrations:/app/migrations:ro", "./assets:/app/assets:ro", "./vitest.config.ts:/app/vitest.config.ts:ro"]
+    volumes: ["./src:/app/src:ro", "./templates:/app/templates:ro", "./tests:/app/tests:ro", "./web/i18n:/app/web/i18n:ro", "./migrations:/app/migrations:ro", "./assets:/app/assets:ro", "./vitest.config.ts:/app/vitest.config.ts:ro"]
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
