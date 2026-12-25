@@ -1,0 +1,20 @@
+import { defineTemplate } from '../../src/modules/catalog/index.ts';
+import example from './example.json' with { type: 'json' };
+import { type PropertyData, schema } from './schema.ts';
+
+export default defineTemplate<PropertyData>({
+  id: 'property-spotlight',
+  name: 'Property spotlight',
+  description: 'About 15 seconds for a real estate listing: cover, photo tour, features, price and agent contact.',
+  format: { width: 1080, height: 1920, fps: 30 },
+  schema,
+  example,
+  media: (data) => ({
+    images: {
+      ...Object.fromEntries(data.photos.map((url, index) => [`photo${index}`, url])),
+      ...(data.logoUrl ? { logo: data.logoUrl } : {}),
+    },
+    ...(data.musicUrl ? { audio: data.musicUrl } : {}),
+  }),
+  scenes: () => import('./scenes/index.ts'),
+});
