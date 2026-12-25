@@ -32,7 +32,7 @@ curl -X POST http://localhost:3400/v1/videos \
   }'
 ```
 
-On Windows, `curl` may damage accents typed on the command line. Save the JSON in a file and send it with `-d @request.json`.
+> On Windows, `curl` may damage accents typed on the command line. Save the JSON in a file and send it with `-d @request.json`.
 
 The answer comes at once, with status `202`. The video is now in the queue.
 
@@ -63,6 +63,8 @@ When the video is ready, the answer has two links:
 
 - `url`: the MP4.
 - `posterUrl`: a JPEG cover the same size as the video.
+
+[![The video this request makes](../../web/assets/media/en-product-offer.webp)](../../web/assets/media/en-product-offer.mp4)
 
 Both stop working at `urlExpiresAt`, one hour later by default. Ask again and you get fresh ones, or save the files on your side.
 

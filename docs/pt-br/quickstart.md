@@ -30,7 +30,7 @@ curl -X POST http://localhost:3400/v1/videos \
   }'
 ```
 
-No Windows, o `curl` pode estragar os acentos digitados na linha de comando. Salve o JSON em um arquivo e envie com `-d @pedido.json`.
+> No Windows, o `curl` pode estragar os acentos digitados na linha de comando. Salve o JSON em um arquivo e envie com `-d @pedido.json`.
 
 A resposta vem na hora, com status `202`. O vídeo já está na fila.
 
@@ -61,6 +61,8 @@ Com o vídeo pronto, a resposta traz dois links:
 
 - `url`: o MP4.
 - `posterUrl`: uma capa em JPEG, do tamanho do vídeo.
+
+[![O vídeo que este pedido gera](../../web/assets/media/pt-br-product-offer.webp)](../../web/assets/media/pt-br-product-offer.mp4)
 
 Os dois param de funcionar em `urlExpiresAt`, por padrão uma hora depois. Pergunte de novo e você recebe links novos, ou guarde os arquivos do seu lado.
 

@@ -4,6 +4,8 @@ Everything the API does for one person, without code. Open `/app` on the site an
 
 Whoever runs the service invites each client. If you have no account yet, ask them.
 
+![The list of videos in the panel](../../web/assets/panel/en.webp)
+
 ## Make a video
 
 Choose **New video**, a template and a format, and fill in the form. **Preview** shows every scene without using your month. What you type is kept in that tab until you make the video.

@@ -2,6 +2,8 @@
 
 Veja cada cena como imagem antes de gerar o vídeo. A prévia responde no próprio pedido, não gasta o limite do mês e não guarda nada.
 
+![Cena 1](../../web/assets/docs/pt-br/job-opening-45-1.webp) ![Cena 2](../../web/assets/docs/pt-br/job-opening-45-2.webp) ![Cena 3](../../web/assets/docs/pt-br/job-opening-45-3.webp) ![Cena 4](../../web/assets/docs/pt-br/job-opening-45-4.webp)
+
 ```bash
 curl -X POST http://localhost:3400/v1/previews \
   -H "Authorization: Bearer $VERTIKAL_KEY" \

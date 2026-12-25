@@ -23,7 +23,7 @@ await rm(dist, { recursive: true, force: true });
 await cp(join(root, 'assets'), join(dist, 'assets'), { recursive: true });
 const options: BuildOptions = { outdir: join(dist, 'assets'), entryNames: '[name]', bundle: true, format: 'esm', minify: true, target: 'es2022', external: ['/assets/*'], logLevel: 'warning' };
 await build({
-  ...options, entryPoints: ['client/landing.ts', 'client/playground.ts', 'client/docs.ts', 'client/legal.ts', 'client/enter.ts', 'styles/base.css', 'styles/landing.css', 'styles/playground.css', 'styles/panel.css', 'styles/docs.css'].map((f) => join(root, f)),
+  ...options, entryPoints: ['client/landing.ts', 'client/playground.ts', 'client/docs.ts', 'client/legal.ts', 'client/reference.ts', 'client/enter.ts', 'styles/base.css', 'styles/landing.css', 'styles/playground.css', 'styles/panel.css', 'styles/docs.css', 'styles/reference.css'].map((f) => join(root, f)),
 });
 // The panels are split, so that what reads Excel files only loads when it is needed.
 await build({ ...options, entryPoints: [join(root, 'client/app.ts'), join(root, 'client/admin.ts')], splitting: true, chunkNames: '[name]-[hash]' });

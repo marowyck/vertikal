@@ -43,8 +43,10 @@ export function highlight(code: string, language: string): string {
   return html + esc(code.slice(last));
 }
 
+const LANGUAGES: Record<string, string> = { bash: 'Terminal', sh: 'Terminal', json: 'JSON', js: 'JavaScript', ts: 'TypeScript', python: 'Python', php: 'PHP', http: 'HTTP', csv: 'CSV' };
+
 export const codeBlock = (code: string, language: string, copy: string, caption = '') =>
-  `<figure class="code-block"><figcaption>${esc(caption || language)}<button type="button" class="copy" hidden>${esc(copy)}</button></figcaption><pre tabindex="0"><code>${highlight(code.trimEnd(), language)}</code></pre></figure>`;
+  `<figure class="code-block"><figcaption>${esc(caption || (LANGUAGES[language] ?? language))}<button type="button" class="copy" hidden>${esc(copy)}</button></figcaption><pre tabindex="0"><code>${highlight(code.trimEnd(), language)}</code></pre></figure>`;
 
 /** Code kept in a real file, so that the guide shows what the tests run. */
 function included(root: string, path: string): string {
@@ -67,6 +69,11 @@ export function renderMarkdown(source: string, { root, hrefOf, copy }: MarkdownO
   let description = '';
   const plain = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   const note = (html: string) => { sections.at(-1)!.text += ` ${plain(html)}`; };
+  /** Pictures are written with their place in the repository, so that they also show where the files are read as they are. */
+  const asset = (href: string) => {
+    if (!href.startsWith('../../web/assets/')) throw new Error(`Pictures live in web/assets: ${href}`);
+    return href.slice('../../web'.length);
+  };
   const marked = new Marked({
     renderer: {
       heading({ tokens, depth }) {
@@ -83,6 +90,7 @@ export function renderMarkdown(source: string, { root, hrefOf, copy }: MarkdownO
       },
       paragraph({ tokens }) {
         const html = this.parser.parseInline(tokens);
+        if (/^(<(img|video)\b[^>]*>(<\/video>)?\s*)+$/.test(html)) return `<div class="shots">${html}</div>\n`;
         if (!description) description = plain(html);
         note(html);
         return `<p>${html}</p>\n`;
@@ -93,16 +101,25 @@ export function renderMarkdown(source: string, { root, hrefOf, copy }: MarkdownO
         return `<li>${html}</li>\n`;
       },
       table({ header, rows }) {
-        const cells = (row: typeof header, tag: string) => row.map((cell) => `<${tag}>${this.parser.parseInline(cell.tokens)}</${tag}>`).join('');
+        const cells = (row: typeof header, tag: string) => row.map((cell, i) => `<${tag}${tag === 'td' && i ? ` data-label="${esc(plain(this.parser.parseInline(header[i]!.tokens)))}"` : ''}>${this.parser.parseInline(cell.tokens)}</${tag}>`).join('');
         const body = rows.map((row) => `<tr>${cells(row, 'td')}</tr>`).join('');
         note(body.replaceAll('</td>', ' </td>'));
         return `<div class="table" tabindex="0"><table><thead><tr>${cells(header, 'th')}</tr></thead><tbody>${body}</tbody></table></div>\n`;
       },
       link({ href, tokens }) {
         const text = this.parser.parseInline(tokens);
+        // A picture that leads to a video is its cover.
+        const [cover] = tokens;
+        if (cover?.type === 'image' && href.endsWith('.mp4')) {
+          return `<video src="${esc(asset(href))}" poster="${esc(asset(cover.href))}" aria-label="${esc(cover.text)}" controls playsinline preload="none"></video>`;
+        }
         if (/^(https?:|#)/.test(href)) return `<a href="${esc(href)}">${text}</a>`;
         links.push(href);
         return `<a href="${esc(hrefOf(href))}">${text}</a>`;
+      },
+      image({ href, text }) {
+        const ratio = /-(916|45|11)-\d+\.webp$/.exec(href)?.[1];
+        return `<img src="${esc(asset(href))}" alt="${esc(text)}"${ratio ? ` class="r${ratio}" loading="lazy"` : ''}>`;
       },
       code({ text, lang = '' }) {
         const [language = 'text', option = ''] = lang.split(' ');

@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from '../docs/guide.ts';
 import { type Rendered, renderMarkdown } from '../docs/markdown.ts';
+import { insideOf } from './docs.ts';
 import { footer } from './footer.ts';
+import { iconSvg } from '../icons.ts';
 import { docsPath, esc, legalPath, page } from './html.ts';
 
 export const LEGAL_PAGES = ['terms', 'privacy', 'acceptable-use', 'data-processing'] as const;
@@ -69,7 +71,7 @@ export function legalPage(locale: LegalLocale, pages: LegalPage[], current: Lega
   </nav>
 </header>
 <div class="guide legal">
-  <details class="menu" open><summary>${esc(t.menu)}</summary><nav aria-label="${esc(t.menu)}"><h2>${esc(t.menu)}</h2><ul>${pages.map((p) => `<li><a href="${p.href}"${p === current ? ' aria-current="page"' : ''}>${esc(p.title)}</a></li>`).join('')}</ul></nav></details>
+  <details class="menu" open><summary>${iconSvg('menu')}<span>${esc(current.title)}</span></summary><nav aria-label="${esc(t.menu)}"><h2>${esc(t.menu)}</h2><ul>${pages.map((p) => `<li><a href="${p.href}"${p === current ? ' aria-current="page"' : ''}>${esc(p.title)}</a>${p === current ? insideOf(p) : ''}</li>`).join('')}</ul></nav></details>
   <main id="main">
     <article>
       <p class="updated">${esc(t.updated)} <time datetime="${LEGAL_UPDATED}">${date}</time></p>

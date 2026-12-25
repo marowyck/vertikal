@@ -74,8 +74,15 @@ export async function createServer(container: Container) {
   });
   const hasSite = existsSync(WEB_ROOT);
   await app.register(swaggerUi, {
-    routePrefix: '/docs/api', staticCSP: true, theme: { title: 'Vertikal API' },
-    ...(hasSite ? { logo: { type: 'image/png', content: await readFile(`${WEB_ROOT}/assets/icon.png`), href: '/' } } : {}),
+    routePrefix: '/docs/api', staticCSP: true, uiConfig: { layout: 'BaseLayout' },
+    theme: {
+      title: 'API reference · Vertikal',
+      ...(hasSite ? {
+        css: [{ filename: 'reference.css', content: await readFile(`${WEB_ROOT}/assets/reference.css`, 'utf8') }],
+        js: [{ filename: 'reference.js', content: await readFile(`${WEB_ROOT}/assets/reference.js`, 'utf8') }],
+        favicon: [{ filename: 'icon.png', rel: 'icon', type: 'image/png', sizes: '64x64', content: await readFile(`${WEB_ROOT}/assets/icon.png`) }],
+      } : {}),
+    },
   });
 
   // Where the document lived in version 1.0.

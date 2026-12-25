@@ -1,5 +1,7 @@
 # Limits
 
+Two limits apply to every request: how many videos fit in the month and how many requests fit in a minute.
+
 - **Videos per month.** Set for each client, one for live videos and one for tests, and shared by all its keys and people. A key may have a lower limit of its own. The count starts again on the first day of the month, UTC. Videos that fail or are cancelled go back to it. Previews do not use it.
 - **Requests per minute.** Set for each key. Every request counts, including the ones that ask if a video is ready.
 

@@ -29,6 +29,8 @@ Todos são arquivos MP4 com vídeo H.264 a 30 quadros por segundo.
 
 Cada formato tem composição própria. O texto ganha outro tamanho e as fotos, outro corte. O vídeo quadrado não é o vertical com as pontas cortadas.
 
+![9:16](../../web/assets/docs/pt-br/product-offer-916-1.webp) ![4:5](../../web/assets/docs/pt-br/product-offer-45-1.webp) ![1:1](../../web/assets/docs/pt-br/product-offer-11-1.webp)
+
 Em `9:16`, textos e logos ficam longe dos botões, legendas e abas que os aplicativos desenham sobre o vídeo. Essa área é aproximada, porque os aplicativos não publicam números exatos.
 
 ## O mesmo post em três formatos

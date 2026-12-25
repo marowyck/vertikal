@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="#como-começar">Como começar</a> ·
-  <a href="docs/pt-br/index.md">Guia</a> ·
+  <a href="docs/pt-br/quickstart.md">Guia</a> ·
   <a href="#arquitetura">Arquitetura</a> ·
   <a href="CHANGELOG.md">Novidades (em inglês)</a> ·
   <a href="README.md">English</a>
@@ -132,7 +132,7 @@ A resposta traz o `id` do vídeo. Consulte `/v1/videos/ID` até `status` ser `re
 | Para usar | Para operar |
 | --- | --- |
 | [O painel](docs/pt-br/panel.md) | [Cuidar dos clientes](docs/pt-br/clients.md) |
-| [Seu primeiro vídeo](docs/pt-br/index.md) | [Instalação](docs/pt-br/install.md) |
+| [Seu primeiro vídeo](docs/pt-br/quickstart.md) | [Instalação](docs/pt-br/install.md) |
 | [Formatos](docs/pt-br/formats.md) e [prévia](docs/pt-br/preview.md) | [Configurações](docs/pt-br/configuration.md) |
 | [Da planilha aos vídeos](docs/pt-br/batch.md) | [Produção](docs/pt-br/production.md) |
 | [Webhooks](docs/pt-br/webhooks.md) e [idempotência](docs/pt-br/idempotency.md) | [Segurança](docs/pt-br/security.md) |

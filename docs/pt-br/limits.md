@@ -1,5 +1,7 @@
 # Limites
 
+Dois limites valem para todo pedido: quantos vídeos cabem no mês e quantos pedidos cabem em um minuto.
+
 - **Vídeos por mês.** Definido para cada cliente, um para vídeos de produção e outro para testes, e dividido por todas as chaves e pessoas dele. Uma chave pode ter um limite próprio, menor. A conta recomeça no primeiro dia do mês, em UTC. Vídeos que falham ou são cancelados voltam para ela. Prévias não contam.
 - **Pedidos por minuto.** Definido para cada chave. Todo pedido conta, inclusive os que perguntam se o vídeo está pronto.
 

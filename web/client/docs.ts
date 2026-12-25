@@ -1,11 +1,14 @@
 import { closeLanguageMenu } from './languages.ts';
 import { reading } from './reading.ts';
 import { fillSite } from './site-config.ts';
+import { tabs } from './tabs.ts';
 
 const $ = <T extends Element>(selector: string) => document.querySelector<T>(selector)!;
 closeLanguageMenu();
 reading();
 fillSite();
+const ratios = document.querySelector<HTMLElement>('.ratios');
+if (ratios) tabs(ratios);
 
 // --- Copy buttons ---
 const copied = $<HTMLElement>('main').dataset.copied!;

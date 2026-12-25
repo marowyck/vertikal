@@ -29,6 +29,8 @@ All of them are MP4 files with H.264 video at 30 frames per second.
 
 Each format has its own composition. Text gets a new size and photos a new crop, so a square video is not a vertical one with the ends cut off.
 
+![9:16](../../web/assets/docs/en/product-offer-916-1.webp) ![4:5](../../web/assets/docs/en/product-offer-45-1.webp) ![1:1](../../web/assets/docs/en/product-offer-11-1.webp)
+
 In `9:16`, text and logos stay clear of the buttons, captions and tabs that the apps draw over the video. That area is approximate, because the apps do not publish exact numbers.
 
 ## The same post in three formats

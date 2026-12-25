@@ -33,7 +33,7 @@ The webhook secret and the key are printed once and cannot be recovered. Keep th
 | `http://localhost:3400/docs/api` | Interactive reference |
 | `http://localhost:9401` | Storage console |
 
-Now [make your first video](index).
+Now [make your first video](quickstart).
 
 ## Update
 

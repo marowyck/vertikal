@@ -69,28 +69,33 @@ export function exampleOf(template: TemplateDefinition, tag: string): Record<str
 
 export const textsOf = (template: TemplateDefinition, tag: string) => template.translations?.[tag] ?? { name: template.name, description: template.description, fields: {} };
 
-export function templatePage(template: TemplateDefinition, locale: DocsLocale, texts: DocsTexts, stills: (ratio: string) => string[]): Rendered {
+export function templatePage(template: TemplateDefinition, locale: DocsLocale, texts: DocsTexts, stills: (ratio: string) => string[], media: string): Rendered {
   const t = texts.template;
   const { name, description, fields: notes } = textsOf(template, locale.tag);
   const fields = fieldsOf(templateFields(template) as Schema);
   const row = ({ path, key, schema, required }: Field) => {
     const text = notes[key];
-    const note = text?.note ?? (locale.id === 'en' ? schema.description : text?.label) ?? '';
+    const about = text?.note ?? (locale.id === 'en' ? schema.description : text?.label) ?? '';
+    const note = about && !/[.!?]$/.test(about) ? `${about}.` : about;
     const options = schema.enum && `${esc(t.options)}: ${schema.enum.map((value) => `<code>${esc(value)}</code>`).join(', ')}.`;
     const fallback = schema.default !== undefined && !(Array.isArray(schema.default) && !schema.default.length) && `${esc(t.default)}: <code>${esc(String(schema.default))}</code>.`;
-    const meta = [required ? t.required : t.optional, typeOf(schema, t), ...rulesOf(schema, t, locale.tag)];
-    return `<div><dt><code>${esc(path)}</code><span${required ? ' class="required"' : ''}>${esc(meta.join(', '))}</span></dt><dd>${[note && esc(note), options, fallback].filter(Boolean).join(' ')}</dd></div>`;
+    const meta = [typeOf(schema, t), ...rulesOf(schema, t, locale.tag)];
+    const at = path.lastIndexOf('.') + 1;
+    return `<div${at ? ' class="inner"' : ''}><dt><code>${at ? `<span>${esc(path.slice(0, at))}</span>` : ''}${esc(path.slice(at))}</code><span class="${required ? 'required' : 'optional'}">${required ? t.required : t.optional}</span><small>${esc(meta.join(', '))}</small></dt><dd>${[note && esc(note), options, fallback].filter(Boolean).join(' ')}</dd></div>`;
   };
   const request = JSON.stringify({ template: template.id, data: exampleOf(template, locale.tag) }, null, 2);
   const strips = ASPECT_RATIOS.map((ratio) => ({ ratio, files: stills(ratio) })).filter(({ files }) => files.length > 0);
   const scenes = strips.length === 0 ? '' : `<h2 id="scenes"><a href="#scenes">${esc(t.scenes)}</a></h2>
 <p>${esc(t.scenesNote)}</p>
-${strips.map(({ ratio, files }) => `<h3 class="ratio">${ratio}</h3><div class="stills r${ratio.replace(':', '')}" tabindex="0" role="group" aria-label="${ratio}">${files.map((file, i) => `<img src="${file}" alt="${esc(fill(t.scene, { n: i + 1 }))}" loading="lazy">`).join('')}</div>`).join('\n')}`;
+<div class="ratios" role="tablist" aria-label="${esc(t.format)}">${strips.map(({ ratio }, i) => `<button type="button" role="tab" id="ratio-${i}" aria-controls="stills-${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}><i class="r${ratio.replace(':', '')}"></i>${ratio}</button>`).join('')}</div>
+${strips.map(({ ratio, files }, strip) => `<div class="stills of${ratio.replace(':', '')}" id="stills-${strip}" tabindex="0" role="tabpanel" aria-labelledby="ratio-${strip}"${strip ? ' hidden' : ''}>${files.map((file, i) => `<img src="${file}" alt="${esc(fill(t.scene, { n: i + 1 }))}" loading="lazy">`).join('')}</div>`).join('\n')}`;
   return {
     title: name, description, links: [],
-    html: `<h1>${esc(name)}</h1>
+    html: `<header class="opening"><div><h1>${esc(name)}</h1>
 <p class="intro">${esc(description)}</p>
 <p class="template-id"><code>"template": "${template.id}"</code></p>
+<p><a class="button" href="${locale.home}playground/?template=${template.id}">${esc(t.tryIt)}</a></p></div>
+<video src="${media}.mp4" poster="${media}.webp" aria-label="${esc(t.sample)}" controls playsinline muted loop preload="none"></video></header>
 ${scenes}
 <h2 id="fields"><a href="#fields">${esc(t.fields)}</a></h2>
 <p>${esc(t.data).replace(/`(.+?)`/g, '<code>$1</code>')}</p>
@@ -111,10 +116,10 @@ export function templateIndex(templates: readonly TemplateDefinition[], locale: 
   const items = templates.map((template) => {
     const { name, description: about } = textsOf(template, locale.tag);
     const image = still(template.id);
-    return `<li><a href="${locale.path}templates/${template.id}/">${image ? `<img src="${image}" alt="" loading="lazy">` : ''}<span><strong>${esc(name)}</strong><code>${template.id}</code><span>${esc(about)}</span></span></a></li>`;
+    return `<li data-of="${template.id}"><a href="${locale.path}templates/${template.id}/">${image ? `<img src="${image}" alt="">` : ''}<strong>${esc(name)}</strong><span>${esc(about)}</span></a></li>`;
   });
   return {
     title, description, links: [], headings: [], sections: [{ id: '', heading: '', text: description }],
-    html: `<h1>${esc(title)}</h1>\n<p class="intro">${esc(description)}</p>\n<ul class="templates">${items.join('')}</ul>`,
+    html: `<h1>${esc(title)}</h1>\n<p class="intro">${esc(description)}</p>\n<ul class="kinds">${items.join('')}</ul>`,
   };
 }

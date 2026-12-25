@@ -1,0 +1,14 @@
+/* Surfaces and outlines, the same in the panels, the playground and the guide. */
+:root {
+  --night: #0b0c0f;
+  --seat: #14161b;
+  --raise: #1d2026;
+  --well: #0e1013;
+  --line: #262a32;
+  /* Outlines of what can be used: 3:1 against the surfaces. */
+  --edge: #696f7d;
+  --soft: #c9cad0;
+  --bad: #ff9a85;
+  --bad-edge: #ff7a5c;
+  --good: #58c99a;
+}

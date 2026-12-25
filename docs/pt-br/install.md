@@ -33,7 +33,7 @@ O segredo dos webhooks e a chave aparecem uma única vez e não podem ser recupe
 | `http://localhost:3400/docs/api` | Referência interativa, em inglês |
 | `http://localhost:9401` | Painel do armazenamento |
 
-Agora [gere seu primeiro vídeo](index).
+Agora [gere seu primeiro vídeo](quickstart).
 
 ## Atualizar
 

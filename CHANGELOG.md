@@ -4,6 +4,8 @@
 
 - New design for the landing page: a wider opening, the panel shown as it is, quieter titles and a fixed header.
 - New design for the playground: it opens with a sample video playing, the code sits beside the video, and the controls are those of the panel.
+- New design for the guide: an overview at `/docs/` to start from, pictures and videos inside the pages, templates with their sample video and scenes in each format, and on phones a menu that stays in reach and tables that need no sideways scrolling. "Your first video" moved to `/docs/quickstart/`.
+- The API reference has the look of the rest of the site.
 
 ## 1.2.0
 

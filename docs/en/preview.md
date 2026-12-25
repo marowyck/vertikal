@@ -2,6 +2,8 @@
 
 See every scene as a picture before you make the video. A preview answers in the same request, does not use your month and stores nothing.
 
+![Scene 1](../../web/assets/docs/en/job-opening-45-1.webp) ![Scene 2](../../web/assets/docs/en/job-opening-45-2.webp) ![Scene 3](../../web/assets/docs/en/job-opening-45-3.webp) ![Scene 4](../../web/assets/docs/en/job-opening-45-4.webp)
+
 ```bash
 curl -X POST http://localhost:3400/v1/previews \
   -H "Authorization: Bearer $VERTIKAL_KEY" \

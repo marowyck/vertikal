@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
-  <a href="docs/en/index.md">Guide</a> ·
+  <a href="docs/en/quickstart.md">Guide</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="README.pt-BR.md">Português</a>
@@ -130,7 +130,7 @@ The answer carries the `id` of the video. Ask for `/v1/videos/ID` until `status`
 | Using it | Running it |
 | --- | --- |
 | [The panel](docs/en/panel.md) | [Manage clients](docs/en/clients.md) |
-| [Your first video](docs/en/index.md) | [Install](docs/en/install.md) |
+| [Your first video](docs/en/quickstart.md) | [Install](docs/en/install.md) |
 | [Formats](docs/en/formats.md) and [preview](docs/en/preview.md) | [Settings](docs/en/configuration.md) |
 | [From a spreadsheet to videos](docs/en/batch.md) | [Production](docs/en/production.md) |
 | [Webhooks](docs/en/webhooks.md) and [idempotency](docs/en/idempotency.md) | [Security](docs/en/security.md) |

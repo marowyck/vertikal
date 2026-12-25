@@ -6,6 +6,7 @@ export function reading(): void {
   const fold = () => { menu.open = !narrow.matches; };
   narrow.addEventListener('change', fold);
   fold();
+  menu.addEventListener('click', ({ target }) => { if (narrow.matches && (target as Element).closest('a')) menu.open = false; });
   menu.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
   if (narrow.matches || !location.hash) scrollTo(0, location.hash ? scrollY : 0);
 

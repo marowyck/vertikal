@@ -4,6 +4,8 @@ Tudo o que a API faz, para uma pessoa e sem código. Abra `/app` no site e entre
 
 Quem cuida do serviço convida cada cliente. Se você ainda não tem conta, peça a essa pessoa.
 
+![A lista de vídeos no painel](../../web/assets/panel/pt-BR.webp)
+
 ## Fazer um vídeo
 
 Escolha **Novo vídeo**, um template e um formato, e preencha o formulário. **Ver prévia** mostra todas as cenas sem gastar o seu mês. O que você digita fica guardado naquela aba até fazer o vídeo.
