@@ -1,0 +1,27 @@
+# Throwaway services for the tests. Nothing is kept and no port is opened.
+name: vertikal-test
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: test, POSTGRES_PASSWORD: test, POSTGRES_DB: test }
+    command: postgres -c fsync=off
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U test"], interval: 1s, retries: 40 }
+  redis:
+    image: redis:7-alpine
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 1s, retries: 40 }
+  minio:
+    image: ${MINIO_IMAGE:-cgr.dev/chainguard/minio:latest}
+    command: server /tmp/data
+    environment: { MINIO_ROOT_USER: testtest, MINIO_ROOT_PASSWORD: testtest }
+  tests:
+    build: { context: ., dockerfile: docker/Dockerfile, target: dev }
+    image: vertikal-dev
+    init: true
+    working_dir: /app
+    volumes: ["./src:/app/src:ro", "./templates:/app/templates:ro", "./tests:/app/tests:ro", "./migrations:/app/migrations:ro", "./assets:/app/assets:ro", "./vitest.config.ts:/app/vitest.config.ts:ro"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      minio: { condition: service_started }
+    command: npx vitest run
