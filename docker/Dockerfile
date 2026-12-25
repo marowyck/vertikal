@@ -5,6 +5,22 @@ RUN apt-get update \
 WORKDIR /app
 COPY package.json package-lock.json ./
 
+# Everything, including the test tools. Also builds the site.
 FROM base AS dev
 RUN npm ci --no-fund --no-audit
 COPY . .
+
+FROM dev AS site
+RUN npm run build:web
+
+FROM base AS production
+ENV NODE_ENV=production
+RUN npm ci --omit=dev --no-fund --no-audit && npm cache clean --force
+COPY assets assets
+COPY migrations migrations
+COPY src src
+COPY templates templates
+COPY --from=site /app/web/dist web/dist
+USER node
+ENTRYPOINT ["tini", "--"]
+CMD ["node", "src/entrypoints/api.ts"]
