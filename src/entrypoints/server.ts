@@ -1,0 +1,116 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import fastifyStatic from '@fastify/static';
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
+import Fastify, { type FastifyError } from 'fastify';
+import { createAuthenticate } from '../modules/access/index.ts';
+import { templateFields, videoRoutes } from '../modules/videos/index.ts';
+import { AppError, type ErrorCode } from '../shared/errors.ts';
+import type { Container } from './container.ts';
+
+const STATUS: Record<ErrorCode, number> = {
+  validation_failed: 422, unauthorized: 401, rate_limited: 429, monthly_limit_reached: 402, idempotency_conflict: 409, not_found: 404,
+};
+
+const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
+
+export async function createServer(container: Container) {
+  const { config, templates, access, limiter, createVideos, getVideo } = container;
+  const app = Fastify({
+    logger: { level: config.LOG_LEVEL, redact: ['req.headers.authorization'] },
+    trustProxy: config.TRUSTED_PROXIES || false,
+    routerOptions: { ignoreTrailingSlash: true },
+  });
+
+  // JSON Schemas on the routes only feed the documentation. Zod validates, with the same schema the worker trusts.
+  app.setValidatorCompiler(() => (value) => ({ value }));
+  app.setSerializerCompiler(() => (value) => JSON.stringify(value));
+
+  const storageOrigin = new URL(config.S3_PUBLIC_ENDPOINT ?? config.S3_ENDPOINT).origin;
+  app.addHook('onSend', async (request, reply) => {
+    reply.header('X-Content-Type-Options', 'nosniff').header('Referrer-Policy', 'strict-origin-when-cross-origin').header('X-Frame-Options', 'DENY');
+    if (!request.url.startsWith('/docs')) {
+      reply.header(
+        'Content-Security-Policy',
+        `default-src 'self'; media-src 'self' ${storageOrigin}; img-src 'self' data:; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`,
+      );
+    }
+  });
+
+  app.setErrorHandler((error: FastifyError | AppError, request, reply) => {
+    if (error instanceof AppError) {
+      return reply.code(STATUS[error.code]).send({ error: { code: error.code, message: error.message, fields: error.fields } });
+    }
+    const status = error.statusCode ?? 500;
+    if (status < 500) return reply.code(status).send({ error: { code: 'invalid_request', message: error.message } });
+    request.log.error({ err: error }, 'unexpected error');
+    return reply.code(500).send({ error: { code: 'internal_error', message: 'Something went wrong on our side' } });
+  });
+
+  await app.register(swagger, {
+    openapi: {
+      info: {
+        title: 'Vertikal API',
+        version: '1.0.0',
+        description: 'Send JSON, get a vertical MP4 for Reels, TikTok and Shorts. Drawn by code: the same request always gives the same video.',
+      },
+      servers: [{ url: config.PUBLIC_URL }],
+      tags: [{ name: 'Templates' }, { name: 'Videos' }],
+      components: {
+        securitySchemes: {
+          apiKey: { type: 'http', scheme: 'bearer', description: 'vk_live_... or vk_test_... Test keys add a watermark.' },
+        },
+      },
+    },
+  });
+  await app.register(swaggerUi, { routePrefix: '/docs', staticCSP: true });
+
+  const catalog = templates.all().map((template) => ({
+    id: template.id, name: template.name, description: template.description, format: template.format,
+    fields: templateFields(template), example: template.example,
+  }));
+  app.get('/v1/templates', {
+    schema: {
+      tags: ['Templates'], summary: 'List templates',
+      description: 'Every template with its fields, as JSON Schema, and a working example. Needs no API key.',
+      response: {
+        200: {
+          description: 'Templates', type: 'object',
+          properties: {
+            templates: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'string' }, name: { type: 'string' }, description: { type: 'string' },
+                  format: { type: 'object', properties: { width: { type: 'integer' }, height: { type: 'integer' }, fps: { type: 'integer' } } },
+                  fields: { type: 'object', additionalProperties: true }, example: { type: 'object', additionalProperties: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  }, async () => ({ templates: catalog }));
+
+  await app.register(videoRoutes, { templates, createVideos, getVideo, authenticate: createAuthenticate(access, limiter) });
+
+  app.get('/health', { schema: { hide: true } }, async (_request, reply) => {
+    try {
+      await Promise.all([container.db.pool.query('SELECT 1'), container.redis.ping()]);
+      return { status: 'ok' };
+    } catch {
+      return reply.code(503).send({ status: 'unavailable' });
+    }
+  });
+  app.get('/site-config.json', { schema: { hide: true } }, async () => ({
+    contactEmail: config.CONTACT_EMAIL || null, demoKey: config.PUBLIC_DEMO_KEY || null,
+  }));
+
+  const hasSite = existsSync(WEB_ROOT);
+  if (hasSite) await app.register(fastifyStatic, { root: WEB_ROOT, maxAge: 3_600_000, cacheControl: true });
+  app.setNotFoundHandler((_request, reply) => reply.code(404).send({ error: { code: 'not_found', message: 'Route not found' } }));
+  return app;
+}
