@@ -1,10 +1,11 @@
 import { readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createRenderWorker, WORK_PREFIX } from '../modules/videos/index.ts';
+import { createPreviewWorker, createRenderWorker, WORK_PREFIX } from '../modules/videos/index.ts';
 import type { Container } from './container.ts';
 
 const POLL_MS = 1_000;
 const SWEEP_MS = 30_000;
+const ERASE_MS = 60_000;
 const QUEUED_GRACE_SECONDS = 30;
 
 /** Runs `task` again and again, one at a time, until stopped. */
@@ -28,7 +29,7 @@ function every(ms: number, task: () => Promise<unknown>, onError: (error: unknow
 }
 
 export async function startWorker(container: Container) {
-  const { config, log, redis, queue, queueName, videos, processVideo, webhooks, workDir } = container;
+  const { config, log, redis, queue, queueName, videos, previewQueueName, processVideo, processPreview, eraseVideos, webhooks, workDir } = container;
   const renderLimit = config.RENDER_TIMEOUT_SECONDS + config.DOWNLOAD_TIMEOUT_SECONDS + 60;
 
   // Folders left behind by a worker that was killed.
@@ -41,6 +42,9 @@ export async function startWorker(container: Container) {
 
   const worker = createRenderWorker(redis, config.RENDER_CONCURRENCY, (id) => processVideo.execute(id), queueName);
   worker.on('error', (err) => log.error({ err }, 'render worker error'));
+  const previews = createPreviewWorker(redis, config.PREVIEW_CONCURRENCY, (job) => processPreview.execute(job), previewQueueName);
+  previews.on('error', (err) => log.error({ err }, 'preview worker error'));
+  const stopErasing = every(ERASE_MS, () => eraseVideos.sweep(), (err) => log.error({ err }, 'erase sweep error'));
   const stopWebhooks = every(POLL_MS, () => webhooks.deliverDue(), (err) => log.error({ err }, 'webhook delivery error'));
   const stopSweep = every(
     SWEEP_MS,
@@ -54,6 +58,6 @@ export async function startWorker(container: Container) {
 
   return async function stop() {
     // Waits for the video being rendered.
-    await Promise.all([worker.close(), stopWebhooks(), stopSweep()]);
+    await Promise.all([worker.close(), previews.close(), stopWebhooks(), stopSweep(), stopErasing()]);
   };
 }

@@ -42,6 +42,7 @@ export async function startApp(internalHosts: string[] = [], overrides: Record<s
         post: (url: string, payload: object, extra: Record<string, string> = {}) =>
           app.inject({ method: 'POST', url, payload, headers: { ...headers, ...extra } }),
         get: (url: string) => app.inject({ url, headers }),
+        delete: (url: string) => app.inject({ method: 'DELETE', url, headers }),
         used: async () => (await container.access.listKeys()).find((row) => row.key_id === key.id)!.used_this_month as number,
       };
     },

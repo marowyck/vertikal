@@ -7,7 +7,8 @@ import { loadTemplates } from '../modules/catalog/index.ts';
 import { FetchMedia, SafeHttp, UrlPolicy } from '../modules/media/index.ts';
 import { Webhooks } from '../modules/notifications/index.ts';
 import {
-  BullRenderQueue, CreateVideos, GetVideo, PostgresIdempotencyStore, PostgresVideoRepository, ProcessVideo, S3Storage,
+  BullRenderQueue, CreateVideos, EraseVideos, GetVideo, ListVideos, PostgresIdempotencyStore, PostgresVideoRepository, PreviewVideo,
+  ProcessPreview, ProcessVideo, RedisPreviewQueue, RequestValidator, S3Storage,
 } from '../modules/videos/index.ts';
 import type { Config } from '../shared/config.ts';
 import { SecretBox } from '../shared/crypto.ts';
@@ -37,6 +38,9 @@ export async function createContainer(config: Config, options: ContainerOptions 
   const videos = new PostgresVideoRepository(db.pool);
   const storage = new S3Storage(config);
   const queue = new BullRenderQueue(redis, queueName);
+  const previewQueueName = `${queueName}-preview`;
+  const previewQueue = new RedisPreviewQueue(redis, previewQueueName);
+  const validator = new RequestValidator(templates, urls);
   const webhooks = new Webhooks({
     db: db.pool,
     secretOf: (clientId) => access.webhookSecret(clientId),
@@ -50,19 +54,28 @@ export async function createContainer(config: Config, options: ContainerOptions 
   });
 
   return {
-    config, log, db, redis, templates, access, storage, queue, queueName, videos, webhooks, workDir,
+    config, log, db, redis, templates, access, storage, queue, queueName, previewQueueName, videos, usage, webhooks, workDir,
     limiter: new RateLimiter(redis, queueName),
     createVideos: new CreateVideos({
-      db, templates, urls, usage, videos, queue, idempotency: new PostgresIdempotencyStore(),
+      db, validator, usage, videos, queue, idempotency: new PostgresIdempotencyStore(),
       onEnqueueError: (err) => log.error({ err }, 'could not queue videos; the worker sweep will'),
     }),
     getVideo: new GetVideo(videos, storage),
+    listVideos: new ListVideos(videos, storage),
+    eraseVideos: new EraseVideos({
+      db, videos, storage, usage, retentionDays: config.VIDEO_RETENTION_DAYS,
+      onStorageError: (err) => log.error({ err }, 'could not remove files; the worker sweep will try again'),
+    }),
+    previewVideo: new PreviewVideo(validator, previewQueue, config.PREVIEW_TIMEOUT_SECONDS * 1000),
+    processPreview: new ProcessPreview({
+      templates, media, workDir, log, timeoutMs: config.PREVIEW_TIMEOUT_SECONDS * 1000, ...(templatesDir ? { templatesDir } : {}),
+    }),
     processVideo: new ProcessVideo({
       db, templates, videos, storage, media, usage, webhooks, workDir, log, renderTimeoutMs: config.RENDER_TIMEOUT_SECONDS * 1000,
       ...(templatesDir ? { templatesDir } : {}),
     }),
     async close() {
-      await queue.close();
+      await Promise.all([queue.close(), previewQueue.close()]);
       await http.close();
       redis.disconnect();
       await db.close();

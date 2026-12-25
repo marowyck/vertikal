@@ -1,16 +1,37 @@
 import type { Transaction } from '../../../shared/database.ts';
-import type { Video } from '../domain/video.ts';
+import type { AspectRatio } from '../../catalog/index.ts';
+import type { Video, VideoStatus } from '../domain/video.ts';
+import type { PreviewOutcome } from './preview-video.ts';
+
+export interface PagePosition {
+  createdAt: Date;
+  id: string;
+}
+
+export interface VideoQuery {
+  status: VideoStatus | undefined;
+  templateId: string | undefined;
+  after: PagePosition | undefined;
+  limit: number;
+}
 
 export interface VideoRepository {
   insert(tx: Transaction, videos: Video[]): Promise<void>;
   /** The client is part of the query: a video of someone else simply does not exist. */
   findForClient(id: string, clientId: string): Promise<Video | undefined>;
+  /** Newest first, without the submitted data. */
+  listForClient(clientId: string, query: VideoQuery): Promise<Video[]>;
   /** Locks the row until the transaction ends. */
   findForUpdate(tx: Transaction, id: string): Promise<Video | undefined>;
   save(tx: Transaction, video: Video): Promise<void>;
   saveProgress(id: string, attempt: number, progress: number): Promise<void>;
   /** Videos that should have a job by now: queued for a while, or rendering for longer than allowed. */
   findStranded(queuedSeconds: number, renderingSeconds: number): Promise<string[]>;
+  /** Finished longer ago than the retention time, and not erased yet. */
+  findExpired(days: number, limit: number): Promise<string[]>;
+  /** Erased, but with files still in the storage. */
+  findWithLeftoverFiles(limit: number): Promise<Video[]>;
+  forgetFiles(id: string): Promise<void>;
 }
 
 export interface IdempotencyStore {
@@ -25,6 +46,20 @@ export interface RenderQueue {
 }
 
 export interface VideoStorage {
-  upload(key: string, file: string): Promise<void>;
+  upload(key: string, file: string, contentType: string): Promise<void>;
+  /** Removing a file that is not there is not an error. */
+  remove(keys: string[]): Promise<void>;
   temporaryUrl(key: string, downloadName: string): Promise<{ url: string; expiresAt: Date }>;
+}
+
+export interface PreviewJob {
+  templateId: string;
+  data: unknown;
+  ratio: AspectRatio;
+  watermark: boolean;
+}
+
+export interface PreviewQueue {
+  /** Resolves to undefined when no worker answers in time. */
+  run(job: PreviewJob, timeoutMs: number): Promise<PreviewOutcome | undefined>;
 }

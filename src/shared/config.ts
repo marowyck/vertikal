@@ -32,6 +32,11 @@ const schema = z
 
     RENDER_CONCURRENCY: integer(1),
     RENDER_TIMEOUT_SECONDS: integer(180, 1),
+    PREVIEW_CONCURRENCY: integer(2),
+    PREVIEW_TIMEOUT_SECONDS: integer(25),
+    PREVIEWS_PER_MINUTE: integer(20),
+    /** Days until files and submitted data of a finished video are erased. 0 keeps them for ever. */
+    VIDEO_RETENTION_DAYS: integer(30, 0),
     DOWNLOAD_TIMEOUT_SECONDS: integer(20),
     MAX_IMAGE_MB: integer(15),
     MAX_AUDIO_MB: integer(20),

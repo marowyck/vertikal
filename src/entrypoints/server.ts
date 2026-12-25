@@ -5,19 +5,21 @@ import fastifyStatic from '@fastify/static';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import Fastify, { type FastifyError } from 'fastify';
-import { createAuthenticate } from '../modules/access/index.ts';
+import { createAuthenticate, usageRoutes } from '../modules/access/index.ts';
+import { FORMATS } from '../modules/catalog/index.ts';
 import { templateFields, videoRoutes } from '../modules/videos/index.ts';
 import { AppError, type ErrorCode } from '../shared/errors.ts';
 import type { Container } from './container.ts';
 
 const STATUS: Record<ErrorCode, number> = {
   validation_failed: 422, unauthorized: 401, rate_limited: 429, monthly_limit_reached: 402, idempotency_conflict: 409, not_found: 404,
+  video_rendering: 409, preview_unavailable: 503, media_blocked: 422, media_unavailable: 422, media_invalid: 422, render_failed: 500,
 };
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
 export async function createServer(container: Container) {
-  const { config, templates, access, limiter, createVideos, getVideo } = container;
+  const { config, db, templates, access, limiter, usage, createVideos, getVideo, listVideos, eraseVideos, previewVideo } = container;
   const app = Fastify({
     logger: { level: config.LOG_LEVEL, redact: ['req.headers.authorization'] },
     trustProxy: (_address, hop) => hop < config.TRUSTED_PROXIES,
@@ -34,7 +36,7 @@ export async function createServer(container: Container) {
     if (!request.url.startsWith('/docs')) {
       reply.header(
         'Content-Security-Policy',
-        `default-src 'self'; media-src 'self' ${storageOrigin}; img-src 'self' data:; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`,
+        `default-src 'self'; media-src 'self' ${storageOrigin}; img-src 'self' data: ${storageOrigin}; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`,
       );
     }
   });
@@ -53,11 +55,11 @@ export async function createServer(container: Container) {
     openapi: {
       info: {
         title: 'Vertikal API',
-        version: '1.0.0',
-        description: 'Send JSON, get a vertical MP4 for Reels, TikTok and Shorts. Drawn by code: the same request always gives the same video.',
+        version: '1.1.0',
+        description: 'Send JSON, get an MP4 for Reels, TikTok, Shorts and the feed. Drawn by code: the same request always gives the same video.',
       },
       servers: [{ url: config.PUBLIC_URL }],
-      tags: [{ name: 'Templates' }, { name: 'Videos' }],
+      tags: [{ name: 'Templates' }, { name: 'Videos' }, { name: 'Previews' }, { name: 'Account' }],
       components: {
         securitySchemes: {
           apiKey: { type: 'http', scheme: 'bearer', description: 'vk_live_... or vk_test_... Test keys add a watermark.' },
@@ -73,6 +75,7 @@ export async function createServer(container: Container) {
 
   const catalog = templates.all().map((template) => ({
     id: template.id, name: template.name, description: template.description, format: template.format,
+    formats: Object.entries(FORMATS).map(([id, { width, height }]) => ({ id, width, height })),
     fields: templateFields(template), example: template.example,
   }));
   app.get('/v1/templates', {
@@ -89,7 +92,8 @@ export async function createServer(container: Container) {
                 type: 'object',
                 properties: {
                   id: { type: 'string' }, name: { type: 'string' }, description: { type: 'string' },
-                  format: { type: 'object', properties: { width: { type: 'integer' }, height: { type: 'integer' }, fps: { type: 'integer' } } },
+                  format: { type: 'object', properties: { width: { type: 'integer' }, height: { type: 'integer' }, fps: { type: 'integer' } }, description: 'The default format.' },
+                  formats: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, width: { type: 'integer' }, height: { type: 'integer' } } } },
                   fields: { type: 'object', additionalProperties: true }, example: { type: 'object', additionalProperties: true },
                 },
               },
@@ -100,7 +104,11 @@ export async function createServer(container: Container) {
     },
   }, async () => ({ templates: catalog }));
 
-  await app.register(videoRoutes, { templates, createVideos, getVideo, authenticate: createAuthenticate(access, limiter) });
+  const authenticate = createAuthenticate(access, limiter);
+  await app.register(videoRoutes, {
+    templates, createVideos, getVideo, listVideos, eraseVideos, previewVideo, limiter, authenticate, previewsPerMinute: config.PREVIEWS_PER_MINUTE,
+  });
+  await app.register(usageRoutes, { db: db.pool, usage, authenticate });
 
   app.get('/health', { schema: { hide: true } }, async (_request, reply) => {
     try {

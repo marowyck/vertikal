@@ -1,6 +1,6 @@
-import type { Transaction } from '../../../shared/database.ts';
+import type { Queryable, Transaction } from '../../../shared/database.ts';
 
-/** Counts videos per key and month. Always runs inside the transaction that creates or fails the video. */
+/** Counts videos per key and month. Changes always run inside the transaction that creates, fails or cancels the video. */
 export class UsageLedger {
   /** Takes `amount` from the month, or nothing at all when it would go over the limit. */
   async reserve(tx: Transaction, apiKeyId: string, period: string, amount: number, limit: number): Promise<boolean> {
@@ -13,6 +13,11 @@ export class UsageLedger {
       [apiKeyId, period, amount, limit],
     );
     return rowCount === 1;
+  }
+
+  async used(db: Queryable, apiKeyId: string, period: string): Promise<number> {
+    const { rows } = await db.query<{ used: number }>('SELECT used FROM usage_periods WHERE api_key_id = $1 AND period = $2', [apiKeyId, period]);
+    return rows[0]?.used ?? 0;
   }
 
   async refund(tx: Transaction, apiKeyId: string, period: string): Promise<void> {

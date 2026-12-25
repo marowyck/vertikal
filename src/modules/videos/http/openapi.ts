@@ -1,6 +1,6 @@
 import type { FastifySchema } from 'fastify';
 import { z } from 'zod';
-import type { TemplateDefinition, TemplateRegistry } from '../../catalog/index.ts';
+import { ASPECT_RATIOS, DEFAULT_RATIO, type TemplateDefinition, type TemplateRegistry } from '../../catalog/index.ts';
 import { VIDEO_STATUSES } from '../domain/video.ts';
 
 /** JSON Schema of the fields a client sends, taken from the template itself. */
@@ -9,12 +9,18 @@ export function templateFields(template: TemplateDefinition): Record<string, unk
   return schema;
 }
 
+const format = {
+  type: 'string', enum: [...ASPECT_RATIOS], default: DEFAULT_RATIO,
+  description: '9:16 is 1080x1920, for Reels, TikTok and Shorts. 4:5 is 1080x1350 and 1:1 is 1080x1080, for the feed.',
+};
+
 const created = {
   type: 'object',
   required: ['id', 'template', 'status', 'test', 'createdAt'],
   properties: {
     id: { type: 'string', format: 'uuid' },
-    template: { type: 'string', example: 'property-spotlight' },
+    template: { type: 'string', example: 'product-offer' },
+    format: { type: 'string', enum: [...ASPECT_RATIOS] },
     status: { type: 'string', enum: ['queued'] },
     test: { type: 'boolean', description: 'Made with a test key, so the video carries a watermark.' },
     createdAt: { type: 'string', format: 'date-time' },
@@ -68,20 +74,25 @@ const webhookUrl = {
 
 const base = { tags: ['Videos'], security: [{ apiKey: [] }] };
 
-export function createSchemas(templates: TemplateRegistry): FastifySchema {
+/** One variant per template, each with its own fields and example. */
+function bodyOf(templates: TemplateRegistry, extra: object) {
   const variants = templates.all().map((template) => ({
     type: 'object',
     title: template.name,
     required: ['template', 'data'],
-    properties: { template: { type: 'string', enum: [template.id] }, data: templateFields(template), webhookUrl },
+    properties: { template: { type: 'string', enum: [template.id] }, data: templateFields(template), format, ...extra },
     example: { template: template.id, data: template.example },
   }));
+  return variants.length === 1 ? variants[0] : { oneOf: variants };
+}
+
+export function createSchemas(templates: TemplateRegistry): FastifySchema {
   return {
     ...base,
     summary: 'Create a video',
     description: 'Checks the request, queues the video and answers at once. Follow it with GET /v1/videos/{id} or a webhook.',
     headers,
-    body: variants.length === 1 ? variants[0] : { oneOf: variants },
+    body: bodyOf(templates, { webhookUrl }),
     response: { 202: { description: 'Queued', ...created }, ...creationErrors },
   };
 }
@@ -102,6 +113,7 @@ export const batchSchemas = (): FastifySchema => ({
           properties: {
             template: { type: 'string' },
             data: { type: 'object', additionalProperties: true, description: 'Same fields as in POST /v1/videos.' },
+            format,
             webhookUrl,
           },
         },
@@ -114,32 +126,99 @@ export const batchSchemas = (): FastifySchema => ({
   },
 });
 
+const video = {
+  type: 'object',
+  properties: {
+    ...created.properties,
+    status: { type: 'string', enum: [...VIDEO_STATUSES] },
+    progress: { type: 'integer', minimum: 0, maximum: 100 },
+    error: {
+      type: 'object', nullable: true,
+      properties: {
+        code: { type: 'string', enum: ['media_blocked', 'media_unavailable', 'media_invalid', 'render_timeout', 'render_failed'] },
+        message: { type: 'string' },
+      },
+    },
+    url: { type: 'string', format: 'uri', nullable: true, description: 'Temporary link to the MP4.' },
+    posterUrl: { type: 'string', format: 'uri', nullable: true, description: 'Temporary link to a JPEG cover, the size of the video.' },
+    urlExpiresAt: { type: 'string', format: 'date-time', nullable: true },
+    finishedAt: { type: 'string', format: 'date-time', nullable: true },
+    erasedAt: { type: 'string', format: 'date-time', nullable: true, description: 'When the retention time ended and the files were removed.' },
+  },
+};
+
 export const getSchemas: FastifySchema = {
   ...base,
   summary: 'Get a video',
   description: 'Status, progress, error and a temporary download link. Each call returns a fresh link.',
   params: { type: 'object', properties: { id: { type: 'string', format: 'uuid' } } },
   response: {
-    200: {
-      description: 'The video',
-      type: 'object',
-      properties: {
-        ...created.properties,
-        status: { type: 'string', enum: [...VIDEO_STATUSES] },
-        progress: { type: 'integer', minimum: 0, maximum: 100 },
-        error: {
-          type: 'object', nullable: true,
-          properties: {
-            code: { type: 'string', enum: ['media_blocked', 'media_unavailable', 'media_invalid', 'render_timeout', 'render_failed'] },
-            message: { type: 'string' },
-          },
-        },
-        url: { type: 'string', format: 'uri', nullable: true },
-        urlExpiresAt: { type: 'string', format: 'date-time', nullable: true },
-        finishedAt: { type: 'string', format: 'date-time', nullable: true },
-      },
-    },
+    200: { description: 'The video', ...video },
     404: failure('No such video for this client', 'not_found'),
     ...common,
   },
 };
+
+export const listSchemas: FastifySchema = {
+  ...base,
+  summary: 'List videos',
+  description: 'Newest first. Send the nextCursor of a page as cursor to get the following one; it is null on the last page.',
+  querystring: {
+    type: 'object',
+    properties: {
+      status: { type: 'string', enum: [...VIDEO_STATUSES] }, template: { type: 'string' },
+      limit: { type: 'integer', minimum: 1, maximum: 100, default: 20 }, cursor: { type: 'string' },
+    },
+  },
+  response: {
+    200: {
+      description: 'A page of videos', type: 'object',
+      properties: { videos: { type: 'array', items: video }, nextCursor: { type: 'string', nullable: true } },
+    },
+    422: failure('Invalid filter', 'validation_failed'),
+    ...common,
+  },
+};
+
+export const deleteSchemas: FastifySchema = {
+  ...base,
+  summary: 'Delete a video',
+  description: 'Removes the files and the data you sent, for good. A video still in the queue is cancelled and does not count towards the month.',
+  params: { type: 'object', properties: { id: { type: 'string', format: 'uuid' } } },
+  response: {
+    204: { description: 'Deleted', type: 'null' },
+    404: failure('No such video for this client', 'not_found'),
+    409: failure('The video is being rendered. Try again once it has finished', 'video_rendering'),
+    ...common,
+  },
+};
+
+export const previewSchemas = (templates: TemplateRegistry): FastifySchema => ({
+  ...base,
+  tags: ['Previews'],
+  summary: 'Preview a video',
+  description: 'Answers with one JPEG per scene, without rendering the video. Does not count towards the month and nothing is stored.',
+  body: bodyOf(templates, {}),
+  response: {
+    200: {
+      description: 'The scenes, in order', type: 'object',
+      properties: {
+        template: { type: 'string' }, format: { type: 'string', enum: [...ASPECT_RATIOS] }, test: { type: 'boolean' },
+        durationSeconds: { type: 'number', description: 'Length the video would have.' },
+        images: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              scene: { type: 'string' }, second: { type: 'number' },
+              image: { type: 'string', description: 'JPEG, 540 pixels wide, as a data URL.' },
+            },
+          },
+        },
+      },
+    },
+    422: failure('Invalid fields, or a file that could not be used', 'validation_failed'),
+    503: failure('No answer in time. Try again in a moment', 'preview_unavailable'),
+    ...common,
+  },
+});

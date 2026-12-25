@@ -4,33 +4,77 @@
  */
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { type AspectRatio, formatFor, loadTemplates } from '../../catalog/index.ts';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { createCanvas } from '@napi-rs/canvas';
+import { type AspectRatio, formatFor, loadTemplates, type Scene } from '../../catalog/index.ts';
 import type { AudioTrack } from './ffmpeg.ts';
 import { ffmpegArguments } from './ffmpeg.ts';
 import { createFramePainter } from './frame-painter.ts';
 
-export interface RenderInstructions {
+interface Instructions {
   templatesDir: string;
   templateId: string;
   data: unknown;
   images: Record<string, string>;
-  audio?: AudioTrack;
   /** The template's default when missing. */
   ratio?: AspectRatio;
   watermark: boolean;
-  output: string;
 }
 
-export type RenderMessage = { type: 'progress'; percent: number } | { type: 'done' } | { type: 'error'; message: string };
+export interface RenderInstructions extends Instructions {
+  audio?: AudioTrack;
+  output: string;
+  /** Where to write the cover, a JPEG of the first scene. */
+  poster?: string;
+}
+
+export interface StillInstructions extends Instructions {
+  /** Folder for the pictures, one per scene. */
+  directory: string;
+  width: number;
+}
+
+export interface StillsResult {
+  durationSeconds: number;
+  stills: { scene: string; second: number; file: string }[];
+}
+
+export type RenderMessage = { type: 'progress'; percent: number } | { type: 'done'; result?: StillsResult } | { type: 'error'; message: string };
 
 const send = (message: RenderMessage) => new Promise<void>((resolve) => process.send!(message, () => resolve()));
 
-async function render(job: RenderInstructions): Promise<void> {
+async function open(job: Instructions) {
   const template = (await loadTemplates(job.templatesDir)).find(job.templateId);
   if (!template) throw new Error(`Unknown template ${job.templateId}`);
   const format = formatFor(template, job.ratio);
   const painter = await createFramePainter(template, job.data, job.images, job.watermark, format);
-  const { totalFrames } = painter.timeline;
+  return { painter, format };
+}
+
+/** Absolute frame that shows a scene at its best. */
+const stillOf = ({ start, duration, still = Math.floor(duration * 0.7) }: Scene) => start + still;
+
+async function drawStills(job: StillInstructions): Promise<StillsResult> {
+  const { painter, format } = await open(job);
+  const { scenes, totalFrames } = painter.timeline;
+  const small = createCanvas(job.width, Math.round((format.height / format.width) * job.width));
+  const ctx = small.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  const stills = [];
+  for (const [index, scene] of scenes.entries()) {
+    ctx.drawImage(painter.paint(stillOf(scene)), 0, 0, small.width, small.height);
+    const file = join(job.directory, `still-${index}.jpg`);
+    await writeFile(file, small.toBuffer('image/jpeg', 84));
+    stills.push({ scene: scene.id, second: Number((stillOf(scene) / format.fps).toFixed(2)), file });
+  }
+  return { durationSeconds: Number((totalFrames / format.fps).toFixed(2)), stills };
+}
+
+async function render(job: RenderInstructions): Promise<void> {
+  const { painter, format } = await open(job);
+  const { scenes, totalFrames } = painter.timeline;
+  if (job.poster) await writeFile(job.poster, painter.paint(stillOf(scenes[0]!)).toBuffer('image/jpeg', 88));
 
   const ffmpeg = spawn('ffmpeg', ffmpegArguments(format, totalFrames, job.output, job.audio), {
     stdio: ['pipe', 'ignore', 'pipe'],
@@ -60,10 +104,11 @@ async function render(job: RenderInstructions): Promise<void> {
   await closed;
 }
 
-process.once('message', (job: RenderInstructions) => {
-  render(job).then(
-    async () => {
-      await send({ type: 'done' });
+process.once('message', (job: RenderInstructions | StillInstructions) => {
+  const work: Promise<StillsResult | void> = 'directory' in job ? drawStills(job) : render(job);
+  work.then(
+    async (result) => {
+      await send(result ? { type: 'done', result } : { type: 'done' });
       process.exit(0);
     },
     async (error: unknown) => {

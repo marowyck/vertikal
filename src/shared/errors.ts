@@ -22,4 +22,10 @@ export type ErrorCode =
   | 'rate_limited'
   | 'monthly_limit_reached'
   | 'idempotency_conflict'
-  | 'not_found';
+  | 'not_found'
+  | 'video_rendering'
+  | 'preview_unavailable'
+  | 'media_blocked'
+  | 'media_unavailable'
+  | 'media_invalid'
+  | 'render_failed';

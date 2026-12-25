@@ -51,8 +51,8 @@ export class ProcessVideo {
     if (!video) return 'done';
     const started = performance.now();
     try {
-      const outputKey = await this.#render(video);
-      await this.#finish(video, (current) => current.complete(outputKey, new Date()));
+      const { outputKey, posterKey } = await this.#render(video);
+      await this.#finish(video, (current) => current.complete(outputKey, new Date(), posterKey));
       log.info({ videoId: id, seconds: Number(((performance.now() - started) / 1000).toFixed(2)) }, 'video ready');
       return 'done';
     } catch (error) {
@@ -97,12 +97,12 @@ export class ProcessVideo {
       await this.#deps.webhooks.schedule(tx, {
         clientId: state.clientId, videoId: state.id, url: state.webhookUrl, event: `video.${state.status}`,
         // No download link here: it expires, and a retry may arrive a day later.
-        data: { id: state.id, template: state.templateId, status: state.status, test: state.watermark, error: state.error },
+        data: { id: state.id, template: state.templateId, format: state.ratio, status: state.status, test: state.watermark, error: state.error },
       });
     }
   }
 
-  async #render({ state }: Video): Promise<string> {
+  async #render({ state }: Video): Promise<{ outputKey: string; posterKey: string }> {
     const { templates, templatesDir = DEFAULT_TEMPLATES_DIR, videos, storage, media, workDir, renderTimeoutMs, log } = this.#deps;
     const template = templates.find(state.templateId);
     if (!template) throw new RenderError('render_failed', `Template ${state.templateId} no longer exists`);
@@ -110,8 +110,9 @@ export class ProcessVideo {
     try {
       const files = await media.execute(template.media(state.data), directory);
       const output = join(directory, 'video.mp4');
+      const poster = join(directory, 'poster.jpg');
       await renderVideo(
-        { templatesDir, templateId: template.id, data: state.data, ...files, watermark: state.watermark, output },
+        { templatesDir, templateId: template.id, data: state.data, ...files, watermark: state.watermark, ratio: state.ratio, output, poster },
         {
           timeoutMs: renderTimeoutMs,
           onProgress: (percent) => {
@@ -121,9 +122,10 @@ export class ProcessVideo {
           },
         },
       );
-      const key = `videos/${state.clientId}/${state.id}.mp4`;
-      await storage.upload(key, output);
-      return key;
+      const key = `videos/${state.clientId}/${state.id}`;
+      const [outputKey, posterKey] = [`${key}.mp4`, `${key}.jpg`];
+      await Promise.all([storage.upload(outputKey, output, 'video/mp4'), storage.upload(posterKey, poster, 'image/jpeg')]);
+      return { outputKey, posterKey };
     } finally {
       await rm(directory, { recursive: true, force: true });
     }

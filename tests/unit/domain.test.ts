@@ -8,7 +8,7 @@ import { SecretBox } from '../../src/shared/crypto.ts';
 
 const now = new Date('2026-12-31T23:59:59Z');
 const video = () => Video.create({
-  id: '1', clientId: 'c', apiKeyId: 'k', templateId: 't', data: {}, watermark: false, webhookUrl: null, usagePeriod: '2026-12-01', createdAt: now,
+  id: '1', clientId: 'c', apiKeyId: 'k', templateId: 't', data: {}, ratio: '9:16', watermark: false, webhookUrl: null, usagePeriod: '2026-12-01', createdAt: now,
 });
 
 test('a video follows queued, rendering, ready and then never changes', () => {
@@ -18,6 +18,18 @@ test('a video follows queued, rendering, ready and then never changes', () => {
   expect(ready.state).toMatchObject({ status: 'ready', progress: 100, outputKey: 'key', attempts: 1 });
   expect(() => ready.fail({ code: 'x', message: 'x' }, now)).toThrow();
   expect(() => ready.startRendering(now)).toThrow();
+});
+
+test('a video can be erased once finished, and deleted unless it is rendering', () => {
+  const rendering = video().startRendering(now);
+  expect(() => video().erase(now)).toThrow();
+  expect(() => rendering.delete(now)).toThrow();
+  const later = new Date('2027-01-30T00:00:00Z');
+  const ready = rendering.complete('key', now, 'poster');
+  expect(ready.erase(later).state).toMatchObject({ status: 'ready', data: {}, webhookUrl: null, outputKey: 'key', erasedAt: later, deletedAt: null });
+  expect(ready.erase(now).delete(later).state).toMatchObject({ erasedAt: now, deletedAt: later });
+  expect(video().delete(now).isFinished).toBe(true);
+  expect(() => video().delete(now).startRendering(now)).toThrow();
 });
 
 test('attempts are limited', () => {
