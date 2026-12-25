@@ -12,8 +12,8 @@ export const text = (max: number) =>
   z
     .string()
     .overwrite((value) => value.normalize('NFC').replace(/\s+/g, ' ').trim())
-    .min(1)
-    .max(max)
+    .min(1, 'Must not be empty')
+    .max(max, `Must have at most ${max} characters`)
     .regex(DRAWABLE, 'Only Latin letters, digits and common punctuation are supported (no emoji)');
 
 export const hexColor = () => z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Must be a colour like #D9482B').meta({ format: 'color' });
