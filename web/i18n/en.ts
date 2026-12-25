@@ -7,7 +7,7 @@ const en = {
   notFound: { title: 'Page not found', text: 'This address does not exist, or it has moved.', home: 'Go to the home page' },
   hero: {
     title: 'You have the data. Here is the video.',
-    lead: 'Your listings, offers, events and vacancies are already written down somewhere. Send them as JSON and each one comes back as an MP4, ready to post.',
+    lead: 'Your listings, offers, events and vacancies are already written down somewhere. Fill in a form, send a spreadsheet or call the API. Each one comes back as an MP4, ready to post.',
     try: 'Make a video',
     docs: 'Read the docs',
     pick: 'Choose what you publish',
@@ -38,6 +38,16 @@ const en = {
     text: 'Send the spreadsheet you already keep, in Excel or CSV, and fix anything in the panel before confirming. From your own system, one request takes up to 100 rows.',
     columns: { name: 'product', price: 'price', before: 'before' },
     link: 'From a spreadsheet to videos',
+  },
+  panel: {
+    title: 'No code needed',
+    text: 'Sign in, and your photos, your brand and every video you made are in one place.',
+    picture: 'The panel, with a list of finished videos',
+    points: [
+      { title: 'Type or upload', text: 'Forms made for each kind of video, with your own files.' },
+      { title: 'Set your brand once', text: 'Logo, colour and contact fill themselves in.' },
+      { title: 'Take everything home', text: 'A whole batch downloads as one ZIP.' },
+    ],
   },
   same: {
     title: 'Approve it once',
@@ -87,6 +97,7 @@ const en = {
     button: 'Request access',
     subject: 'Vertikal access',
   },
+  closing: { title: 'Make the first one now', text: 'The playground opens with an example already filled in.' },
   playground: {
     title: 'Playground',
     description: 'Fill in the fields, preview the scenes and make a video.',
@@ -97,6 +108,11 @@ const en = {
     preview: 'Preview scenes',
     submit: 'Make video',
     empty: 'Your video appears here.',
+    video: 'Video',
+    codeTab: 'Code',
+    content: 'Content',
+    example: 'Example',
+    exampleNote: 'This is the example. Preview the scenes to see yours.',
     optional: 'optional',
     onePerLine: 'One per line.',
     picker: 'Colour picker',

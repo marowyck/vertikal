@@ -9,7 +9,7 @@ const it: Messages = {
   notFound: { title: 'Pagina non trovata', text: 'Questo indirizzo non esiste o è cambiato.', home: 'Vai alla home' },
   hero: {
     title: 'Tu hai i dati. Ecco il video.',
-    lead: 'I tuoi immobili, le offerte, gli eventi e le posizioni aperte sono già scritti da qualche parte. Inviali in JSON e ognuno torna come MP4, pronto da pubblicare.',
+    lead: 'I tuoi immobili, le offerte, gli eventi e le posizioni aperte sono già scritti da qualche parte. Compila un modulo, invia un foglio di calcolo o chiama l’API. Ognuno torna come MP4, pronto da pubblicare.',
     try: 'Crea un video',
     docs: 'Leggi la documentazione',
     pick: 'Scegli che cosa pubblichi',
@@ -40,6 +40,16 @@ const it: Messages = {
     text: 'Invia il foglio di calcolo che usi già, in Excel o CSV, e correggi quello che serve nel pannello prima di confermare. Dal tuo sistema, una richiesta accetta fino a 100 righe.',
     columns: { name: 'prodotto', price: 'prezzo', before: 'prima' },
     link: 'Dal foglio di calcolo ai video (in inglese)',
+  },
+  panel: {
+    title: 'Senza scrivere codice',
+    text: 'Accedi e trovi in un unico posto le tue foto, il tuo marchio e tutti i video che hai fatto.',
+    picture: 'Il pannello, con l’elenco dei video pronti',
+    points: [
+      { title: 'Scrivi o carica file', text: 'Moduli pensati per ogni tipo di video, con i tuoi file.' },
+      { title: 'Imposta il marchio una volta', text: 'Logo, colore e contatto si compilano da soli.' },
+      { title: 'Porta via tutto', text: 'Un intero lotto si scarica in un unico ZIP.' },
+    ],
   },
   same: {
     title: 'Lo approvi una volta sola',
@@ -89,6 +99,7 @@ const it: Messages = {
     button: 'Richiedi l’accesso',
     subject: 'Accesso a Vertikal',
   },
+  closing: { title: 'Crea subito il primo', text: 'Il playground si apre con un esempio già compilato.' },
   playground: {
     title: 'Playground',
     description: 'Compila i campi, guarda le scene e crea un video.',
@@ -99,6 +110,11 @@ const it: Messages = {
     preview: 'Guarda le scene',
     submit: 'Crea il video',
     empty: 'Il tuo video appare qui.',
+    video: 'Video',
+    codeTab: 'Codice',
+    content: 'Contenuto',
+    example: 'Esempio',
+    exampleNote: 'Questo è l’esempio. Guarda l’anteprima per vedere il tuo.',
     optional: 'facoltativo',
     onePerLine: 'Uno per riga.',
     picker: 'Selettore del colore',

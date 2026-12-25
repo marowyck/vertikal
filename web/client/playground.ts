@@ -1,4 +1,4 @@
-import type { PlaygroundTexts } from '../texts.ts';
+import type { PlaygroundPageTexts } from '../texts.ts';
 import { fill, type Schema, SchemaForm } from './form.ts';
 import { castLight } from './glow.ts';
 import { closeLanguageMenu } from './languages.ts';
@@ -30,18 +30,19 @@ interface PreviewView {
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const form = byId<HTMLFormElement>('form');
-const buttons = [form.querySelector<HTMLButtonElement>('[type=submit]')!, byId<HTMLButtonElement>('preview')];
+const buttons = [document.querySelector<HTMLButtonElement>('[type=submit]')!, byId<HTMLButtonElement>('preview')];
 const keyInput = byId<HTMLInputElement>('api-key');
 const fields = byId('fields');
 const formError = byId('form-error');
 const stage = document.querySelector<HTMLElement>('.stage')!;
 const video = stage.querySelector('video')!;
 const picture = byId<HTMLImageElement>('scene');
+const backdrop = stage.querySelector<HTMLImageElement>('.backdrop')!;
 const progress = stage.querySelector('progress')!;
 const scenes = document.querySelector<HTMLElement>('.scenes')!;
 const result = document.querySelector<HTMLElement>('.result')!;
 
-const { ui, templates: translated, examples } = JSON.parse(byId('texts').textContent!) as PlaygroundTexts;
+const { ui, templates: translated, examples, samples } = JSON.parse(byId('texts').textContent!) as PlaygroundPageTexts;
 const reasonFor = (code: string) => (ui.errors as Record<string, string>)[code] ?? ui.errors.unexpected;
 const chosen = (name: string) => form.querySelector<HTMLInputElement>(`[name=${name}]:checked`)!.value;
 const choose = (name: string, value: string | null | undefined) => {
@@ -52,6 +53,7 @@ const choose = (name: string, value: string | null | undefined) => {
 castLight(video, stage.querySelector('canvas')!);
 closeLanguageMenu();
 fillSite();
+tabs(document.querySelector('.views')!);
 tabs(document.querySelector('.tabs')!);
 copyFrom(document.querySelector('.copy')!, () => document.querySelector('.code pre:not([hidden])')!.textContent!);
 
@@ -88,21 +90,43 @@ function save(): void {
   showCode();
 }
 
-// --- The stage: nothing, scenes, progress or the video ---
-function show(state: 'empty' | 'working' | 'failed' | 'preview' | 'ready', message: string, percent?: number): void {
+// --- The stage: the sample, scenes, progress or the video ---
+function show(state: 'empty' | 'sample' | 'working' | 'failed' | 'preview' | 'ready', message: string, percent?: number): void {
   stage.dataset.state = state;
   byId('status').textContent = message;
   progress.hidden = percent === undefined;
   progress.value = percent ?? 0;
-  video.hidden = state !== 'ready';
+  video.hidden = state !== 'ready' && state !== 'sample';
+  video.controls = state === 'ready';
+  video.muted = state === 'sample';
+  backdrop.hidden = state !== 'empty' && state !== 'working';
   picture.hidden = state !== 'preview';
   result.hidden = state !== 'ready';
-  if (state !== 'ready') video.pause();
+  if (video.hidden) video.pause();
+  // What happens on the stage has to be seen, also by who was reading the code.
+  if (state === 'working') byId('view-0').click();
   if (state !== 'preview') scenes.hidden = true;
 }
 function shape(): void {
   stage.dataset.format = chosen('format');
 }
+/** Before anything is made, the stage plays the sample of the template. */
+function showSample(): void {
+  shape();
+  const id = chosen('template');
+  const sample = samples[id]?.[chosen('format')];
+  const still = form.querySelector<HTMLImageElement>(`[value="${CSS.escape(id)}"] + img`);
+  if (still) backdrop.src = still.src;
+  else backdrop.removeAttribute('src');
+  if (!sample) return show('empty', ui.empty);
+  if (!video.src.endsWith(sample)) {
+    video.poster = sample.replace('.mp4', '.webp');
+    video.src = sample;
+  }
+  show('sample', ui.exampleNote);
+  if (!calm) video.play().catch(() => {});
+}
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function showErrors(failure?: Failure): void {
   current.clearErrors();
@@ -142,7 +166,7 @@ async function attempt(work: () => Promise<void>, message: string): Promise<void
   try {
     await work();
   } catch (failure) {
-    show('empty', ui.empty);
+    showSample();
     if (!(failure as Failure).error) throw failure;
     showErrors(failure as Failure);
   } finally {
@@ -169,6 +193,7 @@ async function make(): Promise<void> {
     if (!view) continue;
     if (view.status === 'ready') {
       show('ready', ui.ready);
+      video.removeAttribute('poster');
       video.src = view.url!;
       byId<HTMLAnchorElement>('download').href = view.url!;
       byId<HTMLAnchorElement>('cover').href = view.posterUrl!;
@@ -214,13 +239,14 @@ const open = () => draw(draft.data[chosen('template')]);
 
 choose('template', new URLSearchParams(location.search).get('template') ?? draft.template);
 choose('format', draft.format);
-shape();
 open();
+showSample();
 for (const input of form.querySelectorAll<HTMLInputElement>('.choice input')) {
   input.addEventListener('change', () => {
     formError.textContent = '';
     if (input.name === 'template') open();
-    if (stage.dataset.state === 'empty') shape();
+    // A finished video or a preview stays while only the format changes.
+    if (stage.dataset.state !== 'working' && (input.name === 'template' || /empty|sample/.test(stage.dataset.state!))) showSample();
     save();
   });
 }

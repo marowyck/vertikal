@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New design for the landing page: a wider opening, the panel shown as it is, quieter titles and a fixed header.
+- New design for the playground: it opens with a sample video playing, the code sits beside the video, and the controls are those of the panel.
+
 ## 1.2.0
 
 Requests written for 1.0 and 1.1 work unchanged.

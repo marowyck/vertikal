@@ -9,7 +9,7 @@ const es: Messages = {
   notFound: { title: 'Página no encontrada', text: 'Esta dirección no existe o ha cambiado.', home: 'Ir al inicio' },
   hero: {
     title: 'Tú tienes los datos. Aquí está el vídeo.',
-    lead: 'Tus inmuebles, ofertas, eventos y vacantes ya están escritos en alguna parte. Envíalos en JSON y cada uno vuelve como un MP4 listo para publicar.',
+    lead: 'Tus inmuebles, ofertas, eventos y vacantes ya están escritos en alguna parte. Rellena un formulario, envía una hoja de cálculo o llama a la API. Cada uno vuelve como un MP4 listo para publicar.',
     try: 'Crear un vídeo',
     docs: 'Leer la documentación',
     pick: 'Elige lo que publicas',
@@ -40,6 +40,16 @@ const es: Messages = {
     text: 'Envía la hoja de cálculo que ya usas, en Excel o CSV, y corrige lo que haga falta en el panel antes de confirmar. Desde tu sistema, una petición admite hasta 100 filas.',
     columns: { name: 'producto', price: 'precio', before: 'antes' },
     link: 'De la hoja de cálculo a los vídeos',
+  },
+  panel: {
+    title: 'Sin necesidad de programar',
+    text: 'Entra y encuentra en un solo lugar tus fotos, tu marca y todos los vídeos que has hecho.',
+    picture: 'El panel, con la lista de vídeos listos',
+    points: [
+      { title: 'Escribe o sube archivos', text: 'Formularios hechos para cada tipo de vídeo, con tus propios archivos.' },
+      { title: 'Configura tu marca una vez', text: 'El logo, el color y el contacto se rellenan solos.' },
+      { title: 'Llévatelo todo', text: 'Un lote entero se descarga en un ZIP.' },
+    ],
   },
   same: {
     title: 'Apruébalo una sola vez',
@@ -89,6 +99,7 @@ const es: Messages = {
     button: 'Solicitar acceso',
     subject: 'Acceso a Vertikal',
   },
+  closing: { title: 'Crea el primero ahora', text: 'El playground se abre con un ejemplo ya relleno.' },
   playground: {
     title: 'Playground',
     description: 'Rellena los campos, mira las escenas y crea un vídeo.',
@@ -99,6 +110,11 @@ const es: Messages = {
     preview: 'Ver las escenas',
     submit: 'Crear vídeo',
     empty: 'Tu vídeo aparece aquí.',
+    video: 'Vídeo',
+    codeTab: 'Código',
+    content: 'Contenido',
+    example: 'Ejemplo',
+    exampleNote: 'Este es el ejemplo. Mira la vista previa para ver el tuyo.',
     optional: 'opcional',
     onePerLine: 'Uno por línea.',
     picker: 'Selector de color',

@@ -9,7 +9,7 @@ const ptBr: Messages = {
   notFound: { title: 'Página não encontrada', text: 'Este endereço não existe ou mudou de lugar.', home: 'Ir para o início' },
   hero: {
     title: 'Você tem os dados. Aqui está o vídeo.',
-    lead: 'Seus imóveis, ofertas, eventos e vagas já estão escritos em algum lugar. Envie em JSON e cada um volta como um MP4 pronto para publicar.',
+    lead: 'Seus imóveis, ofertas, eventos e vagas já estão escritos em algum lugar. Preencha um formulário, envie uma planilha ou chame a API. Cada um volta como um MP4 pronto para publicar.',
     try: 'Gerar um vídeo',
     docs: 'Ler a documentação',
     pick: 'Escolha o que você publica',
@@ -40,6 +40,16 @@ const ptBr: Messages = {
     text: 'Envie a planilha que você já mantém, em Excel ou CSV, e corrija o que precisar no painel antes de confirmar. Pelo seu sistema, um pedido aceita até 100 linhas.',
     columns: { name: 'produto', price: 'preço', before: 'antes' },
     link: 'Da planilha aos vídeos',
+  },
+  panel: {
+    title: 'Sem precisar programar',
+    text: 'Entre, e suas fotos, sua marca e todos os vídeos que você fez estão em um lugar só.',
+    picture: 'O painel, com a lista de vídeos prontos',
+    points: [
+      { title: 'Digite ou envie arquivos', text: 'Formulários feitos para cada tipo de vídeo, com os seus arquivos.' },
+      { title: 'Configure a marca uma vez', text: 'Logo, cor e contato se preenchem sozinhos.' },
+      { title: 'Leve tudo de uma vez', text: 'Um lote inteiro é baixado em um ZIP.' },
+    ],
   },
   same: {
     title: 'Aprove uma vez só',
@@ -89,6 +99,7 @@ const ptBr: Messages = {
     button: 'Pedir acesso',
     subject: 'Acesso ao Vertikal',
   },
+  closing: { title: 'Faça o primeiro agora', text: 'O playground abre com um exemplo já preenchido.' },
   playground: {
     title: 'Playground',
     description: 'Preencha os campos, veja a prévia das cenas e gere um vídeo.',
@@ -99,6 +110,11 @@ const ptBr: Messages = {
     preview: 'Ver prévia',
     submit: 'Gerar vídeo',
     empty: 'Seu vídeo aparece aqui.',
+    video: 'Vídeo',
+    codeTab: 'Código',
+    content: 'Conteúdo',
+    example: 'Exemplo',
+    exampleNote: 'Este é o exemplo. Veja a prévia para conferir o seu.',
     optional: 'opcional',
     onePerLine: 'Um por linha.',
     picker: 'Seletor de cor',

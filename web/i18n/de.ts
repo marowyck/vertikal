@@ -9,7 +9,7 @@ const de: Messages = {
   notFound: { title: 'Seite nicht gefunden', text: 'Diese Adresse gibt es nicht, oder sie hat sich geändert.', home: 'Zur Startseite' },
   hero: {
     title: 'Du hast die Daten. Hier ist das Video.',
-    lead: 'Deine Immobilien, Angebote, Events und Stellen stehen schon irgendwo. Schick sie als JSON, und jede kommt als MP4 zurück, bereit zum Posten.',
+    lead: 'Deine Immobilien, Angebote, Events und Stellen stehen schon irgendwo. Füll ein Formular aus, schick eine Tabelle oder ruf die API auf. Aus jedem Eintrag wird ein MP4, bereit zum Posten.',
     try: 'Video erstellen',
     docs: 'Dokumentation lesen',
     pick: 'Wähle, was du veröffentlichst',
@@ -40,6 +40,16 @@ const de: Messages = {
     text: 'Schick die Tabelle, die du schon pflegst, als Excel oder CSV, und korrigiere alles Nötige vor dem Bestätigen. Aus deinem System nimmt eine Anfrage bis zu 100 Zeilen an.',
     columns: { name: 'Produkt', price: 'Preis', before: 'vorher' },
     link: 'Von der Tabelle zum Video (englisch)',
+  },
+  panel: {
+    title: 'Ganz ohne Code',
+    text: 'Melde dich an: Deine Fotos, deine Marke und alle deine Videos sind an einem Ort.',
+    picture: 'Der Kundenbereich mit der Liste fertiger Videos',
+    points: [
+      { title: 'Tippen oder hochladen', text: 'Formulare für jede Art von Video, mit deinen eigenen Dateien.' },
+      { title: 'Marke einmal einrichten', text: 'Logo, Farbe und Kontakt füllen sich von selbst aus.' },
+      { title: 'Alles mitnehmen', text: 'Ein ganzer Stapel kommt als eine ZIP-Datei.' },
+    ],
   },
   same: {
     title: 'Einmal freigeben genügt',
@@ -89,6 +99,7 @@ const de: Messages = {
     button: 'Zugang anfragen',
     subject: 'Zugang zu Vertikal',
   },
+  closing: { title: 'Mach jetzt das erste', text: 'Der Playground öffnet sich mit einem ausgefüllten Beispiel.' },
   playground: {
     title: 'Playground',
     description: 'Fülle die Felder aus, sieh dir die Szenen an und erstelle ein Video.',
@@ -99,6 +110,11 @@ const de: Messages = {
     preview: 'Szenen ansehen',
     submit: 'Video erstellen',
     empty: 'Dein Video erscheint hier.',
+    video: 'Video',
+    codeTab: 'Code',
+    content: 'Inhalt',
+    example: 'Beispiel',
+    exampleNote: 'Das ist das Beispiel. In der Vorschau siehst du deins.',
     optional: 'optional',
     onePerLine: 'Eins pro Zeile.',
     picker: 'Farbauswahl',

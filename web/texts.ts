@@ -40,6 +40,11 @@ export interface PlaygroundTexts {
   examples: Record<string, Record<string, unknown>>;
 }
 
+/** The playground also has a sample video to open with, by template and format. Some formats have none. */
+export interface PlaygroundPageTexts extends PlaygroundTexts {
+  samples: Record<string, Record<string, string>>;
+}
+
 /** Texts and data the pages of the panel carry for their scripts. */
 export interface PanelTexts extends PlaygroundTexts {
   panel: PanelMessages;

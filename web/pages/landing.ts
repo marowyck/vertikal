@@ -39,9 +39,9 @@ export function landing(locale: SiteLocale, version: string, publicUrl: string, 
   <a class="wordmark" href="${locale.path}">Vertikal</a>
   <nav>
     <a class="to-docs" href="${docs}">${esc(m.nav.docs)}</a>
-    <a href="${locale.path}playground/">${esc(m.nav.playground)}</a>
-    <a href="${locale.path}enter/">${esc(locale.panel.enter.title)}</a>
+    <a class="to-play" href="${locale.path}playground/">${esc(m.nav.playground)}</a>
     <details class="languages"><summary aria-label="${esc(m.nav.language)}: ${locale.name}">${locale.name}</summary><div>${languageLinks}</div></details>
+    <a class="enter" href="${locale.path}enter/">${esc(locale.panel.enter.title)}</a>
   </nav>
 </header>
 <main id="main">
@@ -51,10 +51,6 @@ export function landing(locale: SiteLocale, version: string, publicUrl: string, 
       <p class="lead">${esc(m.hero.lead)}</p>
       <p class="actions"><a class="button" id="try" href="${locale.path}playground/">${esc(m.hero.try)}</a><a class="link" href="${docs}">${esc(m.hero.docs)}</a></p>
     </div>
-    <fieldset class="picker">
-      <legend>${esc(m.hero.pick)}</legend>
-      ${SHOWCASE.map(({ id }) => `<label data-of="${id}"><input type="radio" name="template" value="${id}" data-video="${media(id)}"${id === first ? ' checked' : ''}><span>${esc(m.audiences.items[id].name)}</span></label>`).join('')}
-    </fieldset>
     <div class="request">
       <div class="codes">${code}</div>
       <p class="hint">${esc(m.hero.hint)}</p>
@@ -64,6 +60,10 @@ export function landing(locale: SiteLocale, version: string, publicUrl: string, 
       <video src="${media(first)}.mp4" poster="${media(first)}.webp" width="540" height="960" muted playsinline preload="auto" aria-label="${esc(m.hero.video)}"></video>
       <button type="button" class="toggle" data-play="${esc(m.hero.play)}" data-pause="${esc(m.hero.pause)}" aria-label="${esc(m.hero.play)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4v16l13-8z"/><path class="i-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
     </div>
+    <fieldset class="picker">
+      <legend>${esc(m.hero.pick)}</legend>
+      <div>${SHOWCASE.map(({ id }) => `<label data-of="${id}"><input type="radio" name="template" value="${id}" data-video="${media(id)}"${id === first ? ' checked' : ''}><img src="${media(id)}.webp" width="480" height="853" alt=""><span>${esc(m.audiences.items[id].name)}</span></label>`).join('')}</div>
+    </fieldset>
   </section>
 
   <section class="audiences">
@@ -76,8 +76,14 @@ export function landing(locale: SiteLocale, version: string, publicUrl: string, 
     </ul>
   </section>
 
+  <section class="inside">
+    <div class="heading"><h2>${esc(m.panel.title)}</h2><p class="lead">${esc(m.panel.text)}</p></div>
+    <picture class="window"><source media="(max-width: 700px)" srcset="/assets/panel/${locale.tag}-phone.webp" width="780" height="1360"><img src="/assets/panel/${locale.tag}.webp" width="1920" height="1140" alt="${esc(m.panel.picture)}" loading="lazy"></picture>
+    <ul class="points">${m.panel.points.map((point) => `<li><h3>${esc(point.title)}</h3><p>${esc(point.text)}</p></li>`).join('')}</ul>
+  </section>
+
   <section class="formats">
-    <div><h2>${esc(m.formats.title)}</h2><p class="lead">${esc(m.formats.text)}</p></div>
+    <div class="heading"><h2>${esc(m.formats.title)}</h2><p class="lead">${esc(m.formats.text)}</p></div>
     <div class="shapes">${ASPECT_RATIOS.map((ratio) => {
       const name = media(OFFER + (ratio === '9:16' ? '' : `-${ratio.replace(':', '')}`));
       return `<figure><video src="${name}.mp4" poster="${name}.webp" muted loop playsinline preload="none" aria-label="${ratio}"></video><figcaption><code translate="no">"format": <b>"${ratio}"</b></code>${esc(m.formats.places[ratio])}</figcaption></figure>`;
@@ -85,6 +91,7 @@ export function landing(locale: SiteLocale, version: string, publicUrl: string, 
   </section>
 
   <section class="batch">
+    <div class="words"><h2>${esc(m.batch.title)}</h2><p class="lead">${esc(m.batch.text)}</p><p><a class="link" href="${docs}batch/">${esc(m.batch.link)}</a></p></div>
     <div class="sheet">
       <table>
         <thead><tr><td></td><th scope="col">${esc(m.batch.columns.name)}</th><th scope="col">${esc(m.batch.columns.price)}</th><th scope="col">${esc(m.batch.columns.before)}</th></tr></thead>
@@ -92,11 +99,10 @@ export function landing(locale: SiteLocale, version: string, publicUrl: string, 
       </table>
     </div>
     <div class="wall">${menu.rows.map((row, i) => `<img src="${media(`menu-${i + 1}`)}.webp" data-row="${i}" width="360" height="640" alt="${esc(row.name)}" loading="lazy">`).join('')}</div>
-    <div class="words"><h2>${esc(m.batch.title)}</h2><p class="lead">${esc(m.batch.text)}</p><p><a class="link" href="${docs}batch/">${esc(m.batch.link)}</a></p></div>
   </section>
 
   <section class="same">
-    <div><h2>${esc(m.same.title)}</h2><p class="lead">${esc(m.same.text)}</p></div>
+    <div class="heading"><h2>${esc(m.same.title)}</h2><p class="lead">${esc(m.same.text)}</p></div>
     <dl class="specs">
       <div><dt>${esc(m.same.specs.size)}</dt><dd>1080 × 1920, 1350, 1080</dd></div>
       <div><dt>${esc(m.same.specs.codec)}</dt><dd>MP4, H.264, 30 fps</dd></div>
@@ -127,13 +133,15 @@ export function landing(locale: SiteLocale, version: string, publicUrl: string, 
     <div>${m.faq.items.map((item) => `<details><summary>${esc(item.q)}</summary><p>${esc(item.a)}</p></details>`).join('')}</div>
   </section>
 
-  <section class="access" hidden>
-    <h2>${esc(m.access.title)}</h2>
-    <p class="lead">${esc(m.access.text)}</p>
-    <a class="button" data-contact data-subject="${esc(m.access.subject)}">${esc(m.access.button)}</a>
+  <section class="closing">
+    <h2>${esc(m.closing.title)}</h2>
+    <p class="lead">${esc(m.closing.text)}</p>
+    <p class="actions"><a class="button" href="${locale.path}playground/">${esc(m.hero.try)}</a></p>
+    <div class="access" hidden><h3>${esc(m.access.title)}</h3><p>${esc(m.access.text)}</p><a class="link" data-contact data-subject="${esc(m.access.subject)}">${esc(m.access.button)}</a></div>
+    <div class="row" aria-hidden="true">${['story', 'property-spotlight', OFFER, 'event-invite', 'job-opening'].map((id) => `<img src="${media(id)}.webp" width="480" height="853" alt="" loading="lazy">`).join('')}</div>
   </section>
 </main>
-<p class="giant" aria-hidden="true">Vertikal</p>${footer(locale.tag, locales.map((l) => ({ tag: l.tag, name: l.name, href: l.path })))}`;
+${footer(locale.tag, locales.map((l) => ({ tag: l.tag, name: l.name, href: l.path })))}`;
 
   return page({
     lang: locale.tag, title: m.meta.title, description: m.meta.description, version, script: 'landing', styles: ['base', 'landing'], light: first,

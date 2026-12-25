@@ -33,6 +33,10 @@ function follow(): void {
 }
 function show(choice: HTMLInputElement): void {
   choice.checked = true;
+  // On a phone the choices are a strip wider than the screen. Moving only the strip leaves the page where it is.
+  const chip = choice.parentElement!;
+  const strip = chip.parentElement!;
+  strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
   document.documentElement.dataset.light = choice.value;
   for (const code of $$<HTMLElement>('[data-request]')) code.classList.toggle('shown', code.dataset.request === choice.value);
   lines = $$<HTMLButtonElement>('.code.shown [data-start]');

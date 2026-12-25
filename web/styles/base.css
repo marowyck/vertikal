@@ -18,6 +18,7 @@
   --display: Shoulders, "Hiragino Kaku Gothic StdN", "Noto Sans JP", "Yu Gothic", Meiryo, Impact, sans-serif;
   --sans: Instrument, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
   --mono: JetBrains, ui-monospace, Consolas, monospace;
+  --soft: #c9cad0;
   --gutter: clamp(20px, 4vw, 64px);
 }
 [data-light=product-offer], [data-of=product-offer] { --light: #f2a413; --on-light: #14100a; --accent: #f7b53c; }
@@ -44,11 +45,14 @@ h1, h2 { font-family: var(--display); font-weight: 800; text-transform: uppercas
 .bar { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px var(--gutter); }
 .wordmark { font: 800 34px/1 var(--display); text-transform: uppercase; text-decoration: none; transform: scaleY(1.35); transform-origin: 0 50%; }
 .bar nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); }
-.bar nav a { text-decoration: none; }
+.bar nav a { text-decoration: none; white-space: nowrap; }
 .bar nav > a:hover { color: var(--accent); }
+.bar nav > .enter { padding: 7px 16px; border: 1px solid #ffffff40; border-radius: 8px; font-weight: 600; }
+.bar nav > .enter:hover { background: #ffffff14; color: inherit; }
 
 .languages { position: relative; }
-.languages summary { cursor: pointer; list-style: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; }
+.languages summary { cursor: pointer; list-style: none; padding: 6px 10px; border-radius: 8px; }
+.languages summary:hover, .languages[open] summary { background: #ffffff14; }
 .languages summary::-webkit-details-marker { display: none; }
 .languages div { position: absolute; right: 0; top: calc(100% + 8px); display: grid; min-width: 160px; padding: 6px; background: var(--seat); border: 1px solid var(--line); border-radius: 8px; }
 .languages div a { padding: 8px 12px; border-radius: 4px; }
@@ -61,7 +65,7 @@ h1, h2 { font-family: var(--display); font-weight: 800; text-transform: uppercas
 
 .glow { position: absolute; z-index: -1; inset: -30% auto auto -150%; width: 320%; height: 150%; filter: blur(80px) saturate(1.5) brightness(1.35); opacity: .85; mask: radial-gradient(closest-side, #000 35%, transparent); pointer-events: none; }
 
-footer { position: relative; z-index: 1; border-top: 1px solid var(--line); background: var(--night); padding: clamp(40px, 5vw, 72px) var(--gutter) 34px; font-size: 16px; line-height: 1.45; }
+footer { position: relative; z-index: 6; border-top: 1px solid var(--line); background: var(--night); padding: clamp(40px, 5vw, 72px) var(--gutter) 34px; font-size: 16px; line-height: 1.45; }
 .map { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 44px clamp(32px, 6vw, 110px); }
 .about p { margin-top: 20px; max-width: 26ch; color: #c9cad0; }
 .contact a { color: var(--screen); text-underline-offset: 5px; text-decoration-color: var(--accent); }
@@ -76,7 +80,6 @@ footer { position: relative; z-index: 1; border-top: 1px solid var(--line); back
 .colophon nav a:hover { color: var(--screen); }
 @media (max-width: 900px) { .map { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .map nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 480px) { .bar .to-docs { display: none; } }
-
-@media (max-width: 560px) { .bar nav { font-size: 15px; } .wordmark { font-size: 28px; } }
+@media (max-width: 560px) { .bar { gap: 12px; } .bar nav { font-size: 15px; } .wordmark { font-size: 28px; } .bar :is(.to-docs, .to-play) { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+@media (max-width: 360px) { .bar { gap: 6px; } .bar nav { gap: 6px; } .bar nav > .enter { padding-inline: 11px; } }

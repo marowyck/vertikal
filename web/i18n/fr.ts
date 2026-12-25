@@ -9,7 +9,7 @@ const fr: Messages = {
   notFound: { title: 'Page introuvable', text: 'Cette adresse n’existe pas ou a changé.', home: 'Aller à l’accueil' },
   hero: {
     title: 'Vous avez les données. Voici la vidéo.',
-    lead: 'Vos biens, offres, événements et postes sont déjà écrits quelque part. Envoyez-les en JSON : chacun revient en MP4, prêt à publier.',
+    lead: 'Vos biens, offres, événements et postes sont déjà écrits quelque part. Remplissez un formulaire, envoyez un tableur ou appelez l’API : chacun revient en MP4, prêt à publier.',
     try: 'Créer une vidéo',
     docs: 'Lire la documentation',
     pick: 'Choisissez ce que vous publiez',
@@ -40,6 +40,16 @@ const fr: Messages = {
     text: 'Envoyez le tableur que vous tenez déjà, en Excel ou CSV, et corrigez ce qu’il faut avant de confirmer. Depuis votre système, une requête accepte jusqu’à 100 lignes.',
     columns: { name: 'produit', price: 'prix', before: 'avant' },
     link: 'Du tableur aux vidéos (en anglais)',
+  },
+  panel: {
+    title: 'Sans écrire de code',
+    text: 'Connectez-vous : vos photos, votre marque et toutes vos vidéos sont au même endroit.',
+    picture: 'L’espace client, avec la liste des vidéos prêtes',
+    points: [
+      { title: 'Écrivez ou envoyez des fichiers', text: 'Des formulaires pensés pour chaque type de vidéo, avec vos propres fichiers.' },
+      { title: 'Réglez votre marque une fois', text: 'Le logo, la couleur et le contact se remplissent seuls.' },
+      { title: 'Récupérez tout', text: 'Un lot entier se télécharge en un ZIP.' },
+    ],
   },
   same: {
     title: 'Validez une seule fois',
@@ -89,6 +99,7 @@ const fr: Messages = {
     button: 'Demander un accès',
     subject: 'Accès à Vertikal',
   },
+  closing: { title: 'Créez la première maintenant', text: 'Le playground s’ouvre avec un exemple déjà rempli.' },
   playground: {
     title: 'Playground',
     description: 'Remplissez les champs, regardez les scènes et créez une vidéo.',
@@ -99,6 +110,11 @@ const fr: Messages = {
     preview: 'Voir les scènes',
     submit: 'Créer la vidéo',
     empty: 'Votre vidéo apparaît ici.',
+    video: 'Vidéo',
+    codeTab: 'Code',
+    content: 'Contenu',
+    example: 'Exemple',
+    exampleNote: 'Voici l’exemple. Affichez l’aperçu pour voir la vôtre.',
     optional: 'facultatif',
     onePerLine: 'Un par ligne.',
     picker: 'Sélecteur de couleur',
