@@ -82,9 +82,19 @@ One test needs the internet: it uses the public name `localtest.me`, which point
 
 ## Performance
 
-**9.8 seconds on average per video**, from request to file stored, including downloading the photos. Measured on 24 December 2026 over 10 videos in a row with the property template, one worker, on a 6-core desktop.
+Average time from request to file stored, including the download of the photos:
 
-`node scripts/benchmark.mjs http://localhost:3400 key.txt 10` repeats the measurement.
+| Template | 9:16 | 4:5 | 1:1 |
+|---|---|---|---|
+| `event-invite` | 7.2 s | | |
+| `job-opening` | 7.9 s | | |
+| `product-offer` | 8.7 s | 6.2 s | 5.1 s |
+| `property-spotlight` | 10.4 s | | |
+| `story` | 14.9 s | | |
+
+A preview took 0.9 s on average, and 1.5 s at most. Measured on 25 December 2026 with the example of each template, 3 videos of each kind in a row, one worker, on a 6-core desktop.
+
+`node scripts/benchmark.ts http://localhost:3400 key.txt 3` repeats the measurement.
 
 ## Limits of this version
 

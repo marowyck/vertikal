@@ -48,7 +48,7 @@ A organização do código e os comandos de desenvolvimento estão no [README em
 
 ## Desempenho
 
-**9,8 segundos em média por vídeo**, do pedido ao arquivo guardado, incluindo o download das fotos. Medido em 24 de dezembro de 2026 com 10 vídeos seguidos do template de imóvel, um worker, em um computador de 6 núcleos.
+Um vídeo 9:16 fica pronto em 7,2 a 14,9 segundos em média, conforme o template, já contando o download das fotos. A prévia leva 0,9 segundo em média. Medido em 25/12/2026 em um computador de 6 núcleos; a tabela completa está no [README em inglês](README.md#performance).
 
 ## Limites desta versão
 
