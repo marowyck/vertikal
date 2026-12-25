@@ -1,0 +1,53 @@
+import type { Image, SKRSContext2D } from '@napi-rs/canvas';
+import type { ZodType } from 'zod';
+
+export interface VideoFormat {
+  width: number;
+  height: number;
+  fps: number;
+}
+
+/** Remote files a template needs, declared as data so the worker can fetch them generically. */
+export interface MediaManifest {
+  images: Record<string, string>;
+  audio?: string;
+}
+
+export interface Scene {
+  id: string;
+  /** First absolute frame in which the scene is drawn. */
+  start: number;
+  duration: number;
+  /**
+   * Must be a pure function of `frame` (local to the scene, 0-based).
+   * No clocks and no randomness: the same input has to give the same pixels.
+   */
+  draw(ctx: SKRSContext2D, frame: number): void;
+}
+
+export interface SceneInput<Data> {
+  data: Data;
+  images: Record<string, Image>;
+  format: VideoFormat;
+}
+
+export interface TemplateScenes<Data> {
+  /** Scenes in paint order. A later scene may overlap the previous one to transition over it. */
+  buildScenes(input: SceneInput<Data>): Scene[];
+}
+
+export interface TemplateDefinition<Data = unknown> {
+  id: string;
+  name: string;
+  description: string;
+  format: VideoFormat;
+  schema: ZodType<Data>;
+  example: unknown;
+  media(data: Data): MediaManifest;
+  /** Lazy, so that processes that never render do not load drawing code. */
+  scenes(): Promise<TemplateScenes<Data>>;
+}
+
+export function defineTemplate<Data>(definition: TemplateDefinition<Data>): TemplateDefinition<Data> {
+  return definition;
+}

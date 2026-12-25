@@ -1,0 +1,55 @@
+import { z } from 'zod';
+
+const integer = (fallback: number, min = 1) => z.coerce.number().int().min(min).default(fallback);
+const optionalText = z.string().trim().default('');
+
+const schema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
+    HOST: z.string().default('0.0.0.0'),
+    PORT: integer(3400),
+    LOG_LEVEL: z.string().default('info'),
+    /** Number of reverse proxies in front of the API. 0 ignores X-Forwarded-For. */
+    TRUSTED_PROXIES: integer(0, 0),
+    PUBLIC_URL: z.url().default('http://localhost:3400'),
+    CONTACT_EMAIL: optionalText,
+    PUBLIC_DEMO_KEY: optionalText,
+
+    DATABASE_URL: z.string().min(1),
+    REDIS_URL: z.string().min(1),
+    ENCRYPTION_KEY: z
+      .string()
+      .refine((value) => Buffer.from(value, 'base64').length === 32, 'Must be 32 bytes in base64 (openssl rand -base64 32)'),
+
+    S3_ENDPOINT: z.url(),
+    /** Address written in download links, when clients reach the storage by another name. */
+    S3_PUBLIC_ENDPOINT: z.url().optional(),
+    S3_REGION: z.string().default('us-east-1'),
+    S3_BUCKET: z.string().min(3),
+    S3_ACCESS_KEY_ID: z.string().min(1),
+    S3_SECRET_ACCESS_KEY: z.string().min(1),
+    DOWNLOAD_URL_TTL_SECONDS: integer(3600, 60),
+
+    RENDER_CONCURRENCY: integer(1),
+    RENDER_TIMEOUT_SECONDS: integer(180, 1),
+    DOWNLOAD_TIMEOUT_SECONDS: integer(20),
+    MAX_IMAGE_MB: integer(15),
+    MAX_AUDIO_MB: integer(20),
+    MAX_IMAGE_MEGAPIXELS: integer(50),
+
+    /** host:port pairs allowed to be internal, for local development and tests only. */
+    ALLOW_INTERNAL_HOSTS: optionalText.transform((value) => value.split(',').map((item) => item.trim()).filter(Boolean)),
+  })
+  .refine((config) => config.NODE_ENV !== 'production' || config.ALLOW_INTERNAL_HOSTS.length === 0, {
+    path: ['ALLOW_INTERNAL_HOSTS'],
+    message: 'Cannot be used in production: it disables the protection against requests to internal addresses',
+  });
+
+export type Config = z.output<typeof schema>;
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  // An empty line in .env means "not set".
+  const result = schema.safeParse(Object.fromEntries(Object.entries(env).filter(([, value]) => value !== '')));
+  if (result.success) return result.data;
+  throw new Error(`Invalid configuration:\n${result.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`).join('\n')}`);
+}
