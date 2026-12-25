@@ -2,6 +2,7 @@ import type { PlaygroundTexts } from '../texts.ts';
 import { element, fill, type Schema, SchemaForm } from './form.ts';
 import { castLight } from './glow.ts';
 import { closeLanguageMenu } from './languages.ts';
+import { fillSite, siteConfig } from './site-config.ts';
 import { copyFrom, tabs } from './tabs.ts';
 
 interface Template {
@@ -49,6 +50,7 @@ const choose = (name: string, value: string | null | undefined) => {
 
 castLight(video, stage.querySelector('canvas')!);
 closeLanguageMenu();
+fillSite();
 tabs(document.querySelector('.tabs')!);
 copyFrom(document.querySelector('.copy')!, () => document.querySelector('.code pre:not([hidden])')!.textContent!);
 
@@ -199,7 +201,7 @@ byId('preview').addEventListener('click', () => void attempt(preview, ui.preview
 // --- Template, format and fields ---
 const [{ templates }, { demoKey }] = await Promise.all([
   fetch('/v1/templates').then((r) => r.json() as Promise<{ templates: Template[] }>),
-  fetch('/site-config.json').then((r) => r.json() as Promise<{ demoKey: string | null }>),
+  siteConfig,
 ]);
 keyInput.value = sessionStorage.getItem(KEY) ?? demoKey ?? '';
 

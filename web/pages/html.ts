@@ -15,6 +15,8 @@ export interface Head {
 
 /** The guide exists in English and Portuguese. */
 export const docsPath = (tag: string) => (tag === 'pt-BR' ? '/docs/pt-br/' : '/docs/');
+/** So do the legal texts. */
+export const legalPath = (tag: string) => (tag === 'pt-BR' ? '/legal/pt-br/' : '/legal/');
 
 export const page = (head: Head, body: string) => `<!doctype html>
 <html lang="${head.lang}"${head.light ? ` data-light="${head.light}"` : ''}>

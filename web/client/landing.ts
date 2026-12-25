@@ -1,5 +1,6 @@
 import { castLight } from './glow.ts';
 import { closeLanguageMenu } from './languages.ts';
+import { fillSite } from './site-config.ts';
 import { copyFrom, tabs } from './tabs.ts';
 
 const $ = <T extends Element>(selector: string) => document.querySelector<T>(selector)!;
@@ -7,6 +8,7 @@ const $$ = <T extends Element>(selector: string) => [...document.querySelectorAl
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 closeLanguageMenu();
+fillSite();
 tabs($('.tabs'));
 copyFrom($('.copy'), () => $('[role=tabpanel]:not([hidden])').textContent!);
 
@@ -132,12 +134,4 @@ if (!calm) {
     batch.classList.remove('waiting');
   }, { threshold: 0.3 });
   once.observe($('.sheet'));
-}
-
-// --- The request for access only shows when the operator set an address ---
-const { contactEmail } = (await (await fetch('/site-config.json')).json()) as { contactEmail: string | null };
-if (contactEmail) {
-  const link = $<HTMLAnchorElement>('.access .button');
-  link.href = `mailto:${contactEmail}?subject=${encodeURIComponent(link.dataset.subject!)}`;
-  $<HTMLElement>('.access').hidden = false;
 }

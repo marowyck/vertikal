@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Terms of service, privacy policy, acceptable use policy and data processing agreement, in English and Portuguese, at `/legal`. They stay marked as drafts until `CONTACT_EMAIL` and the `LEGAL_*` settings are filled in.
+- One footer on every page, with products, documentation, legal texts and contact.
+
 ## 1.1.0
 
 Requests written for 1.0 work unchanged.

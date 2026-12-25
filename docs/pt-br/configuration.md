@@ -53,6 +53,15 @@ Todas são variáveis de ambiente, lidas do `.env`. A API e o worker se recusam 
 | `CONTACT_EMAIL` | Recebe os pedidos de acesso. Vazio esconde o botão |
 | `PUBLIC_DEMO_KEY` | Uma chave de **teste** oferecida a quem visita o playground. Dê a ela um limite mensal pequeno |
 
+As páginas em `/legal/` ficam marcadas como rascunho até que `CONTACT_EMAIL` e todas estas estejam preenchidas. Também continuam rascunho quando `VIDEO_RETENTION_DAYS` é `0`, porque o texto promete a exclusão. Peça a revisão de um advogado nos arquivos de `legal/` antes de publicar.
+
+| Variável | O que é |
+| --- | --- |
+| `LEGAL_NAME` | Empresa que opera o serviço |
+| `LEGAL_ID` | CNPJ ou registro equivalente |
+| `LEGAL_ADDRESS` | Endereço dela |
+| `LEGAL_JURISDICTION` | Cidade e país cuja lei e foro valem |
+
 ## Desenvolvimento
 
 `ALLOW_INTERNAL_HOSTS` recebe pares `host:porta` que podem ser internos, como `host.docker.internal:8080` para receber webhooks na sua máquina. Ela desliga uma proteção, por isso é recusada quando `NODE_ENV` é `production`.

@@ -1,5 +1,6 @@
 import type { Guide, GuidePage } from '../docs/guide.ts';
 import { DOCS_LOCALES, docsTexts } from '../docs/texts.ts';
+import { footer } from './footer.ts';
 import { esc, page } from './html.ts';
 
 export function docsPage(guide: Guide, current: GuidePage, version: string, publicUrl: string): string {
@@ -35,7 +36,7 @@ export function docsPage(guide: Guide, current: GuidePage, version: string, publ
     <nav class="around">${previous ? `<a href="${previous.href}" rel="prev"><small>${esc(t.previous)}</small>${esc(previous.title)}</a>` : '<span></span>'}${next ? `<a href="${next.href}" rel="next"><small>${esc(t.next)}</small>${esc(next.title)}</a>` : ''}</nav>
   </main>
   ${headings.length > 1 ? `<nav class="toc" aria-label="${esc(t.onThisPage)}"><h2>${esc(t.onThisPage)}</h2><ul>${headings.map(({ id, text }) => `<li><a href="#${id}">${esc(text)}</a></li>`).join('')}</ul></nav>` : ''}
-</div>`;
+</div>${footer(locale.tag, DOCS_LOCALES.map((l) => ({ tag: l.tag, name: l.name, href: addressIn(l) })))}`;
   return page({
     lang: locale.tag, title: `${current.title} · ${t.site}`, description: current.description, version, script: 'docs', styles: ['base', 'docs'],
     extra: `${DOCS_LOCALES.map((l) => `<link rel="alternate" hreflang="${l.tag}" href="${publicUrl}${addressIn(l)}">`).join('\n')}

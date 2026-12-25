@@ -4,6 +4,7 @@ import { textsOf } from '../docs/template-page.ts';
 import { locales, type SiteLocale } from '../i18n/index.ts';
 import { SHOWCASE } from '../showcase.ts';
 import type { PlaygroundTexts } from '../texts.ts';
+import { footer } from './footer.ts';
 import { docsPath, esc, page } from './html.ts';
 
 export function playground(locale: SiteLocale, version: string, publicUrl: string, templates: readonly TemplateDefinition[]): string {
@@ -66,6 +67,6 @@ export function playground(locale: SiteLocale, version: string, publicUrl: strin
       ${codes.map((_, i) => `<pre role="tabpanel" id="code-${i}" aria-labelledby="tab-${i}" tabindex="0" translate="no"${i ? ' hidden' : ''}></pre>`).join('')}
     </details>
   </aside>
-</main>
+</main>${footer(locale.tag, locales.map((l) => ({ tag: l.tag, name: l.name, href: `${l.path}playground/` })))}
 <script type="application/json" id="texts">${JSON.stringify(texts).replace(/</g, '\\u003c')}</script>`);
 }

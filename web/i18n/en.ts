@@ -150,7 +150,26 @@ const en = {
       render_failed: 'The video could not be rendered.',
     },
   },
-  footer: 'Sample photos from Unsplash. The companies and people shown are fictional.',
+  footer: {
+    tagline: 'Videos from your data, drawn by code.',
+    product: 'Product',
+    developers: 'Developers',
+    legal: 'Legal',
+    templates: 'Templates',
+    formats: 'Formats',
+    batch: 'From a spreadsheet',
+    guide: 'Guide',
+    reference: 'API reference',
+    library: 'JavaScript library',
+    security: 'Security',
+    terms: 'Terms of service',
+    privacy: 'Privacy policy',
+    acceptableUse: 'Acceptable use',
+    dataProcessing: 'Data processing',
+    contact: 'Contact',
+    samples: 'Sample photos from Unsplash. The companies and people shown are fictional.',
+    rights: 'All rights reserved.',
+  },
 };
 
 export type Messages = typeof en;

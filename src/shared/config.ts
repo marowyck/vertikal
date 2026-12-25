@@ -14,6 +14,11 @@ const schema = z
     PUBLIC_URL: z.url().default('http://localhost:3400'),
     CONTACT_EMAIL: optionalText,
     PUBLIC_DEMO_KEY: optionalText,
+    /** Who operates the service, as written in the legal pages. */
+    LEGAL_NAME: optionalText,
+    LEGAL_ID: optionalText,
+    LEGAL_ADDRESS: optionalText,
+    LEGAL_JURISDICTION: optionalText,
 
     DATABASE_URL: z.string().min(1),
     REDIS_URL: z.string().min(1),
@@ -57,4 +62,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const result = schema.safeParse(Object.fromEntries(Object.entries(env).filter(([, value]) => value !== '')));
   if (result.success) return result.data;
   throw new Error(`Invalid configuration:\n${result.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`).join('\n')}`);
+}
+
+/** The operator named in the legal pages. Null while something is missing, or when videos never expire, which those texts do not describe. */
+export function legalIdentity(config: Config) {
+  const legal = {
+    name: config.LEGAL_NAME, id: config.LEGAL_ID, address: config.LEGAL_ADDRESS, jurisdiction: config.LEGAL_JURISDICTION,
+    email: config.CONTACT_EMAIL, retention: config.VIDEO_RETENTION_DAYS,
+  };
+  return Object.values(legal).every(Boolean) ? legal : null;
 }

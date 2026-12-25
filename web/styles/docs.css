@@ -81,6 +81,10 @@ td code { white-space: nowrap; }
 .fields dd { margin: 6px 0 0; color: #c9cad0; max-width: 68ch; }
 .fields dd:empty { display: none; }
 
+.updated { font-size: 15px; color: var(--dim); margin-bottom: 14px; }
+.unsigned { max-width: none; margin: 0 0 26px; padding: 12px 16px; border: 1px solid var(--accent); border-radius: 8px; font-size: 16px; }
+.legal article h2 { font-size: 23px; margin-top: 44px; }
+
 @media (max-width: 1180px) { .guide { grid-template-columns: 210px minmax(0, 1fr); } .toc { display: none; } }
 @media (max-width: 900px) {
   .guide { grid-template-columns: minmax(0, 1fr); gap: 0; }

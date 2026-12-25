@@ -8,6 +8,7 @@ import Fastify, { type FastifyError } from 'fastify';
 import { createAuthenticate, usageRoutes } from '../modules/access/index.ts';
 import { FORMATS } from '../modules/catalog/index.ts';
 import { templateFields, videoRoutes } from '../modules/videos/index.ts';
+import { legalIdentity } from '../shared/config.ts';
 import { AppError, type ErrorCode } from '../shared/errors.ts';
 import type { Container } from './container.ts';
 
@@ -122,7 +123,7 @@ export async function createServer(container: Container) {
     }
   });
   app.get('/site-config.json', { schema: { hide: true } }, async () => ({
-    contactEmail: config.CONTACT_EMAIL || null, demoKey: config.PUBLIC_DEMO_KEY || null,
+    contactEmail: config.CONTACT_EMAIL || null, demoKey: config.PUBLIC_DEMO_KEY || null, legal: legalIdentity(config),
   }));
 
   if (hasSite) await app.register(fastifyStatic, {

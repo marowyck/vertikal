@@ -53,6 +53,15 @@ All settings are environment variables, read from `.env`. The API and the worker
 | `CONTACT_EMAIL` | Receives the requests for access. Empty hides the button |
 | `PUBLIC_DEMO_KEY` | A **test** key offered to every visitor of the playground. Give it a small monthly limit |
 
+The pages in `/legal/` stay marked as a draft until `CONTACT_EMAIL` and all of these are set. They also stay a draft when `VIDEO_RETENTION_DAYS` is `0`, because their text promises deletion. Have a lawyer review the files in `legal/` before publishing.
+
+| Variable | What it is |
+| --- | --- |
+| `LEGAL_NAME` | Company that operates the service |
+| `LEGAL_ID` | Its registration number |
+| `LEGAL_ADDRESS` | Its address |
+| `LEGAL_JURISDICTION` | City and country whose law and courts apply |
+
 ## Development
 
 `ALLOW_INTERNAL_HOSTS` takes `host:port` pairs that may be internal, such as `host.docker.internal:8080` to receive webhooks on your machine. It switches off a protection, so it is refused when `NODE_ENV` is `production`.

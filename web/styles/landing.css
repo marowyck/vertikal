@@ -132,10 +132,7 @@ pre code { font: inherit; }
 .access .lead { color: inherit; }
 .access .button { margin-top: 30px; background: var(--night); color: var(--screen); }
 
-footer { overflow: hidden; margin-top: 80px; }
-footer > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px 40px; padding: 26px var(--gutter) 34px; font-size: 15px; color: var(--dim); }
-footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-.giant { font: 800 25.5vw/.74 var(--display); text-transform: uppercase; text-align: center; white-space: nowrap; color: var(--seat); padding-top: .07em; }
+.giant { font: 800 25.5vw/.74 var(--display); text-transform: uppercase; text-align: center; white-space: nowrap; color: var(--seat); padding-top: .07em; margin-top: 80px; overflow: hidden; }
 
 @media (max-width: 1240px) {
   .hero { grid-template: auto auto auto / minmax(0, 1fr) auto; align-items: start; }
@@ -167,5 +164,4 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   .shapes { gap: 10px; } .shapes figcaption { font-size: 13.5px; } .shapes code { font-size: 11px; }
   .sheet :is(td, th) { padding: 0 9px; font-size: 14.5px; }
 }
-@media (max-width: 480px) { .to-docs { display: none; } }
 @media (max-width: 360px) { .sample .tabs button { padding-inline: 8px; font-size: 14px; } }

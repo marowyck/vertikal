@@ -6,6 +6,7 @@ import { PREVIEW_SECONDS, RENDER_SECONDS } from '../facts.ts';
 import { locales, type SiteLocale } from '../i18n/index.ts';
 import { MENU, OFFER, SHOWCASE, TAGS, type Timelines } from '../showcase.ts';
 import timelines from '../timelines.json' with { type: 'json' };
+import { footer } from './footer.ts';
 import { docsPath, esc, page } from './html.ts';
 import { requestLines, snippets } from './samples.ts';
 
@@ -128,13 +129,10 @@ export function landing(locale: SiteLocale, version: string, publicUrl: string, 
   <section class="access" hidden>
     <h2>${esc(m.access.title)}</h2>
     <p class="lead">${esc(m.access.text)}</p>
-    <a class="button" data-subject="${esc(m.access.subject)}">${esc(m.access.button)}</a>
+    <a class="button" data-contact data-subject="${esc(m.access.subject)}">${esc(m.access.button)}</a>
   </section>
 </main>
-<footer>
-  <p class="giant" aria-hidden="true">Vertikal</p>
-  <div><p>${esc(m.footer)}</p><nav aria-label="${esc(m.nav.language)}">${languageLinks}</nav></div>
-</footer>`;
+<p class="giant" aria-hidden="true">Vertikal</p>${footer(locale.tag, locales.map((l) => ({ tag: l.tag, name: l.name, href: l.path })))}`;
 
   return page({
     lang: locale.tag, title: m.meta.title, description: m.meta.description, version, script: 'landing', styles: ['base', 'landing'], light: first,

@@ -8,6 +8,7 @@ import { loadTemplates } from '../src/modules/catalog/index.ts';
 import { assertComplete, locales } from './i18n/index.ts';
 import { buildGuides } from './docs/guide.ts';
 import { docsPage, searchIndex } from './pages/docs.ts';
+import { LEGAL_LOCALES, legalPage, legalPages } from './pages/legal.ts';
 import { landing } from './pages/landing.ts';
 import { playground } from './pages/playground.ts';
 
@@ -19,7 +20,7 @@ assertComplete();
 await rm(dist, { recursive: true, force: true });
 await cp(join(root, 'assets'), join(dist, 'assets'), { recursive: true });
 await build({
-  entryPoints: ['client/landing.ts', 'client/playground.ts', 'client/docs.ts', 'styles/base.css', 'styles/landing.css', 'styles/playground.css', 'styles/docs.css'].map((f) => join(root, f)),
+  entryPoints: ['client/landing.ts', 'client/playground.ts', 'client/docs.ts', 'client/legal.ts', 'styles/base.css', 'styles/landing.css', 'styles/playground.css', 'styles/docs.css'].map((f) => join(root, f)),
   outdir: join(dist, 'assets'), entryNames: '[name]', bundle: true, format: 'esm', minify: true, target: 'es2022', external: ['/assets/*'], logLevel: 'warning',
 });
 
@@ -41,5 +42,9 @@ const guides = buildGuides(templates);
 for (const guide of guides) {
   for (const page of guide.pages) await write(page.href, docsPage(guide, page, version, publicUrl));
   await writeFile(join(dist, guide.locale.path, 'search.json'), searchIndex(guide));
+}
+for (const locale of LEGAL_LOCALES) {
+  const pages = legalPages(locale);
+  for (const page of pages) await write(page.href, legalPage(locale, pages, page, version, publicUrl));
 }
 console.log(`Site built: ${locales.length} languages, ${guides[0]!.pages.length} pages of guide in ${guides.length}, version ${version}`);
