@@ -6,6 +6,8 @@ import example from '../../templates/property-spotlight/example.json' with { typ
 import { formatArea, formatPrice } from '../../templates/property-spotlight/format.ts';
 import { pickCover } from '../../templates/property-spotlight/scenes/stage.ts';
 import { schema } from '../../templates/property-spotlight/schema.ts';
+import { loadTemplates } from '../../src/modules/catalog/index.ts';
+import { templateFields } from '../../src/modules/videos/index.ts';
 
 test('formats prices and areas', () => {
   expect(formatPrice(450000, 'BRL', 'pt-BR')).toBe('R$ 450.000');
@@ -68,4 +70,20 @@ test('text on the client colour is always readable', () => {
 test('the cover is the photo that survives a vertical crop best', () => {
   expect(pickCover([{ width: 4000, height: 1000 }, { width: 1200, height: 2000 }, { width: 1800, height: 1200 }])).toBe(1);
   expect(pickCover([{ width: 1800, height: 1200 }, { width: 1800, height: 1200 }])).toBe(0);
+});
+
+test('a translated template names every field, in every language it offers', async () => {
+  type Node = { type?: string; description?: string; properties?: Record<string, Node> };
+  const walk = (node: Node, path = ''): [string, boolean][] =>
+    Object.entries(node.properties ?? {}).flatMap(([key, child]) => {
+      const name = path ? `${path}.${key}` : key;
+      return [[name, child.description !== undefined] as [string, boolean], ...walk(child, name)];
+    });
+  for (const template of (await loadTemplates()).all()) {
+    const expected = Object.fromEntries(walk(templateFields(template)));
+    for (const [language, { fields }] of Object.entries(template.translations ?? {})) {
+      const actual = Object.fromEntries(Object.entries(fields).map(([path, { note }]) => [path, note !== undefined]));
+      expect(actual, `${template.id} in ${language}`).toEqual(expected);
+    }
+  }
 });

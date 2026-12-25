@@ -1,6 +1,7 @@
 import { defineTemplate } from '../../src/modules/catalog/index.ts';
 import example from './example.json' with { type: 'json' };
 import { type PropertyData, schema } from './schema.ts';
+import { translations } from './translations.ts';
 
 export default defineTemplate<PropertyData>({
   id: 'property-spotlight',
@@ -9,6 +10,7 @@ export default defineTemplate<PropertyData>({
   format: { width: 1080, height: 1920, fps: 30 },
   schema,
   example,
+  translations,
   media: (data) => ({
     images: {
       ...Object.fromEntries(data.photos.map((url, index) => [`photo${index}`, url])),

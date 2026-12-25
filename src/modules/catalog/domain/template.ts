@@ -36,6 +36,13 @@ export interface TemplateScenes<Data> {
   buildScenes(input: SceneInput<Data>): Scene[];
 }
 
+/** Texts of a template in one language, by field path (`agent.name`). */
+export interface TemplateTexts {
+  name: string;
+  description: string;
+  fields: Record<string, { label: string; note?: string }>;
+}
+
 export interface TemplateDefinition<Data = unknown> {
   id: string;
   name: string;
@@ -43,6 +50,8 @@ export interface TemplateDefinition<Data = unknown> {
   format: VideoFormat;
   schema: ZodType<Data>;
   example: unknown;
+  /** Optional, by language tag. The playground falls back to the schema, in English. */
+  translations?: Record<string, TemplateTexts>;
   media(data: Data): MediaManifest;
   /** Lazy, so that processes that never render do not load drawing code. */
   scenes(): Promise<TemplateScenes<Data>>;
