@@ -9,10 +9,15 @@ export interface Head {
   script: string;
   styles: string[];
   extra?: string;
+  /** Template whose colour lights the page. */
+  light?: string;
 }
 
+/** The guide exists in English and Portuguese. */
+export const docsPath = (tag: string) => (tag === 'pt-BR' ? '/docs/pt-br/' : '/docs/');
+
 export const page = (head: Head, body: string) => `<!doctype html>
-<html lang="${head.lang}">
+<html lang="${head.lang}"${head.light ? ` data-light="${head.light}"` : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

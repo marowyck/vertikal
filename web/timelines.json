@@ -1,0 +1,375 @@
+{
+ "product-offer": {
+  "en": {
+   "seconds": 13.67,
+   "scenes": [
+    {
+     "id": "product",
+     "start": 0
+    },
+    {
+     "id": "benefits",
+     "start": 2.8
+    },
+    {
+     "id": "price",
+     "start": 7.8
+    },
+    {
+     "id": "closing",
+     "start": 10.6
+    }
+   ]
+  },
+  "pt-br": {
+   "seconds": 13.67,
+   "scenes": [
+    {
+     "id": "product",
+     "start": 0
+    },
+    {
+     "id": "benefits",
+     "start": 2.8
+    },
+    {
+     "id": "price",
+     "start": 7.8
+    },
+    {
+     "id": "closing",
+     "start": 10.6
+    }
+   ]
+  },
+  "es": {
+   "seconds": 13.67,
+   "scenes": [
+    {
+     "id": "product",
+     "start": 0
+    },
+    {
+     "id": "benefits",
+     "start": 2.8
+    },
+    {
+     "id": "price",
+     "start": 7.8
+    },
+    {
+     "id": "closing",
+     "start": 10.6
+    }
+   ]
+  }
+ },
+ "property-spotlight": {
+  "en": {
+   "seconds": 15.87,
+   "scenes": [
+    {
+     "id": "opening",
+     "start": 0
+    },
+    {
+     "id": "tour",
+     "start": 2.8
+    },
+    {
+     "id": "features",
+     "start": 7.6
+    },
+    {
+     "id": "price",
+     "start": 10.67
+    },
+    {
+     "id": "contact",
+     "start": 12.93
+    }
+   ]
+  },
+  "pt-br": {
+   "seconds": 15.87,
+   "scenes": [
+    {
+     "id": "opening",
+     "start": 0
+    },
+    {
+     "id": "tour",
+     "start": 2.8
+    },
+    {
+     "id": "features",
+     "start": 7.6
+    },
+    {
+     "id": "price",
+     "start": 10.67
+    },
+    {
+     "id": "contact",
+     "start": 12.93
+    }
+   ]
+  },
+  "es": {
+   "seconds": 15.87,
+   "scenes": [
+    {
+     "id": "opening",
+     "start": 0
+    },
+    {
+     "id": "tour",
+     "start": 2.8
+    },
+    {
+     "id": "features",
+     "start": 7.6
+    },
+    {
+     "id": "price",
+     "start": 10.67
+    },
+    {
+     "id": "contact",
+     "start": 12.93
+    }
+   ]
+  }
+ },
+ "event-invite": {
+  "en": {
+   "seconds": 13.4,
+   "scenes": [
+    {
+     "id": "date",
+     "start": 0
+    },
+    {
+     "id": "title",
+     "start": 2.2
+    },
+    {
+     "id": "lineup",
+     "start": 5.27
+    },
+    {
+     "id": "closing",
+     "start": 9.4
+    }
+   ]
+  },
+  "pt-br": {
+   "seconds": 13.4,
+   "scenes": [
+    {
+     "id": "date",
+     "start": 0
+    },
+    {
+     "id": "title",
+     "start": 2.2
+    },
+    {
+     "id": "lineup",
+     "start": 5.27
+    },
+    {
+     "id": "closing",
+     "start": 9.4
+    }
+   ]
+  },
+  "es": {
+   "seconds": 13.4,
+   "scenes": [
+    {
+     "id": "date",
+     "start": 0
+    },
+    {
+     "id": "title",
+     "start": 2.2
+    },
+    {
+     "id": "lineup",
+     "start": 5.27
+    },
+    {
+     "id": "closing",
+     "start": 9.4
+    }
+   ]
+  }
+ },
+ "job-opening": {
+  "en": {
+   "seconds": 18.27,
+   "scenes": [
+    {
+     "id": "role",
+     "start": 0
+    },
+    {
+     "id": "terms",
+     "start": 2.8
+    },
+    {
+     "id": "salary",
+     "start": 5.47
+    },
+    {
+     "id": "requirements",
+     "start": 7.87
+    },
+    {
+     "id": "benefits",
+     "start": 11.27
+    },
+    {
+     "id": "apply",
+     "start": 15.27
+    }
+   ]
+  },
+  "pt-br": {
+   "seconds": 18.27,
+   "scenes": [
+    {
+     "id": "role",
+     "start": 0
+    },
+    {
+     "id": "terms",
+     "start": 2.8
+    },
+    {
+     "id": "salary",
+     "start": 5.47
+    },
+    {
+     "id": "requirements",
+     "start": 7.87
+    },
+    {
+     "id": "benefits",
+     "start": 11.27
+    },
+    {
+     "id": "apply",
+     "start": 15.27
+    }
+   ]
+  },
+  "es": {
+   "seconds": 18.27,
+   "scenes": [
+    {
+     "id": "role",
+     "start": 0
+    },
+    {
+     "id": "terms",
+     "start": 2.8
+    },
+    {
+     "id": "salary",
+     "start": 5.47
+    },
+    {
+     "id": "requirements",
+     "start": 7.87
+    },
+    {
+     "id": "benefits",
+     "start": 11.27
+    },
+    {
+     "id": "apply",
+     "start": 15.27
+    }
+   ]
+  }
+ },
+ "story": {
+  "en": {
+   "seconds": 27.87,
+   "scenes": [
+    {
+     "id": "slide-1",
+     "start": 0
+    },
+    {
+     "id": "slide-2",
+     "start": 3.87
+    },
+    {
+     "id": "slide-3",
+     "start": 10.87
+    },
+    {
+     "id": "slide-4",
+     "start": 17.87
+    },
+    {
+     "id": "closing",
+     "start": 24.87
+    }
+   ]
+  },
+  "pt-br": {
+   "seconds": 28.2,
+   "scenes": [
+    {
+     "id": "slide-1",
+     "start": 0
+    },
+    {
+     "id": "slide-2",
+     "start": 4.2
+    },
+    {
+     "id": "slide-3",
+     "start": 11.2
+    },
+    {
+     "id": "slide-4",
+     "start": 18.2
+    },
+    {
+     "id": "closing",
+     "start": 25.2
+    }
+   ]
+  },
+  "es": {
+   "seconds": 27.6,
+   "scenes": [
+    {
+     "id": "slide-1",
+     "start": 0
+    },
+    {
+     "id": "slide-2",
+     "start": 4
+    },
+    {
+     "id": "slide-3",
+     "start": 11
+    },
+    {
+     "id": "slide-4",
+     "start": 18
+    },
+    {
+     "id": "closing",
+     "start": 24.6
+    }
+   ]
+  }
+ }
+}

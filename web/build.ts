@@ -34,7 +34,7 @@ async function write(path: string, html: string) {
 }
 const templates = (await loadTemplates()).all();
 for (const locale of locales) {
-  await write(locale.path, landing(locale, version, publicUrl));
+  await write(locale.path, landing(locale, version, publicUrl, templates));
   await write(join(locale.path, 'playground'), playground(locale, version, publicUrl, templates));
 }
 const guides = buildGuides(templates);

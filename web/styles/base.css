@@ -11,7 +11,7 @@
   --line: #2a2d33;
   --screen: #f4f1ec;
   --dim: #a7a9b0;
-  /* A shade under the sample colours, so that text on them reaches 4.5:1. */
+  /* The colour of the template on screen. Some are a shade off, so that text on them reaches 4.5:1. */
   --light: #c93f23;
   --on-light: #fff;
   --accent: #ff7a5c;
@@ -20,8 +20,11 @@
   --mono: JetBrains, ui-monospace, Consolas, monospace;
   --gutter: clamp(20px, 4vw, 64px);
 }
-:root[data-light="amber"] { --light: #f2b632; --on-light: #14100a; --accent: #f2b632; }
-:root[data-light="pine"] { --light: #1a7a62; --on-light: #fff; --accent: #4fc7a8; }
+[data-light=product-offer], [data-of=product-offer] { --light: #f2a413; --on-light: #14100a; --accent: #f7b53c; }
+[data-light=property-spotlight], [data-of=property-spotlight] { --light: #c93f23; --on-light: #fff; --accent: #ff7a5c; }
+[data-light=event-invite], [data-of=event-invite] { --light: #f0386b; --on-light: #14060b; --accent: #ff7a9d; }
+[data-light=job-opening], [data-of=job-opening] { --light: #3b5bff; --on-light: #fff; --accent: #93a5ff; }
+[data-light=story], [data-of=story] { --light: #1a7a62; --on-light: #fff; --accent: #4fc7a8; }
 
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--night); scrollbar-color: var(--line) var(--night); }

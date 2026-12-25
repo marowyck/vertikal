@@ -1,47 +1,78 @@
-import { SCENE_STARTS } from '../facts.ts';
 import { castLight } from './glow.ts';
 import { closeLanguageMenu } from './languages.ts';
+import { copyFrom, tabs } from './tabs.ts';
 
 const $ = <T extends Element>(selector: string) => document.querySelector<T>(selector)!;
 const $$ = <T extends Element>(selector: string) => [...document.querySelectorAll<T>(selector)];
-
-const video = $<HTMLVideoElement>('.screen video');
-const toggle = $<HTMLButtonElement>('.toggle');
-const base = $<HTMLElement>('main').dataset.videoBase!;
-const lines = $$<HTMLButtonElement>('.code [data-scene]');
-
-castLight(video, $<HTMLCanvasElement>('.glow'));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 closeLanguageMenu();
+tabs($('.tabs'));
+copyFrom($('.copy'), () => $('[role=tabpanel]:not([hidden])').textContent!);
 
-// --- The lines of the request follow the scene on screen ---
-let current = -1;
+// --- Opening: one choice changes the request, the video and the light of the page ---
+const video = $<HTMLVideoElement>('.screen video');
+const toggle = $<HTMLButtonElement>('.toggle');
+const choices = $$<HTMLInputElement>('input[name=template]');
+const start = $<HTMLAnchorElement>('#try');
+castLight(video, $<HTMLCanvasElement>('.glow'));
+
+let lines: HTMLButtonElement[] = [];
+let wanted = !calm;
+/** Until the visitor takes over, the opening goes from one kind of video to the next. */
+let touring = !calm;
+const play = () => void video.play().catch(() => {});
+
 function follow(): void {
-  const scene = SCENE_STARTS.findLastIndex((start) => video.currentTime >= start - 0.05);
-  if (scene === current) return;
-  current = scene;
-  for (const line of lines) line.classList.toggle('on', Number(line.dataset.scene) === scene);
+  const now = lines.findLast((line) => video.currentTime >= Number(line.dataset.start) - 0.05)?.dataset.start;
+  for (const line of lines) line.classList.toggle('on', line.dataset.start === now);
+  const bar = choices.find(({ checked }) => checked)!.parentElement!;
+  bar.style.setProperty('--played', String(video.duration ? video.currentTime / video.duration : 0));
+}
+function show(choice: HTMLInputElement): void {
+  choice.checked = true;
+  document.documentElement.dataset.light = choice.value;
+  for (const code of $$<HTMLElement>('[data-request]')) code.classList.toggle('shown', code.dataset.request === choice.value);
+  lines = $$<HTMLButtonElement>('.code.shown [data-start]');
+  start.search = `?template=${choice.value}`;
+  if (!video.src.endsWith(`${choice.dataset.video}.mp4`)) {
+    video.poster = `${choice.dataset.video}.webp`;
+    video.src = `${choice.dataset.video}.mp4`;
+    if (wanted) play();
+  }
+  follow();
+}
+// Browsers restore the last choice on reload.
+show(choices.find(({ checked }) => checked) ?? choices[0]!);
+for (const choice of choices) {
+  choice.addEventListener('change', () => {
+    touring = false;
+    show(choice);
+  });
+}
+for (const line of $$<HTMLButtonElement>('[data-start]')) {
+  line.addEventListener('click', () => {
+    touring = false;
+    // Paused, land where the scene is complete. Playing, land where it begins.
+    video.currentTime = Number(line.dataset.start) + (video.paused ? 1.8 : 0);
+  });
 }
 video.addEventListener('timeupdate', follow);
 video.addEventListener('seeked', follow);
-follow();
-for (const line of lines) {
-  line.addEventListener('click', () => {
-    const scene = Number(line.dataset.scene);
-    // Paused, land where the scene is complete. Playing, land where it begins.
-    video.currentTime = SCENE_STARTS[scene]! + (video.paused ? 1.8 : 0);
-  });
-}
+video.addEventListener('ended', () => {
+  if (touring) show(choices[(choices.findIndex(({ checked }) => checked) + 1) % choices.length]!);
+  else {
+    video.currentTime = 0;
+    play();
+  }
+});
 
-// --- Playback ---
 const reflect = () => {
   toggle.classList.toggle('playing', !video.paused);
   toggle.setAttribute('aria-label', (video.paused ? toggle.dataset.play : toggle.dataset.pause)!);
 };
 video.addEventListener('play', reflect);
 video.addEventListener('pause', reflect);
-let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-const play = () => void video.play().catch(() => {});
 toggle.addEventListener('click', () => {
   wanted = video.paused;
   if (wanted) play();
@@ -52,52 +83,56 @@ new IntersectionObserver(([entry]) => {
   else video.pause();
 }).observe(video);
 
-// --- One colour relights the request, the video and the stills ---
-function relight(name: string, hex: string): void {
-  document.documentElement.dataset.light = name;
-  $('[data-color-value]').textContent = `"${hex}"`;
-  const at = video.currentTime;
-  video.poster = `${base}-${name}-1.webp`;
-  video.src = `${base}-${name}.mp4`;
-  video.addEventListener('loadedmetadata', () => {
-    video.currentTime = at;
-    if (wanted) play();
-  }, { once: true });
-  for (const still of $$<HTMLImageElement>('[data-still]')) still.src = `${base}-${name}-${still.dataset.still}.webp`;
-}
-for (const input of $$<HTMLInputElement>('input[name=color]')) {
-  // Browsers restore the last choice on reload.
-  if (input.checked && !input.defaultChecked) relight(input.value, input.dataset.hex!);
-  input.addEventListener('change', () => relight(input.value, input.dataset.hex!));
+// --- Gallery: the picture under the pointer plays ---
+for (const card of calm ? [] : $$<HTMLElement>('.audiences li')) {
+  const clip = card.querySelector('video')!;
+  const begin = () => {
+    clip.src ||= clip.dataset.src!;
+    clip.play().then(() => card.classList.add('playing'), () => {});
+  };
+  const end = () => {
+    card.classList.remove('playing');
+    clip.pause();
+  };
+  card.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') begin(); });
+  card.addEventListener('pointerleave', end);
+  card.addEventListener('focusin', begin);
+  card.addEventListener('focusout', end);
 }
 
-// --- Code samples ---
-const tabs = $$<HTMLButtonElement>('[role=tab]');
-function select(tab: HTMLButtonElement): void {
-  for (const other of tabs) {
-    const active = other === tab;
-    other.setAttribute('aria-selected', String(active));
-    other.tabIndex = active ? 0 : -1;
-    document.getElementById(other.getAttribute('aria-controls')!)!.hidden = !active;
-  }
+// --- Formats: the three play in step ---
+const shapes = $$<HTMLVideoElement>('.shapes video');
+if (!calm) {
+  new IntersectionObserver(([entry]) => {
+    for (const shape of shapes) {
+      if (!entry!.isIntersecting) shape.pause();
+      else {
+        shape.currentTime = shapes[0]!.currentTime;
+        shape.play().catch(() => {});
+      }
+    }
+  }, { threshold: 0.25 }).observe($('.shapes'));
 }
-tabs.forEach((tab, index) => {
-  tab.addEventListener('click', () => select(tab));
-  tab.addEventListener('keydown', ({ key }) => {
-    const step = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : 0;
-    if (!step) return;
-    const next = tabs[(index + step + tabs.length) % tabs.length]!;
-    select(next);
-    next.focus();
-  });
-});
-const copy = $<HTMLButtonElement>('.copy');
-const copyLabel = copy.textContent;
-copy.addEventListener('click', async () => {
-  await navigator.clipboard.writeText($('[role=tabpanel]:not([hidden])').textContent!);
-  copy.textContent = copy.dataset.copied!;
-  setTimeout(() => (copy.textContent = copyLabel), 1600);
-});
+
+// --- Batch: each row and its video light up together ---
+const batch = $<HTMLElement>('.batch');
+const mark = (row?: string) => {
+  batch.classList.toggle('marking', row !== undefined);
+  for (const item of $$<HTMLElement>('.batch [data-row]')) item.classList.toggle('on', item.dataset.row === row);
+};
+for (const item of $$<HTMLElement>('.batch [data-row]')) {
+  item.addEventListener('pointerenter', () => mark(item.dataset.row));
+  item.addEventListener('pointerleave', () => mark());
+}
+if (!calm) {
+  batch.classList.add('waiting');
+  const once = new IntersectionObserver(([entry]) => {
+    if (!entry!.isIntersecting) return;
+    once.disconnect();
+    batch.classList.remove('waiting');
+  }, { threshold: 0.3 });
+  once.observe($('.sheet'));
+}
 
 // --- The request for access only shows when the operator set an address ---
 const { contactEmail } = (await (await fetch('/site-config.json')).json()) as { contactEmail: string | null };

@@ -1,67 +1,106 @@
-import { COLORS, RENDER_RUNS, RENDER_SECONDS } from '../facts.ts';
+import type { TemplateDefinition } from '../../src/modules/catalog/index.ts';
+import { ASPECT_RATIOS } from '../../src/modules/catalog/index.ts';
+import { type Currency, formatPrice, type Locale } from '../../src/shared/localization.ts';
+import { highlight } from '../docs/markdown.ts';
+import { PREVIEW_SECONDS, RENDER_SECONDS } from '../facts.ts';
 import { locales, type SiteLocale } from '../i18n/index.ts';
-import { esc, page } from './html.ts';
+import { MENU, OFFER, SHOWCASE, TAGS, type Timelines } from '../showcase.ts';
+import timelines from '../timelines.json' with { type: 'json' };
+import { docsPath, esc, page } from './html.ts';
 import { requestLines, snippets } from './samples.ts';
 
-const FIELDS = [['title', 'neighborhood', 'city'], ['photos'], ['bedrooms', 'bathrooms', 'parkingSpots', 'area'], ['price', 'currency'], ['agent', 'logoUrl']];
-
-export function landing(locale: SiteLocale, version: string, publicUrl: string): string {
+export function landing(locale: SiteLocale, version: string, publicUrl: string, templates: readonly TemplateDefinition[]): string {
   const m = locale.messages;
-  const media = (color: string) => `/assets/media/${locale.video}-${color}`;
-  const colors = Object.entries(COLORS) as [keyof typeof COLORS, string][];
+  const language = locale.video;
+  const media = (name: string) => `/assets/media/${language}-${name}`;
+  const docs = docsPath(locale.tag);
+  const fill = (text: string, values: Record<string, number>) => text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name]));
   const alternates = locales.map((l) => `<link rel="alternate" hreflang="${l.tag}" href="${publicUrl}${l.path}">`).join('\n');
   const languageLinks = locales
     .map((l) => `<a href="${l.path}" hreflang="${l.tag}" lang="${l.tag}"${l === locale ? ' aria-current="page"' : ''}>${l.name}</a>`).join('');
+  const first = SHOWCASE[0].id;
+
+  const code = SHOWCASE.map(({ id }) => {
+    const { scenes } = (timelines as Timelines)[id][language];
+    const lines = requestLines(templates.find((template) => template.id === id)!, language).map(({ html, scene }) => {
+      const start = scenes.find((s) => s.id === scene)?.start;
+      return start === undefined ? `<div>${html}</div>` : `<button type="button" data-start="${start}">${html}</button>`;
+    });
+    return `<div class="code${id === first ? ' shown' : ''}" data-request="${id}" role="group" aria-label="JSON" translate="no">${lines.join('')}</div>`;
+  }).join('');
+
+  const menu = MENU[language];
+  const price = (value: number) => formatPrice(value, menu.currency as Currency, TAGS[language] as Locale).replace(/\u00a0/g, ' ');
 
   const body = `
 <a class="skip" href="#main">${esc(m.nav.skip)}</a>
 <header class="bar">
   <a class="wordmark" href="${locale.path}">Vertikal</a>
   <nav>
-    <a href="/docs">${esc(m.nav.docs)}</a>
+    <a class="to-docs" href="${docs}">${esc(m.nav.docs)}</a>
     <a href="${locale.path}playground/">${esc(m.nav.playground)}</a>
     <details class="languages"><summary aria-label="${esc(m.nav.language)}: ${locale.name}">${locale.name}</summary><div>${languageLinks}</div></details>
   </nav>
 </header>
-<main id="main" data-video-base="/assets/media/${locale.video}">
+<main id="main">
   <section class="hero">
     <div class="pitch">
       <h1>${esc(m.hero.title)}</h1>
       <p class="lead">${esc(m.hero.lead)}</p>
-      <p class="actions"><a class="button" href="${locale.path}playground/">${esc(m.hero.try)}</a><a class="link" href="/docs">${esc(m.hero.docs)}</a></p>
-      <fieldset class="colors">
-        <legend>${esc(m.hero.color)}</legend>
-        ${colors.map(([name, hex], i) => `<label><input type="radio" name="color" value="${name}" data-hex="${hex}"${i === 0 ? ' checked' : ''}><i class="swatch ${name}"></i><span>${esc(m.hero.colors[name])}</span></label>`).join('')}
-      </fieldset>
+      <p class="actions"><a class="button" id="try" href="${locale.path}playground/">${esc(m.hero.try)}</a><a class="link" href="${docs}">${esc(m.hero.docs)}</a></p>
     </div>
+    <fieldset class="picker">
+      <legend>${esc(m.hero.pick)}</legend>
+      ${SHOWCASE.map(({ id }) => `<label data-of="${id}"><input type="radio" name="template" value="${id}" data-video="${media(id)}"${id === first ? ' checked' : ''}><span>${esc(m.audiences.items[id].name)}</span></label>`).join('')}
+    </fieldset>
     <div class="request">
-      <div class="code" role="group" aria-label="JSON">${requestLines(locale.video, COLORS.vermilion).map((line) =>
-        line.scene === undefined ? `<div>${line.html}</div>` : `<button type="button" data-scene="${line.scene}">${line.html}</button>`).join('')}</div>
+      <div class="codes">${code}</div>
       <p class="hint">${esc(m.hero.hint)}</p>
     </div>
     <div class="screen">
       <canvas class="glow" width="18" height="32" aria-hidden="true"></canvas>
-      <video src="${media('vermilion')}.mp4" poster="${media('vermilion')}-1.webp" width="540" height="960" muted loop playsinline preload="auto" aria-label="${esc(m.hero.video)}"></video>
+      <video src="${media(first)}.mp4" poster="${media(first)}.webp" width="540" height="960" muted playsinline preload="auto" aria-label="${esc(m.hero.video)}"></video>
       <button type="button" class="toggle" data-play="${esc(m.hero.play)}" data-pause="${esc(m.hero.pause)}" aria-label="${esc(m.hero.play)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4v16l13-8z"/><path class="i-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
     </div>
   </section>
 
-  <section class="scenes">
-    <h2>${esc(m.scenes.title)}</h2>
-    <p class="lead">${esc(m.scenes.lead)}</p>
-    <ol class="strip" tabindex="0" aria-label="${esc(m.scenes.title)}">
-      ${m.scenes.items.map((scene, i) => `<li><img src="${media('vermilion')}-${i + 1}.webp" data-still="${i + 1}" width="432" height="768" alt="" loading="lazy"><h3>${esc(scene.name)}</h3><p>${esc(scene.text)}</p><p class="fields">${FIELDS[i]!.map((f) => `<code>${f}</code>`).join(' ')}</p></li>`).join('')}
-    </ol>
+  <section class="audiences">
+    <h2>${esc(m.audiences.title)}</h2>
+    <ul class="strip" tabindex="0" aria-label="${esc(m.audiences.title)}">
+      ${SHOWCASE.map(({ id }) => {
+        const item = m.audiences.items[id];
+        return `<li data-of="${id}"><a href="${locale.path}playground/?template=${id}" title="${esc(m.audiences.open)}"><div class="still"><img src="${media(id)}.webp" width="480" height="853" alt="" loading="lazy"><video data-src="${media(id)}.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div><h3>${esc(item.name)}</h3></a><p>${esc(item.text)}</p><p class="send"><strong>${esc(m.audiences.send)}</strong> ${esc(item.send)}</p></li>`;
+      }).join('')}
+    </ul>
+  </section>
+
+  <section class="formats">
+    <div><h2>${esc(m.formats.title)}</h2><p class="lead">${esc(m.formats.text)}</p></div>
+    <div class="shapes">${ASPECT_RATIOS.map((ratio) => {
+      const name = media(OFFER + (ratio === '9:16' ? '' : `-${ratio.replace(':', '')}`));
+      return `<figure><video src="${name}.mp4" poster="${name}.webp" muted loop playsinline preload="none" aria-label="${ratio}"></video><figcaption><code translate="no">"format": <b>"${ratio}"</b></code>${esc(m.formats.places[ratio])}</figcaption></figure>`;
+    }).join('')}</div>
+  </section>
+
+  <section class="batch">
+    <div class="sheet">
+      <table>
+        <thead><tr><td></td><th scope="col">${esc(m.batch.columns.name)}</th><th scope="col">${esc(m.batch.columns.price)}</th><th scope="col">${esc(m.batch.columns.before)}</th></tr></thead>
+        <tbody lang="${TAGS[language]}">${menu.rows.map((row, i) => `<tr data-row="${i}"><td>${i + 2}</td><td>${esc(row.name)}</td><td>${price(row.price)}</td><td>${row.before ? price(row.before) : ''}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <div class="wall">${menu.rows.map((row, i) => `<img src="${media(`menu-${i + 1}`)}.webp" data-row="${i}" width="360" height="640" alt="${esc(row.name)}" loading="lazy">`).join('')}</div>
+    <div class="words"><h2>${esc(m.batch.title)}</h2><p class="lead">${esc(m.batch.text)}</p><p><a class="link" href="${docs}batch/">${esc(m.batch.link)}</a></p></div>
   </section>
 
   <section class="same">
-    <div class="copies" aria-hidden="true">${Array(8).fill(`<img src="${media('vermilion')}-4.webp" data-still="4" width="432" height="768" alt="" loading="lazy">`).join('')}</div>
     <div><h2>${esc(m.same.title)}</h2><p class="lead">${esc(m.same.text)}</p></div>
     <dl class="specs">
-      <div><dt>${esc(m.same.specs.size)}</dt><dd>1080 × 1920, 30 fps</dd></div>
-      <div><dt>${esc(m.same.specs.codec)}</dt><dd>MP4, H.264</dd></div>
+      <div><dt>${esc(m.same.specs.size)}</dt><dd>1080 × 1920, 1350, 1080</dd></div>
+      <div><dt>${esc(m.same.specs.codec)}</dt><dd>MP4, H.264, 30 fps</dd></div>
       <div><dt>${esc(m.same.specs.length)}</dt><dd>${esc(m.same.length)}</dd></div>
-      <div><dt>${esc(m.same.specs.render)}</dt><dd>${esc(m.same.render.replace('{seconds}', String(RENDER_SECONDS)))}<small>${esc(m.same.renderNote.replace('{runs}', String(RENDER_RUNS)))}</small></dd></div>
+      <div><dt>${esc(m.same.specs.preview)}</dt><dd>${esc(fill(m.same.preview, { seconds: PREVIEW_SECONDS }))}</dd></div>
+      <div><dt>${esc(m.same.specs.render)}</dt><dd>${esc(fill(m.same.render, RENDER_SECONDS))}<small>${esc(m.same.note)}</small></dd></div>
     </dl>
   </section>
 
@@ -69,11 +108,10 @@ export function landing(locale: SiteLocale, version: string, publicUrl: string):
     <div>
       <h2>${esc(m.code.title)}</h2>
       <ol class="steps">${m.code.steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>
-      <p class="batch">${esc(m.code.batch)}</p>
     </div>
     <div class="sample">
       <div class="tabs" role="tablist">${Object.keys(snippets).map((name, i) => `<button type="button" role="tab" id="tab-${i}" aria-controls="panel-${i}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${name}</button>`).join('')}<button type="button" class="copy" data-copied="${esc(m.code.copied)}">${esc(m.code.copy)}</button></div>
-      ${Object.values(snippets).map((code, i) => `<pre role="tabpanel" id="panel-${i}" aria-labelledby="tab-${i}" tabindex="0"${i ? ' hidden' : ''}><code>${esc(code)}</code></pre>`).join('')}
+      ${Object.values(snippets).map((s, i) => `<pre role="tabpanel" id="panel-${i}" aria-labelledby="tab-${i}" tabindex="0" translate="no"${i ? ' hidden' : ''}><code>${highlight(s.code, s.language)}</code></pre>`).join('')}
     </div>
   </section>
 
@@ -99,12 +137,12 @@ export function landing(locale: SiteLocale, version: string, publicUrl: string):
 </footer>`;
 
   return page({
-    lang: locale.tag, title: m.meta.title, description: m.meta.description, version, script: 'landing', styles: ['base', 'landing'],
+    lang: locale.tag, title: m.meta.title, description: m.meta.description, version, script: 'landing', styles: ['base', 'landing'], light: first,
     extra: `${alternates}
 <link rel="alternate" hreflang="x-default" href="${publicUrl}/">
 <link rel="canonical" href="${publicUrl}${locale.path}">
 <meta property="og:title" content="${esc(m.meta.title)}">
 <meta property="og:description" content="${esc(m.meta.description)}">
-<meta property="og:image" content="${publicUrl}${media('vermilion')}-1.webp">`,
+<meta property="og:image" content="${publicUrl}${media(first)}.webp">`,
   }, body);
 }

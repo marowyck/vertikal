@@ -6,14 +6,16 @@ import it from './it.ts';
 import ja from './ja.ts';
 import ptBr from './pt-br.ts';
 
+import type { ShowcaseLanguage } from '../showcase.ts';
+
 export type { Messages };
 
 export interface SiteLocale {
   tag: string;
   path: string;
   name: string;
-  /** Language of the sample video, which only exists in the languages of the template. */
-  video: 'en' | 'pt-br' | 'es';
+  /** Language of the sample videos. */
+  video: ShowcaseLanguage;
   messages: Messages;
 }
 

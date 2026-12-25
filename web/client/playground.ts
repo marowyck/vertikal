@@ -1,26 +1,11 @@
 import type { PlaygroundTexts } from '../texts.ts';
+import { element, fill, type Schema, SchemaForm } from './form.ts';
 import { castLight } from './glow.ts';
 import { closeLanguageMenu } from './languages.ts';
+import { copyFrom, tabs } from './tabs.ts';
 
-/** The part of JSON Schema that templates use. */
-interface Schema {
-  type?: string;
-  format?: string;
-  enum?: string[];
-  default?: unknown;
-  description?: string;
-  properties?: Record<string, Schema>;
-  required?: string[];
-  items?: Schema;
-  minItems?: number;
-  maxItems?: number;
-  maxLength?: number;
-  minimum?: number;
-  maximum?: number;
-}
 interface Template {
   id: string;
-  name: string;
   description: string;
   fields: Schema;
   example: Record<string, unknown>;
@@ -29,171 +14,159 @@ interface Failure {
   error: { code: string; message: string; fields?: { path: string; message: string }[] };
 }
 interface VideoView {
-  id: string;
   status: 'queued' | 'rendering' | 'ready' | 'failed';
   progress: number;
   error: { code: string; message: string } | null;
   url: string | null;
+  posterUrl: string | null;
   urlExpiresAt: string | null;
+}
+interface PreviewView {
+  durationSeconds: number;
+  images: { image: string }[];
 }
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const form = document.querySelector('form')!;
-const submit = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+const form = byId<HTMLFormElement>('form');
+const buttons = [form.querySelector<HTMLButtonElement>('[type=submit]')!, byId<HTMLButtonElement>('preview')];
 const keyInput = byId<HTMLInputElement>('api-key');
-const templateInput = byId<HTMLSelectElement>('template');
 const fields = byId('fields');
 const formError = byId('form-error');
 const stage = document.querySelector<HTMLElement>('.stage')!;
 const video = stage.querySelector('video')!;
+const picture = byId<HTMLImageElement>('scene');
 const progress = stage.querySelector('progress')!;
-const statusText = byId('status');
+const scenes = document.querySelector<HTMLElement>('.scenes')!;
 const result = document.querySelector<HTMLElement>('.result')!;
 
-const KEY = 'vertikal-key';
 const { ui, templates: translated, examples } = JSON.parse(byId('texts').textContent!) as PlaygroundTexts;
-const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name]));
 const reasonFor = (code: string) => (ui.errors as Record<string, string>)[code] ?? ui.errors.unexpected;
+const chosen = (name: string) => form.querySelector<HTMLInputElement>(`[name=${name}]:checked`)!.value;
+const choose = (name: string, value: string | null | undefined) => {
+  const input = value && form.querySelector<HTMLInputElement>(`[name=${name}][value="${CSS.escape(value)}"]`);
+  if (input) input.checked = true;
+};
 
-/** Schema and reader of each field on screen, to explain errors in the visitor's language. */
-const shown = new Map<string, { schema: Schema; required: boolean; read: () => unknown }>();
-let read: () => unknown = () => ({});
+castLight(video, stage.querySelector('canvas')!);
+closeLanguageMenu();
+tabs(document.querySelector('.tabs')!);
+copyFrom(document.querySelector('.copy')!, () => document.querySelector('.code pre:not([hidden])')!.textContent!);
 
-function element<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...children: Node[]): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  Object.assign(node, props);
-  node.append(...children);
-  return node;
+// --- What was typed stays in this tab ---
+const KEY = 'vertikal-key';
+const DRAFT = 'vertikal-draft';
+interface Draft {
+  template?: string;
+  format?: string;
+  data: Record<string, unknown>;
+}
+let draft: Draft = { data: {} };
+try {
+  draft = { ...draft, ...(JSON.parse(sessionStorage.getItem(DRAFT) ?? '{}') as Partial<Draft>) };
+} catch {
+  // A damaged draft is not worth more than the example.
 }
 
-const inEnglish = (name: string) => name.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()).replace(/ Url$/, ' URL');
+let current: SchemaForm;
+const request = () => ({ template: chosen('template'), ...(chosen('format') === '9:16' ? {} : { format: chosen('format') }), data: current.read() });
 
-const fieldText = (path: string) => translated[templateInput.value]?.fields[path];
-
-/** Builds the inputs of one field and returns how to read them. Undefined means "not filled". */
-function build(parent: HTMLElement, schema: Schema, name: string, path: string, value: unknown, required: boolean): () => unknown {
-  if (schema.type === 'object') {
-    const group = path ? element('fieldset', {}, element('legend', { textContent: fieldText(path)?.label ?? inEnglish(name) })) : element('div', { className: 'group' });
-    parent.append(group);
-    const readers = Object.entries(schema.properties ?? {}).map(([key, child]) =>
-      [key, build(group, child, key, path ? `${path}.${key}` : key, (value as Record<string, unknown> | undefined)?.[key], !!schema.required?.includes(key))] as const);
-    return () => {
-      const entries = readers.map(([key, get]) => [key, get()] as const).filter(([, v]) => v !== undefined);
-      return Object.fromEntries(entries);
-    };
-  }
-
-  const id = `f-${path}`;
-  const label = fieldText(path)?.label ?? inEnglish(name);
-  const description = fieldText(path)?.note ?? schema.description;
-  const field = element('div', { className: 'field' }, element('label', { htmlFor: id, textContent: label + (required ? '' : ` (${ui.optional})`) }));
-  field.dataset.path = path;
-  parent.append(field);
-  const note = description ? element('p', { className: 'note', id: `${id}-note`, textContent: description }) : undefined;
-  const error = element('p', { className: 'error', id: `${id}-error` });
-  const track = (get: () => unknown) => {
-    shown.set(path, { schema, required, read: get });
-    return get;
-  };
-  const describe = (control: HTMLElement) => control.setAttribute('aria-describedby', [note?.id, error.id].filter(Boolean).join(' '));
-
-  if (schema.type === 'array') {
-    const area = element('textarea', { id, rows: Math.min(6, (schema.maxItems ?? 4) + 1), spellcheck: false, value: ((value as string[]) ?? []).join('\n') });
-    area.wrap = 'off';
-    describe(area);
-    field.append(area, element('p', { className: 'note', textContent: ui.onePerLine }), ...(note ? [note] : []), error);
-    return track(() => area.value.split('\n').map((line) => line.trim()).filter(Boolean));
-  }
-  if (schema.enum) {
-    const select = element('select', { id }, ...schema.enum.map((option) => element('option', { value: option, textContent: option })));
-    select.value = String(value ?? schema.default ?? schema.enum[0]);
-    describe(select);
-    field.append(select, ...(note ? [note] : []), error);
-    return track(() => select.value);
-  }
-  const numeric = schema.type === 'integer' || schema.type === 'number';
-  const input = element('input', { id, value: String(value ?? ''), type: numeric ? 'number' : 'text', spellcheck: !schema.format });
-  if (numeric) input.step = schema.type === 'integer' ? '1' : 'any';
-  if (schema.maxLength && schema.maxLength < 1000) input.maxLength = schema.maxLength;
-  describe(input);
-  if (schema.format === 'color') {
-    const picker = element('input', { type: 'color', value: String(value ?? '#D9482B') });
-    picker.setAttribute('aria-label', `${label}: ${ui.picker}`);
-    picker.addEventListener('input', () => { input.value = picker.value.toUpperCase(); showJson(); });
-    input.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(input.value)) picker.value = input.value; });
-    field.append(element('div', { className: 'color' }, picker, input));
-  } else field.append(input);
-  field.append(...(note ? [note] : []), error);
-  return track(() => {
-    if (input.value.trim() === '') return required && !numeric ? '' : undefined;
-    return numeric ? Number(input.value) : input.value;
-  });
+function showCode(): void {
+  const json = JSON.stringify(request(), null, 2);
+  const code = [
+    json,
+    `curl ${location.origin}/v1/videos \\\n  -H "Authorization: Bearer $VERTIKAL_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '${json.replaceAll("'", `'\\''`)}'`,
+    `import { Vertikal } from 'vertikal';\n\nconst vertikal = new Vertikal({ apiKey: process.env.VERTIKAL_KEY, baseUrl: '${location.origin}' });\nconst { id } = await vertikal.videos.create(${json});\nconst video = await vertikal.videos.waitUntilReady(id);\nconsole.log(video.url);`,
+  ];
+  code.forEach((text, i) => { byId(`code-${i}`).textContent = text; });
+}
+function save(): void {
+  draft = { template: chosen('template'), format: chosen('format'), data: { ...draft.data, [chosen('template')]: current.read() } };
+  sessionStorage.setItem(DRAFT, JSON.stringify(draft));
+  showCode();
 }
 
-/** The API answers in English. The schema and the value are enough to say the same in any language. */
-function explain(path: string, line: number | undefined, message: string): string {
-  const field = shown.get(path)!;
-  const { fieldErrors } = ui;
-  const schema = line === undefined ? field.schema : field.schema.items!;
-  const whole = field.read();
-  const value = line === undefined ? whole : (whole as string[])[line];
-  if (value === undefined || value === '') return fieldErrors.required;
-  if (Array.isArray(value)) return fill(fieldErrors.count, { min: schema.minItems ?? 0, max: schema.maxItems ?? '' });
-  if (typeof value === 'number') {
-    const inside = value >= (schema.minimum ?? -Infinity) && value <= (schema.maximum ?? Infinity);
-    return inside ? fieldErrors.number : fill(fieldErrors.range, { min: schema.minimum ?? 0, max: schema.maximum ?? '' });
-  }
-  if (schema.format === 'color') return fieldErrors.color;
-  if (schema.format === 'uri') return URL.canParse(String(value)) && /^https?:/i.test(String(value)) ? fieldErrors.blocked : fieldErrors.url;
-  if (schema.maxLength && String(value).trim().length > schema.maxLength) return fill(fieldErrors.tooLong, { max: schema.maxLength });
-  return /Latin letters/.test(message) ? fieldErrors.characters : fieldErrors.invalid;
+// --- The stage: nothing, scenes, progress or the video ---
+function show(state: 'empty' | 'working' | 'failed' | 'preview' | 'ready', message: string, percent?: number): void {
+  stage.dataset.state = state;
+  byId('status').textContent = message;
+  progress.hidden = percent === undefined;
+  progress.value = percent ?? 0;
+  video.hidden = state !== 'ready';
+  picture.hidden = state !== 'preview';
+  result.hidden = state !== 'ready';
+  if (state !== 'ready') video.pause();
+  if (state !== 'preview') scenes.hidden = true;
 }
-
-const request = () => ({ template: templateInput.value, data: read() });
-const showJson = () => void (byId('json').textContent = JSON.stringify(request(), null, 2));
+function shape(): void {
+  stage.dataset.format = chosen('format');
+}
 
 function showErrors(failure?: Failure): void {
-  for (const field of document.querySelectorAll<HTMLElement>('.field.bad')) {
-    field.classList.remove('bad');
-    field.querySelector('.error')!.textContent = '';
-  }
-  let marked = 0;
-  for (const { path, message } of failure?.error.fields ?? []) {
-    // "data.photos.2" belongs to the field "photos".
-    const parts = path.replace(/^data\.?/, '').split('.');
-    const line = /^\d+$/.test(parts.at(-1)!) ? Number(parts.pop()) : undefined;
-    const name = parts.join('.');
-    const field = document.querySelector<HTMLElement>(`[data-path="${CSS.escape(name)}"]`);
-    if (!field) continue;
-    marked++;
-    field.classList.add('bad');
-    const reason = explain(name, line, message);
-    field.querySelector('.error')!.textContent = line === undefined ? reason : fill(ui.line, { line: line + 1, message: reason });
-  }
+  current.clearErrors();
+  const marked = failure ? current.showErrors(failure.error.fields ?? []) : 0;
   formError.textContent = failure ? (marked ? ui.fix : reasonFor(failure.error.code)) : '';
-  document.querySelector<HTMLElement>('.field.bad :is(input, textarea, select)')?.focus();
 }
 
-async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function call<T>(path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(path, { ...init, headers: { ...init.headers, authorization: `Bearer ${keyInput.value.trim()}` } });
+    response = await fetch(path, {
+      method: body ? 'POST' : 'GET',
+      headers: { authorization: `Bearer ${keyInput.value.trim()}`, ...(body ? { 'content-type': 'application/json' } : {}), ...(path === '/v1/videos' ? { 'idempotency-key': crypto.randomUUID() } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
   } catch {
     throw { error: { code: 'network', message: 'Network error' } } satisfies Failure;
   }
-  const body = await response.json();
-  if (!response.ok) throw body as Failure;
-  return body as T;
+  const answer = await response.json();
+  if (!response.ok) throw answer as Failure;
+  return answer as T;
 }
 
-function show(state: string, message: string, percent?: number): void {
-  stage.dataset.state = state;
-  statusText.textContent = message;
-  progress.hidden = percent === undefined;
-  progress.value = percent ?? 0;
+/** Runs one request at a time and turns refusals into messages. */
+async function attempt(work: () => Promise<void>, message: string): Promise<void> {
+  showErrors();
+  if (!keyInput.value.trim()) {
+    formError.textContent = ui.missingKey;
+    keyInput.focus();
+    return;
+  }
+  sessionStorage.setItem(KEY, keyInput.value.trim());
+  for (const button of buttons) button.disabled = true;
+  shape();
+  show('working', message, 0);
+  if (matchMedia('(max-width: 900px)').matches) stage.scrollIntoView({ block: 'center' });
+  try {
+    await work();
+  } catch (failure) {
+    show('empty', ui.empty);
+    if (!(failure as Failure).error) throw failure;
+    showErrors(failure as Failure);
+  } finally {
+    for (const button of buttons) button.disabled = false;
+  }
 }
 
-async function follow(id: string): Promise<void> {
+async function preview(): Promise<void> {
+  const { images, durationSeconds } = await call<PreviewView>('/v1/previews', request());
+  const seconds = Math.round(durationSeconds).toLocaleString(document.documentElement.lang);
+  show('preview', fill(ui.previewed, { count: images.length, seconds }));
+  const select = (index: number) => {
+    picture.src = images[index]!.image;
+    picture.alt = fill(ui.scene, { n: index + 1 });
+    scenes.querySelectorAll('button').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  };
+  scenes.replaceChildren(...images.map(({ image }, i) => {
+    const button = element('button', { type: 'button' }, element('img', { src: image, alt: fill(ui.scene, { n: i + 1 }) }));
+    button.addEventListener('click', () => select(i));
+    return button;
+  }));
+  scenes.hidden = false;
+  select(0);
+}
+
+async function make(): Promise<void> {
+  const { id } = await call<{ id: string }>('/v1/videos', request());
   for (;;) {
     await new Promise((resolve) => setTimeout(resolve, 2000));
     const view = await call<VideoView>(`/v1/videos/${id}`).catch((failure: Failure) => {
@@ -205,70 +178,66 @@ async function follow(id: string): Promise<void> {
     if (view.status === 'ready') {
       show('ready', ui.ready);
       video.src = view.url!;
-      video.hidden = false;
-      result.hidden = false;
       byId<HTMLAnchorElement>('download').href = view.url!;
+      byId<HTMLAnchorElement>('cover').href = view.posterUrl!;
       const time = new Date(view.urlExpiresAt!).toLocaleTimeString(document.documentElement.lang, { hour: '2-digit', minute: '2-digit' });
       byId('expires').textContent = fill(ui.expires, { time });
       video.play().catch(() => {});
       return;
     }
-    if (view.status === 'failed') {
-      show('failed', fill(ui.failed, { reason: reasonFor(view.error!.code) }));
-      return;
-    }
+    if (view.status === 'failed') return show('failed', fill(ui.failed, { reason: reasonFor(view.error!.code) }));
     show('working', view.status === 'queued' ? ui.queued : fill(ui.rendering, { percent: view.progress }), view.progress);
   }
 }
 
-form.addEventListener('submit', async (event) => {
+form.addEventListener('submit', (event) => {
   event.preventDefault();
-  showErrors();
-  if (!keyInput.value.trim()) {
-    formError.textContent = ui.missingKey;
-    keyInput.focus();
-    return;
-  }
-  sessionStorage.setItem(KEY, keyInput.value.trim());
-  submit.disabled = true;
-  video.pause();
-  video.hidden = true;
-  result.hidden = true;
-  show('working', ui.sending, 0);
-  try {
-    const { id } = await call<{ id: string }>('/v1/videos', {
-      method: 'POST', headers: { 'content-type': 'application/json', 'idempotency-key': crypto.randomUUID() }, body: JSON.stringify(request()),
-    });
-    if (matchMedia('(max-width: 900px)').matches) stage.scrollIntoView({ block: 'center' });
-    await follow(id);
-  } catch (failure) {
-    show('empty', ui.empty);
-    if ((failure as Failure).error) showErrors(failure as Failure);
-    else throw failure;
-  } finally {
-    submit.disabled = false;
-  }
+  void attempt(make, ui.sending);
 });
+byId('preview').addEventListener('click', () => void attempt(preview, ui.previewing));
 
-castLight(video, stage.querySelector('canvas')!);
-closeLanguageMenu();
-
+// --- Template, format and fields ---
 const [{ templates }, { demoKey }] = await Promise.all([
   fetch('/v1/templates').then((r) => r.json() as Promise<{ templates: Template[] }>),
   fetch('/site-config.json').then((r) => r.json() as Promise<{ demoKey: string | null }>),
 ]);
 keyInput.value = sessionStorage.getItem(KEY) ?? demoKey ?? '';
-templateInput.append(...templates.map((t) => element('option', { value: t.id, textContent: translated[t.id]?.name ?? t.name })));
 
-function open(): void {
-  const template = templates.find((t) => t.id === templateInput.value)!;
-  byId('template-note').textContent = translated[template.id]?.description ?? template.description;
-  fields.replaceChildren();
-  shown.clear();
-  read = build(fields, template.fields, '', '', { ...template.example, ...examples[template.id] }, true);
-  showJson();
+function draw(data: unknown): void {
+  const id = chosen('template');
+  const template = templates.find((t) => t.id === id)!;
+  document.documentElement.dataset.light = id;
+  byId('template-note').textContent = translated[id]?.description ?? template.description;
+  current = new SchemaForm(fields, template.fields, data ?? { ...template.example, ...examples[id] }, {
+    ui, texts: translated[id], onChange: save,
+    onResize: (next, focus) => {
+      draw(next);
+      save();
+      byId(focus)?.focus();
+    },
+  });
+  showCode();
 }
-templateInput.addEventListener('change', open);
-fields.addEventListener('input', showJson);
-fields.addEventListener('change', showJson);
+const open = () => draw(draft.data[chosen('template')]);
+
+choose('template', new URLSearchParams(location.search).get('template') ?? draft.template);
+choose('format', draft.format);
+shape();
 open();
+for (const input of form.querySelectorAll<HTMLInputElement>('.choice input')) {
+  input.addEventListener('change', () => {
+    formError.textContent = '';
+    if (input.name === 'template') open();
+    if (stage.dataset.state === 'empty') shape();
+    save();
+  });
+}
+fields.addEventListener('input', save);
+fields.addEventListener('change', save);
+byId('reset').addEventListener('click', () => {
+  const { [chosen('template')]: _, ...others } = draft.data;
+  draft = { ...draft, data: others };
+  sessionStorage.setItem(DRAFT, JSON.stringify(draft));
+  formError.textContent = '';
+  open();
+});

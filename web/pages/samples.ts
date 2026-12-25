@@ -1,87 +1,108 @@
-/** The request behind each sample video, shortened to what fits beside it. `scene` links a line to its moment. */
+/** The request behind each sample video, shortened to what fits beside it. */
+import type { TemplateDefinition } from '../../src/modules/catalog/index.ts';
+import { exampleOf } from '../docs/template-page.ts';
+import { type ShowcaseId, type ShowcaseLanguage, TAGS } from '../showcase.ts';
+import { esc } from './html.ts';
+
 export interface CodeLine {
   html: string;
-  scene?: number;
+  /** Scene that the line describes. */
+  scene?: string;
 }
 
-const requests = {
-  en: { title: 'Contemporary home with garden and open deck', city: 'Austin', price: '1285000', phone: '+1 512 555 0142' },
-  'pt-br': { title: 'Casa contemporânea com jardim e deck integrado', city: 'São Paulo', price: '2450000', phone: '(11) 95555-0142' },
-  es: { title: 'Casa contemporánea con jardín y terraza', city: 'Barcelona', price: '1450000', phone: '+34 600 555 142' },
+/** Which fields appear, and in which scene each one is seen. */
+const SHOWN: Record<ShowcaseId, [field: string, scene?: string][]> = {
+  'product-offer': [['productName', 'product'], ['headline', 'product'], ['photos', 'product'], ['benefits', 'benefits'], ['price', 'price'], ['originalPrice', 'price'], ['callToAction', 'closing'], ['contact', 'closing'], ['primaryColor']],
+  'property-spotlight': [['title', 'opening'], ['city', 'opening'], ['photos', 'tour'], ['bedrooms', 'features'], ['area', 'features'], ['price', 'price'], ['agent', 'contact'], ['primaryColor']],
+  'event-invite': [['date', 'date'], ['endDate', 'date'], ['title', 'title'], ['venue', 'title'], ['photos', 'title'], ['lineup', 'lineup'], ['callToAction', 'closing'], ['contact', 'closing'], ['primaryColor']],
+  'job-opening': [['role', 'role'], ['company', 'role'], ['location', 'terms'], ['workModel', 'terms'], ['salary', 'salary'], ['requirements', 'requirements'], ['benefits', 'benefits'], ['contact', 'apply'], ['primaryColor']],
+  story: [['slides'], ['callToAction', 'closing'], ['contact', 'closing'], ['primaryColor']],
 };
 
-const key = (name: string) => `<span class="k">"${name}"</span>: `;
-const text = (value: string) => `<span class="s">"${value}"</span>`;
+const key = (name: string) => `<span class="k">"${esc(name)}"</span>: `;
 
-export function requestLines(video: keyof typeof requests, color: string): CodeLine[] {
-  const r = requests[video];
+function short(value: unknown): string {
+  if (typeof value === 'string') return `<span class="s">"${/^https?:/.test(value) ? 'https://…' : esc(value)}"</span>`;
+  if (Array.isArray(value)) return `[${short(value[0])}${value.length > 1 ? ', …' : ''}]`;
+  if (typeof value === 'object' && value) return `{ ${Object.entries(value).slice(0, 2).map(([name, child]) => key(name) + short(child)).join(', ')}${Object.keys(value).length > 2 ? ', …' : ''} }`;
+  return `<span class="s">${String(value)}</span>`;
+}
+
+export function requestLines(template: TemplateDefinition, language: ShowcaseLanguage): CodeLine[] {
+  const data = exampleOf(template, TAGS[language]);
+  const shown = SHOWN[template.id as ShowcaseId].filter(([field]) => data[field] !== undefined);
   return [
     { html: '{' },
-    { html: `  ${key('template')}${text('property-spotlight')},` },
+    { html: `  ${key('template')}${short(template.id)},` },
     { html: `  ${key('data')}{` },
-    { html: `    ${key('title')}${text(r.title)},`, scene: 0 },
-    { html: `    ${key('city')}${text(r.city)},`, scene: 0 },
-    { html: `    ${key('photos')}[${text('https://…')}, …],`, scene: 1 },
-    { html: `    ${key('bedrooms')}4,`, scene: 2 },
-    { html: `    ${key('area')}312,`, scene: 2 },
-    { html: `    ${key('price')}${r.price},`, scene: 3 },
-    { html: `    ${key('agent')}{`, scene: 4 },
-    { html: `      ${key('name')}${text('Helena Duarte')},`, scene: 4 },
-    { html: `      ${key('phone')}${text(r.phone)}`, scene: 4 },
-    { html: '    },', scene: 4 },
-    { html: `    ${key('primaryColor')}<span class="s" data-color-value>"${color}"</span>` },
+    ...shown.flatMap(([field, scene], index): CodeLine[] => {
+      const comma = index < shown.length - 1 ? ',' : '';
+      if (field === 'slides') {
+        const slides = data.slides as { title: string }[];
+        return [
+          { html: `    ${key('slides')}[` },
+          ...slides.map(({ title }, i) => ({ html: `      { ${key('title')}${short(title)}, … }${i < slides.length - 1 ? ',' : ''}`, scene: `slide-${i + 1}` })),
+          { html: `    ]${comma}` },
+        ];
+      }
+      return [{ html: `    ${key(field)}${short(data[field])}${comma}`, ...(scene ? { scene } : {}) }];
+    }),
     { html: '  }' },
     { html: '}' },
   ];
 }
 
 export const snippets = {
-  curl: `# 1. Create
+  JavaScript: { language: 'js', code: `import { Vertikal } from 'vertikal';
+
+const vertikal = new Vertikal({ apiKey, baseUrl });
+const request = { template: 'product-offer', format: '4:5', data };
+
+// 1. One picture per scene
+const { images } = await vertikal.preview(request);
+
+// 2. The video
+const { id } = await vertikal.videos.create(request, {
+  idempotencyKey: 'offer-4821',
+});
+
+// 3. Wait here, or let a webhook tell you
+const video = await vertikal.videos.waitUntilReady(id);
+console.log(video.url, video.posterUrl);` },
+  curl: { language: 'bash', code: `# 1. One picture per scene
+curl https://YOUR_HOST/v1/previews \\
+  -H "Authorization: Bearer $VERTIKAL_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d @offer.json
+
+# 2. The video
 curl https://YOUR_HOST/v1/videos \\
   -H "Authorization: Bearer $VERTIKAL_KEY" \\
-  -H "Idempotency-Key: listing-4821" \\
   -H "Content-Type: application/json" \\
-  -d @listing.json
-# {"id":"0c2f…","status":"queued", …}
+  -H "Idempotency-Key: offer-4821" \\
+  -d @offer.json
 
-# 2 and 3. Follow, then open "url" when "status" is "ready"
-curl https://YOUR_HOST/v1/videos/0c2f… \\
-  -H "Authorization: Bearer $VERTIKAL_KEY"`,
-  'Node.js': `const headers = {
-  Authorization: \`Bearer \${process.env.VERTIKAL_KEY}\`,
-  "Content-Type": "application/json",
-};
-
-const created = await fetch(\`\${host}/v1/videos\`, {
-  method: "POST",
-  headers: { ...headers, "Idempotency-Key": "listing-4821" },
-  body: JSON.stringify({ template: "property-spotlight", data }),
-}).then((r) => r.json());
-
-let video;
-do {
-  await new Promise((r) => setTimeout(r, 2000));
-  video = await fetch(\`\${host}/v1/videos/\${created.id}\`, { headers })
-    .then((r) => r.json());
-} while (video.status === "queued" || video.status === "rendering");
-
-console.log(video.url ?? video.error);`,
-  Python: `import os, time, requests
+# 3. "url" and "posterUrl" appear when "status" is "ready"
+curl https://YOUR_HOST/v1/videos/VIDEO_ID \\
+  -H "Authorization: Bearer $VERTIKAL_KEY"` },
+  Python: { language: 'python', code: `import os, time, requests
 
 api = requests.Session()
 api.headers["Authorization"] = f"Bearer {os.environ['VERTIKAL_KEY']}"
+offer = {"template": "product-offer", "format": "4:5", "data": data}
 
-created = api.post(
-    f"{host}/v1/videos",
-    json={"template": "property-spotlight", "data": data},
-    headers={"Idempotency-Key": "listing-4821"},
-).json()
+# 1. One picture per scene
+images = api.post(f"{host}/v1/previews", json=offer).json()["images"]
 
+# 2. The video
+created = api.post(f"{host}/v1/videos", json=offer,
+                   headers={"Idempotency-Key": "offer-4821"}).json()
+
+# 3. Wait here, or let a webhook tell you
 while True:
     time.sleep(2)
     video = api.get(f"{host}/v1/videos/{created['id']}").json()
     if video["status"] in ("ready", "failed"):
         break
-
-print(video["url"] or video["error"])`,
+print(video["url"] or video["error"])` },
 };

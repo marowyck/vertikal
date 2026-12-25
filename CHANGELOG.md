@@ -16,6 +16,7 @@ Requests written for 1.0 work unchanged.
 - Labels in French, German and Italian inside the videos.
 - JavaScript library, in `sdk/`.
 - Guide in English and Portuguese, at `/docs`.
+- Site for every audience, and a playground with all templates, formats, previews and ready code.
 
 ### Changed
 
