@@ -4,6 +4,7 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { loadTemplates } from '../src/modules/catalog/index.ts';
 import { assertComplete, locales } from './i18n/index.ts';
 import { landing } from './pages/landing.ts';
 import { playground } from './pages/playground.ts';
@@ -29,6 +30,9 @@ async function write(path: string, html: string) {
   await mkdir(join(dist, path), { recursive: true });
   await writeFile(join(dist, path, 'index.html'), html);
 }
-for (const locale of locales) await write(locale.path, landing(locale, version, publicUrl));
-await write('playground', playground(version));
+const templates = (await loadTemplates()).all();
+for (const locale of locales) {
+  await write(locale.path, landing(locale, version, publicUrl));
+  await write(join(locale.path, 'playground'), playground(locale, version, publicUrl, templates));
+}
 console.log(`Site built: ${locales.length} languages, version ${version}`);

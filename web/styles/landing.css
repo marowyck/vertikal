@@ -5,14 +5,6 @@ h2 { font-size: clamp(44px, 6vw, 88px); }
 h2 + .lead { margin-top: 22px; }
 h3 { font-size: 19px; font-weight: 650; line-height: 1.3; }
 
-.languages { position: relative; }
-.languages summary { cursor: pointer; list-style: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; }
-.languages summary::-webkit-details-marker { display: none; }
-.languages div { position: absolute; right: 0; top: calc(100% + 8px); display: grid; min-width: 160px; padding: 6px; background: var(--seat); border: 1px solid var(--line); border-radius: 8px; }
-.languages div a { padding: 8px 12px; border-radius: 4px; }
-.languages div a:hover { background: var(--line); }
-[aria-current] { color: var(--accent); }
-
 /* Hero: what you send on the left, what you get on the right, and its light over both. */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px) auto; gap: clamp(24px, 3vw, 56px); align-items: center; padding-top: clamp(12px, 2vh, 32px); }
 h1 { font-size: clamp(64px, 9.2vw, 168px); line-height: .88; }

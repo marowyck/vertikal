@@ -19,7 +19,7 @@ export function landing(locale: SiteLocale, version: string, publicUrl: string):
   <a class="wordmark" href="${locale.path}">Vertikal</a>
   <nav>
     <a href="/docs">${esc(m.nav.docs)}</a>
-    <a href="/playground/">${esc(m.nav.playground)}</a>
+    <a href="${locale.path}playground/">${esc(m.nav.playground)}</a>
     <details class="languages"><summary aria-label="${esc(m.nav.language)}: ${locale.name}">${locale.name}</summary><div>${languageLinks}</div></details>
   </nav>
 </header>
@@ -28,7 +28,7 @@ export function landing(locale: SiteLocale, version: string, publicUrl: string):
     <div class="pitch">
       <h1>${esc(m.hero.title)}</h1>
       <p class="lead">${esc(m.hero.lead)}</p>
-      <p class="actions"><a class="button" href="/playground/">${esc(m.hero.try)}</a><a class="link" href="/docs">${esc(m.hero.docs)}</a></p>
+      <p class="actions"><a class="button" href="${locale.path}playground/">${esc(m.hero.try)}</a><a class="link" href="/docs">${esc(m.hero.docs)}</a></p>
       <fieldset class="colors">
         <legend>${esc(m.hero.color)}</legend>
         ${colors.map(([name, hex], i) => `<label><input type="radio" name="color" value="${name}" data-hex="${hex}"${i === 0 ? ' checked' : ''}><i class="swatch ${name}"></i><span>${esc(m.hero.colors[name])}</span></label>`).join('')}

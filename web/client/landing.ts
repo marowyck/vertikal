@@ -1,5 +1,6 @@
 import { SCENE_STARTS } from '../facts.ts';
 import { castLight } from './glow.ts';
+import { closeLanguageMenu } from './languages.ts';
 
 const $ = <T extends Element>(selector: string) => document.querySelector<T>(selector)!;
 const $$ = <T extends Element>(selector: string) => [...document.querySelectorAll<T>(selector)];
@@ -10,6 +11,8 @@ const base = $<HTMLElement>('main').dataset.videoBase!;
 const lines = $$<HTMLButtonElement>('.code [data-scene]');
 
 castLight(video, $<HTMLCanvasElement>('.glow'));
+
+closeLanguageMenu();
 
 // --- The lines of the request follow the scene on screen ---
 let current = -1;
@@ -94,15 +97,6 @@ copy.addEventListener('click', async () => {
   await navigator.clipboard.writeText($('[role=tabpanel]:not([hidden])').textContent!);
   copy.textContent = copy.dataset.copied!;
   setTimeout(() => (copy.textContent = copyLabel), 1600);
-});
-
-// --- Language menu closes like a menu ---
-const languages = $<HTMLDetailsElement>('.languages');
-document.addEventListener('click', (event) => { if (!languages.contains(event.target as Node)) languages.open = false; });
-languages.addEventListener('keydown', ({ key }) => {
-  if (key !== 'Escape') return;
-  languages.open = false;
-  languages.querySelector('summary')!.focus();
 });
 
 // --- The request for access only shows when the operator set an address ---
