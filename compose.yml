@@ -1,8 +1,7 @@
 name: vertikal
 
 x-app: &app
-  build: { context: ., dockerfile: docker/Dockerfile, target: production }
-  image: vertikal
+  build: { context: ., dockerfile: docker/Dockerfile, target: production, args: { PUBLIC_URL: "${PUBLIC_URL:-http://localhost:3400}" } }
   env_file: .env
   environment: &app-env
     DATABASE_URL: postgres://vertikal:${POSTGRES_PASSWORD}@postgres:5432/vertikal

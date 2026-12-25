@@ -11,6 +11,8 @@ RUN npm ci --no-fund --no-audit
 COPY . .
 
 FROM dev AS site
+# Written in the canonical and language links of the pages.
+ARG PUBLIC_URL=http://localhost:3400
 RUN npm run build:web
 
 FROM base AS production

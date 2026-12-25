@@ -8,7 +8,7 @@
   },
   "description": "Template-based vertical video API. JSON in, MP4 out.",
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web/tsconfig.json",
     "build:web": "node web/build.ts",
     "test": "sh scripts/test.sh",
     "test:unit": "vitest run tests/unit",
