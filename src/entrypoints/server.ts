@@ -33,7 +33,7 @@ export async function createServer(container: Container) {
   const storageOrigin = new URL(config.S3_PUBLIC_ENDPOINT ?? config.S3_ENDPOINT).origin;
   app.addHook('onSend', async (request, reply) => {
     reply.header('X-Content-Type-Options', 'nosniff').header('Referrer-Policy', 'strict-origin-when-cross-origin').header('X-Frame-Options', 'DENY');
-    if (!request.url.startsWith('/docs')) {
+    if (!request.url.startsWith('/docs/api')) {
       reply.header(
         'Content-Security-Policy',
         `default-src 'self'; media-src 'self' ${storageOrigin}; img-src 'self' data: ${storageOrigin}; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`,
@@ -69,9 +69,12 @@ export async function createServer(container: Container) {
   });
   const hasSite = existsSync(WEB_ROOT);
   await app.register(swaggerUi, {
-    routePrefix: '/docs', staticCSP: true, theme: { title: 'Vertikal API' },
+    routePrefix: '/docs/api', staticCSP: true, theme: { title: 'Vertikal API' },
     ...(hasSite ? { logo: { type: 'image/png', content: await readFile(`${WEB_ROOT}/assets/icon.png`), href: '/' } } : {}),
   });
+
+  // Where the document lived in version 1.0.
+  app.get('/docs/json', { schema: { hide: true } }, async () => app.swagger());
 
   const catalog = templates.all().map((template) => ({
     id: template.id, name: template.name, description: template.description, format: template.format,

@@ -1,4 +1,4 @@
-/** Builds the static site into web/dist: one landing page per language, the playground and their assets. */
+/** Builds the static site into web/dist: landing pages, playground, guide and their assets. */
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { loadTemplates } from '../src/modules/catalog/index.ts';
 import { assertComplete, locales } from './i18n/index.ts';
+import { buildGuides } from './docs/guide.ts';
+import { docsPage, searchIndex } from './pages/docs.ts';
 import { landing } from './pages/landing.ts';
 import { playground } from './pages/playground.ts';
 
@@ -17,7 +19,7 @@ assertComplete();
 await rm(dist, { recursive: true, force: true });
 await cp(join(root, 'assets'), join(dist, 'assets'), { recursive: true });
 await build({
-  entryPoints: ['client/landing.ts', 'client/playground.ts', 'styles/base.css', 'styles/landing.css', 'styles/playground.css'].map((f) => join(root, f)),
+  entryPoints: ['client/landing.ts', 'client/playground.ts', 'client/docs.ts', 'styles/base.css', 'styles/landing.css', 'styles/playground.css', 'styles/docs.css'].map((f) => join(root, f)),
   outdir: join(dist, 'assets'), entryNames: '[name]', bundle: true, format: 'esm', minify: true, target: 'es2022', external: ['/assets/*'], logLevel: 'warning',
 });
 
@@ -35,4 +37,9 @@ for (const locale of locales) {
   await write(locale.path, landing(locale, version, publicUrl));
   await write(join(locale.path, 'playground'), playground(locale, version, publicUrl, templates));
 }
-console.log(`Site built: ${locales.length} languages, version ${version}`);
+const guides = buildGuides(templates);
+for (const guide of guides) {
+  for (const page of guide.pages) await write(page.href, docsPage(guide, page, version, publicUrl));
+  await writeFile(join(dist, guide.locale.path, 'search.json'), searchIndex(guide));
+}
+console.log(`Site built: ${locales.length} languages, ${guides[0]!.pages.length} pages of guide in ${guides.length}, version ${version}`);
