@@ -1,5 +1,6 @@
 import type { FastifyInstance, preHandlerAsyncHookHandler } from 'fastify';
 import type { Queryable } from '../../../shared/database.ts';
+import { allowance } from '../domain/allowance.ts';
 import { nextPeriodStart, usagePeriod } from '../domain/usage-period.ts';
 import type { UsageLedger } from '../infrastructure/usage-ledger.ts';
 
@@ -28,10 +29,10 @@ export async function usageRoutes(app: FastifyInstance, { db, usage, authenticat
   }, async ({ caller }, reply) => {
     const now = new Date();
     const period = usagePeriod(now);
-    const used = await usage.used(db, caller.apiKeyId, period);
+    const { used, limit, remaining } = allowance(caller, await usage.used(db, caller, period));
     reply.header('Cache-Control', 'no-store');
     return {
-      month: period.slice(0, 7), used, limit: caller.monthlyLimit, remaining: Math.max(0, caller.monthlyLimit - used),
+      month: period.slice(0, 7), used, limit, remaining,
       resetsAt: nextPeriodStart(now).toISOString(), requestsPerMinute: caller.requestsPerMinute, test: caller.mode === 'test',
     };
   });

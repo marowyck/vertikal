@@ -21,6 +21,7 @@ Every refusal has the same shape. `code` is stable and meant for your program. `
 | 400 | `invalid_request` | The body is not valid JSON |
 | 401 | `unauthorized` | Check the key: missing, wrong or revoked |
 | 402 | `monthly_limit_reached` | The request does not fit in the month. Nothing was made |
+| 403 | `account_suspended` | The operator of the service suspended the account. Contact them |
 | 404 | `not_found` | There is no such video, or it is not yours |
 | 409 | `idempotency_conflict` | This `Idempotency-Key` was used with another request |
 | 409 | `video_rendering` | The video cannot be deleted while it is being made |

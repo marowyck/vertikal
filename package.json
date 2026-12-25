@@ -26,6 +26,7 @@
     "fastify": "^5.12.10",
     "ioredis": "^6.2.0",
     "ipaddr.js": "^2.5.0",
+    "nodemailer": "^11.1.0",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "undici": "^8.14.1",
@@ -33,6 +34,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "esbuild": "^0.28.2",
     "fontkit": "^3.1.1",

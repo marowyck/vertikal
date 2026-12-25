@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { Redis } from 'ioredis';
 import { pino } from 'pino';
 import { AccessRepository, RateLimiter, UsageLedger } from '../modules/access/index.ts';
+import { AccountsRepository, type Mailer, SignIn, SmtpMailer, Team } from '../modules/accounts/index.ts';
 import { loadTemplates } from '../modules/catalog/index.ts';
 import { FetchMedia, SafeHttp, UrlPolicy } from '../modules/media/index.ts';
 import { Webhooks } from '../modules/notifications/index.ts';
@@ -20,6 +21,7 @@ export interface ContainerOptions {
   templatesDir?: string;
   queueName?: string;
   workDir?: string;
+  mailer?: Mailer;
 }
 
 export async function createContainer(config: Config, options: ContainerOptions = {}) {
@@ -53,8 +55,13 @@ export async function createContainer(config: Config, options: ContainerOptions 
     timeoutMs: config.DOWNLOAD_TIMEOUT_SECONDS * 1000,
   });
 
+  const smtp = config.SMTP_URL ? new SmtpMailer(config.SMTP_URL, config.MAIL_FROM) : undefined;
+  const accounts = new AccountsRepository(db.pool);
+  const signIn = new SignIn({ db, accounts, mailer: options.mailer ?? smtp, publicUrl: config.PUBLIC_URL });
+  const team = new Team({ db, accounts, signIn, clientName: (id) => access.clientName(id) });
+
   return {
-    config, log, db, redis, templates, access, storage, queue, queueName, previewQueueName, videos, usage, webhooks, workDir,
+    accounts, signIn, team, config, log, db, redis, templates, access, storage, queue, queueName, previewQueueName, videos, usage, webhooks, workDir,
     limiter: new RateLimiter(redis, queueName),
     createVideos: new CreateVideos({
       db, validator, usage, videos, queue, idempotency: new PostgresIdempotencyStore(),
@@ -76,6 +83,7 @@ export async function createContainer(config: Config, options: ContainerOptions 
     }),
     async close() {
       await Promise.all([queue.close(), previewQueue.close()]);
+      smtp?.close();
       await http.close();
       redis.disconnect();
       await db.close();

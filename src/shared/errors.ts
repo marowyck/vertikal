@@ -28,4 +28,10 @@ export type ErrorCode =
   | 'media_blocked'
   | 'media_unavailable'
   | 'media_invalid'
-  | 'render_failed';
+  | 'render_failed'
+  | 'account_suspended'
+  | 'forbidden'
+  | 'link_invalid'
+  | 'email_taken'
+  | 'email_unavailable'
+  | 'last_owner';

@@ -1,5 +1,5 @@
-import type { ZodError } from 'zod';
 import { AppError, type FieldError } from '../../../shared/errors.ts';
+import { toFieldErrors } from '../../../shared/validation.ts';
 import type { AspectRatio, TemplateRegistry } from '../../catalog/index.ts';
 import type { UrlPolicy } from '../../media/index.ts';
 
@@ -9,9 +9,6 @@ export interface VideoRequest {
   format?: AspectRatio | undefined;
   webhookUrl?: string | undefined;
 }
-
-export const toFieldErrors = (error: ZodError, prefix: PropertyKey[] = []): FieldError[] =>
-  error.issues.map((issue) => ({ path: [...prefix, ...issue.path].join('.'), message: issue.message }));
 
 /** Finds where a value sits inside the data, to point at the field that holds a refused URL. */
 function pathOf(value: unknown, target: string, path: string[] = []): string[] | undefined {

@@ -38,6 +38,13 @@ services:
     volumes: [minio:/data]
     restart: unless-stopped
 
+  # For development: receives every message and delivers none. Read them at http://localhost:3425.
+  mailpit:
+    image: axllent/mailpit:latest
+    profiles: [mail]
+    ports: ["127.0.0.1:3425:8025"]
+    restart: unless-stopped
+
   setup:
     <<: *app
     command: ["node", "src/entrypoints/admin-cli.ts", "setup"]

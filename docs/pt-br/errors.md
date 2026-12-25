@@ -21,6 +21,7 @@ Toda recusa tem o mesmo formato. O `code` é estável e feito para o seu program
 | 400 | `invalid_request` | O corpo não é um JSON válido |
 | 401 | `unauthorized` | Confira a chave: ausente, errada ou revogada |
 | 402 | `monthly_limit_reached` | O pedido não cabe no mês. Nada foi gerado |
+| 403 | `account_suspended` | O operador do serviço suspendeu a conta. Fale com ele |
 | 404 | `not_found` | O vídeo não existe ou não é seu |
 | 409 | `idempotency_conflict` | Esse `Idempotency-Key` já foi usado com outro pedido |
 | 409 | `video_rendering` | Não dá para apagar o vídeo enquanto ele é gerado |

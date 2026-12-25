@@ -29,7 +29,7 @@ function every(ms: number, task: () => Promise<unknown>, onError: (error: unknow
 }
 
 export async function startWorker(container: Container) {
-  const { config, log, redis, queue, queueName, videos, previewQueueName, processVideo, processPreview, eraseVideos, webhooks, workDir } = container;
+  const { config, log, redis, queue, queueName, videos, previewQueueName, processVideo, processPreview, eraseVideos, webhooks, workDir, accounts } = container;
   const renderLimit = config.RENDER_TIMEOUT_SECONDS + config.DOWNLOAD_TIMEOUT_SECONDS + 60;
 
   // Folders left behind by a worker that was killed.
@@ -44,7 +44,7 @@ export async function startWorker(container: Container) {
   worker.on('error', (err) => log.error({ err }, 'render worker error'));
   const previews = createPreviewWorker(redis, config.PREVIEW_CONCURRENCY, (job) => processPreview.execute(job), previewQueueName);
   previews.on('error', (err) => log.error({ err }, 'preview worker error'));
-  const stopErasing = every(ERASE_MS, () => eraseVideos.sweep(), (err) => log.error({ err }, 'erase sweep error'));
+  const stopErasing = every(ERASE_MS, () => Promise.all([eraseVideos.sweep(), accounts.sweep()]), (err) => log.error({ err }, 'erase sweep error'));
   const stopWebhooks = every(POLL_MS, () => webhooks.deliverDue(), (err) => log.error({ err }, 'webhook delivery error'));
   const stopSweep = every(
     SWEEP_MS,

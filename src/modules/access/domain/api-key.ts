@@ -8,7 +8,10 @@ export interface Caller {
   clientId: string;
   apiKeyId: string;
   mode: KeyMode;
-  monthlyLimit: number;
+  /** Null when the key has no limit of its own. */
+  monthlyLimit: number | null;
+  /** Shared by every key of the client with the same mode. Null when only the keys are limited. */
+  clientLimit: number | null;
   requestsPerMinute: number;
 }
 

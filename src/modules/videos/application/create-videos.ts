@@ -60,9 +60,8 @@ export class CreateVideos {
           return { videos: previous.response as CreatedVideo[], replayed: true };
         }
       }
-      if (!(await usage.reserve(tx, caller.apiKeyId, period, videos.length, caller.monthlyLimit))) {
-        throw new AppError('monthly_limit_reached', `This request would exceed the limit of ${caller.monthlyLimit} videos per month`);
-      }
+      const refused = await usage.reserve(tx, caller, period, videos.length);
+      if (refused) throw new AppError('monthly_limit_reached', `This request would exceed the limit of ${refused.exceeded} videos per month`);
       await repository.insert(tx, videos);
       const created = videos.map(({ state }): CreatedVideo => ({
         id: state.id, template: state.templateId, format: state.ratio, status: 'queued', test: state.watermark, createdAt: state.createdAt.toISOString(),

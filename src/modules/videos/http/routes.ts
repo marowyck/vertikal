@@ -1,6 +1,7 @@
 import type { FastifyInstance, preHandlerAsyncHookHandler } from 'fastify';
 import { z } from 'zod';
 import { AppError } from '../../../shared/errors.ts';
+import { parseInput as parse } from '../../../shared/validation.ts';
 import type { RateLimiter } from '../../access/index.ts';
 import { ASPECT_RATIOS, type TemplateRegistry } from '../../catalog/index.ts';
 import type { CreateVideos } from '../application/create-videos.ts';
@@ -8,7 +9,6 @@ import type { EraseVideos } from '../application/erase-videos.ts';
 import type { GetVideo } from '../application/get-video.ts';
 import type { ListVideos } from '../application/list-videos.ts';
 import type { PreviewVideo } from '../application/preview-video.ts';
-import { toFieldErrors } from '../application/request-validator.ts';
 import { VIDEO_STATUSES } from '../domain/video.ts';
 import { batchSchemas, createSchemas, deleteSchemas, getSchemas, listSchemas, previewSchemas } from './openapi.ts';
 
@@ -23,12 +23,6 @@ const listQuery = z.strictObject({
 });
 const idempotencyKey = z.string().regex(/^[\x21-\x7e]{1,255}$/).optional();
 const videoId = z.uuid();
-
-function parse<T>(schema: z.ZodType<T>, value: unknown, path: string[] = []): T {
-  const result = schema.safeParse(value);
-  if (!result.success) throw new AppError('validation_failed', 'Some fields are invalid', toFieldErrors(result.error, path));
-  return result.data;
-}
 
 export interface VideoRoutesOptions {
   templates: TemplateRegistry;

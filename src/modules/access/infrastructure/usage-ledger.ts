@@ -1,26 +1,43 @@
 import type { Queryable, Transaction } from '../../../shared/database.ts';
+import type { Caller } from '../domain/api-key.ts';
 
-/** Counts videos per key and month. Changes always run inside the transaction that creates, fails or cancels the video. */
+/** Counts videos per month, for each key and for each client. Changes always run inside the transaction that creates, fails or cancels the video. */
 export class UsageLedger {
-  /** Takes `amount` from the month, or nothing at all when it would go over the limit. */
-  async reserve(tx: Transaction, apiKeyId: string, period: string, amount: number, limit: number): Promise<boolean> {
-    if (amount > limit) return false;
-    // A single conditional statement: concurrent requests queue on the row and re-check the limit.
-    const { rowCount } = await tx.query(
+  /** Returns the limit that was reached, if any. The caller must then roll back. */
+  async reserve(tx: Transaction, caller: Caller, period: string, amount: number): Promise<{ exceeded: number } | undefined> {
+    const { clientId, apiKeyId, mode, clientLimit, monthlyLimit } = caller;
+    // Conditional statements: concurrent requests queue on the row and check the limit again.
+    // The client always comes first, so that two requests never wait for each other.
+    const client = clientLimit !== null && amount > clientLimit ? 0 : (await tx.query(
+      `INSERT INTO client_usage (client_id, mode, period, used) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (client_id, mode, period) DO UPDATE SET used = client_usage.used + $4
+       WHERE $5::int IS NULL OR client_usage.used + $4 <= $5`,
+      [clientId, mode, period, amount, clientLimit],
+    )).rowCount;
+    if (client !== 1) return { exceeded: clientLimit! };
+    const key = monthlyLimit !== null && amount > monthlyLimit ? 0 : (await tx.query(
       `INSERT INTO usage_periods (api_key_id, period, used) VALUES ($1, $2, $3)
        ON CONFLICT (api_key_id, period) DO UPDATE SET used = usage_periods.used + $3
-       WHERE usage_periods.used + $3 <= $4`,
-      [apiKeyId, period, amount, limit],
-    );
-    return rowCount === 1;
+       WHERE $4::int IS NULL OR usage_periods.used + $3 <= $4`,
+      [apiKeyId, period, amount, monthlyLimit],
+    )).rowCount;
+    return key === 1 ? undefined : { exceeded: monthlyLimit! };
   }
 
-  async used(db: Queryable, apiKeyId: string, period: string): Promise<number> {
-    const { rows } = await db.query<{ used: number }>('SELECT used FROM usage_periods WHERE api_key_id = $1 AND period = $2', [apiKeyId, period]);
-    return rows[0]?.used ?? 0;
+  async used(db: Queryable, { clientId, apiKeyId, mode }: Caller, period: string): Promise<{ key: number; client: number }> {
+    const { rows } = await db.query<{ key: number; client: number }>(
+      `SELECT coalesce((SELECT used FROM usage_periods WHERE api_key_id = $1 AND period = $4), 0) AS key,
+              coalesce((SELECT used FROM client_usage WHERE client_id = $2 AND mode = $3 AND period = $4), 0) AS client`,
+      [apiKeyId, clientId, mode, period],
+    );
+    return rows[0]!;
   }
 
   async refund(tx: Transaction, apiKeyId: string, period: string): Promise<void> {
+    await tx.query(
+      `UPDATE client_usage u SET used = greatest(u.used - 1, 0) FROM api_keys k
+        WHERE k.id = $1 AND u.client_id = k.client_id AND u.mode = k.mode AND u.period = $2`, [apiKeyId, period],
+    );
     await tx.query('UPDATE usage_periods SET used = greatest(used - 1, 0) WHERE api_key_id = $1 AND period = $2', [apiKeyId, period]);
   }
 }

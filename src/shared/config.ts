@@ -20,6 +20,10 @@ const schema = z
     LEGAL_ADDRESS: optionalText,
     LEGAL_JURISDICTION: optionalText,
 
+    /** smtp://user:password@host:587. Without it nobody receives links to sign in, and the command line creates them. */
+    SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
+    MAIL_FROM: optionalText,
+
     DATABASE_URL: z.string().min(1),
     REDIS_URL: z.string().min(1),
     ENCRYPTION_KEY: z
@@ -50,6 +54,7 @@ const schema = z
     /** host:port pairs allowed to be internal, for local development and tests only. */
     ALLOW_INTERNAL_HOSTS: optionalText.transform((value) => value.split(',').map((item) => item.trim()).filter(Boolean)),
   })
+  .refine((config) => !config.SMTP_URL || config.MAIL_FROM, { path: ['MAIL_FROM'], message: 'Is required together with SMTP_URL' })
   .refine((config) => config.NODE_ENV !== 'production' || config.ALLOW_INTERNAL_HOSTS.length === 0, {
     path: ['ALLOW_INTERNAL_HOSTS'],
     message: 'Cannot be used in production: it disables the protection against requests to internal addresses',

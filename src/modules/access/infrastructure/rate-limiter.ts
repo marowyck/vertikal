@@ -9,7 +9,7 @@ export interface RateDecision {
   resetSeconds: number;
 }
 
-/** Fixed one-minute windows in Redis, shared by every API instance. */
+/** Fixed windows in Redis, of one minute unless asked otherwise, shared by every API instance. */
 export class RateLimiter {
   readonly #redis: Redis;
   readonly #prefix: string;
@@ -19,19 +19,20 @@ export class RateLimiter {
     this.#prefix = prefix;
   }
 
-  #key(subject: string, now: number) {
-    return `${this.#prefix}:rate:${subject}:${Math.floor(now / 1000 / WINDOW_SECONDS)}`;
+  #key(subject: string, now: number, windowSeconds = WINDOW_SECONDS) {
+    return `${this.#prefix}:rate:${subject}:${Math.floor(now / 1000 / windowSeconds)}`;
   }
 
-  async hit(subject: string, limit: number, now = Date.now()): Promise<RateDecision> {
-    const key = this.#key(subject, now);
-    const results = await this.#redis.multi().incr(key).expire(key, WINDOW_SECONDS * 2).exec();
+  async hit(subject: string, limit: number, windowSeconds = WINDOW_SECONDS): Promise<RateDecision> {
+    const now = Date.now();
+    const key = this.#key(subject, now, windowSeconds);
+    const results = await this.#redis.multi().incr(key).expire(key, windowSeconds * 2).exec();
     const count = Number(results![0]![1]);
     return {
       allowed: count <= limit,
       limit,
       remaining: Math.max(0, limit - count),
-      resetSeconds: WINDOW_SECONDS - (Math.floor(now / 1000) % WINDOW_SECONDS),
+      resetSeconds: windowSeconds - (Math.floor(now / 1000) % windowSeconds),
     };
   }
 

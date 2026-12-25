@@ -5,6 +5,7 @@ import fastifyStatic from '@fastify/static';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import Fastify, { type FastifyError } from 'fastify';
+import { accountRoutes, SessionGuard } from '../modules/accounts/index.ts';
 import { createAuthenticate, usageRoutes } from '../modules/access/index.ts';
 import { FORMATS } from '../modules/catalog/index.ts';
 import { templateFields, videoRoutes } from '../modules/videos/index.ts';
@@ -15,14 +16,16 @@ import type { Container } from './container.ts';
 const STATUS: Record<ErrorCode, number> = {
   validation_failed: 422, unauthorized: 401, rate_limited: 429, monthly_limit_reached: 402, idempotency_conflict: 409, not_found: 404,
   video_rendering: 409, preview_unavailable: 503, media_blocked: 422, media_unavailable: 422, media_invalid: 422, render_failed: 500,
+  account_suspended: 403, forbidden: 403, link_invalid: 400, email_taken: 409, email_unavailable: 503, last_owner: 409,
 };
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
 export async function createServer(container: Container) {
-  const { config, db, templates, access, limiter, usage, createVideos, getVideo, listVideos, eraseVideos, previewVideo } = container;
+  const { config, db, templates, access, limiter, usage, createVideos, getVideo, listVideos, eraseVideos, previewVideo, accounts, signIn, team } = container;
+  const guard = new SessionGuard(signIn, access, config.PUBLIC_URL);
   const app = Fastify({
-    logger: { level: config.LOG_LEVEL, redact: ['req.headers.authorization'] },
+    logger: { level: config.LOG_LEVEL, redact: ['req.headers.authorization', 'req.headers.cookie'] },
     trustProxy: (_address, hop) => hop < config.TRUSTED_PROXIES,
     routerOptions: { ignoreTrailingSlash: true },
   });
@@ -113,6 +116,14 @@ export async function createServer(container: Container) {
     templates, createVideos, getVideo, listVideos, eraseVideos, previewVideo, limiter, authenticate, previewsPerMinute: config.PREVIEWS_PER_MINUTE,
   });
   await app.register(usageRoutes, { db: db.pool, usage, authenticate });
+
+  // What the pages of the panel use. Not part of the public API.
+  await app.register(async (panel) => {
+    panel.addHook('onRoute', (route) => { route.schema = { ...route.schema, hide: true }; });
+    panel.addHook('onRequest', guard.sameOrigin);
+    panel.addHook('onSend', async (_request, reply) => void reply.header('Cache-Control', 'no-store'));
+    await panel.register(accountRoutes, { signIn, team, accounts, guard, limiter, clientName: (id) => access.clientName(id) });
+  }, { prefix: '/app/api' });
 
   app.get('/health', { schema: { hide: true } }, async (_request, reply) => {
     try {
