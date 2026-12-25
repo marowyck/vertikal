@@ -6,4 +6,6 @@ export interface PlaygroundTexts {
   ui: Messages['playground'];
   /** By template id. Missing when the template has no translation. */
   templates: Record<string, TemplateTexts>;
+  /** By template id: fields that replace those of the template's example. */
+  examples: Record<string, Record<string, unknown>>;
 }

@@ -11,6 +11,7 @@ export function playground(locale: SiteLocale, version: string, publicUrl: strin
   const texts: PlaygroundTexts = {
     ui: m,
     templates: Object.fromEntries(templates.flatMap(({ id, translations }) => (translations?.[locale.tag] ? [[id, translations[locale.tag]!]] : []))),
+    examples: Object.fromEntries(templates.map(({ id, examples }) => [id, (examples?.[locale.tag] ?? {}) as Record<string, unknown>])),
   };
   return page({
     lang: locale.tag, title: `${m.title} | Vertikal`, description: m.description, version, script: 'playground', styles: ['base', 'playground'], extra: alternates,

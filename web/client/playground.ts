@@ -51,7 +51,7 @@ const statusText = byId('status');
 const result = document.querySelector<HTMLElement>('.result')!;
 
 const KEY = 'vertikal-key';
-const { ui, templates: translated } = JSON.parse(byId('texts').textContent!) as PlaygroundTexts;
+const { ui, templates: translated, examples } = JSON.parse(byId('texts').textContent!) as PlaygroundTexts;
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name]));
 const reasonFor = (code: string) => (ui.errors as Record<string, string>)[code] ?? ui.errors.unexpected;
 
@@ -265,7 +265,7 @@ function open(): void {
   byId('template-note').textContent = translated[template.id]?.description ?? template.description;
   fields.replaceChildren();
   shown.clear();
-  read = build(fields, template.fields, '', '', template.example, true);
+  read = build(fields, template.fields, '', '', { ...template.example, ...examples[template.id] }, true);
   showJson();
 }
 templateInput.addEventListener('change', open);
