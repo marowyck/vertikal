@@ -7,6 +7,7 @@ The same `compose.yml` works on a server. Before opening it to the internet:
 3. **Use strong passwords** and keep `ENCRYPTION_KEY` in a safe place outside the server.
 4. **Block the internal network at the firewall.** The worker already refuses internal addresses. A rule that stops it from reaching them is one more layer.
 5. **Choose how long to keep videos** with `VIDEO_RETENTION_DAYS`. The data sent by clients may contain names and phone numbers.
+6. **Set up e-mail**, with [`SMTP_URL` and `MAIL_FROM`](configuration), so that people can sign in to the panel.
 
 ## Use another storage
 

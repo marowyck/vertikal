@@ -28,6 +28,8 @@ The webhook secret and the key are printed once and cannot be recovered. Keep th
 | --- | --- |
 | `http://localhost:3400` | The site, with the playground at `/playground` |
 | `http://localhost:3400/docs` | This guide |
+| `http://localhost:3400/app` | The [panel](panel) of clients |
+| `http://localhost:3400/admin` | The [panel of the operator](clients) |
 | `http://localhost:3400/docs/api` | Interactive reference |
 | `http://localhost:9401` | Storage console |
 

@@ -1,10 +1,10 @@
 # Privacy policy
 
-This policy explains which personal data Vertikal handles, why, and for how long. It covers the website, the playground and the API, operated by {{name}} ("we").
+This policy explains which personal data Vertikal handles, why, and for how long. It covers the website, the playground, the panel and the API, operated by {{name}} ("we").
 
 ## In short
 
-- The website has no cookies, analytics, advertising or third-party scripts.
+- The website has no analytics, advertising or third-party scripts. The only cookies keep you signed in and remember your language.
 - What you send to make a video is used only to make that video.
 - Videos and the data behind them are deleted {{retention}} days after they finish, or as soon as you ask.
 - We do not sell personal data, and we do not use it to train artificial intelligence.
@@ -20,6 +20,10 @@ For personal data inside the videos, such as the name and phone of a sales agent
 | Data | Why | Kept for |
 | --- | --- | --- |
 | Name or company, and e-mail when you write to us | To answer you, grant access and perform the contract | While the relationship lasts, and then as long as the law requires |
+| E-mail, role and language of each person with access to the panel, and the device and time of each session | To let you in, send links and invitations, and show where you are signed in | Until the person is removed or the account is closed. A session ends after 14 days without use, and after 90 days at most |
+| History of invitations, keys, limits and suspensions, with who did it | Security and account management | While the relationship lasts. The e-mails of your people are removed from it when the account is closed |
+| Photos, logos and music you send to be kept, and saved brands | To use them in the videos you ask for | Until you delete them or the account is closed |
+| Names of spreadsheets sent through the panel | To show how each one is going | Until its videos are deleted |
 | API keys, stored only as a hash, and the number of videos made each month | To recognise the client, apply limits and account for use | While the relationship lasts, and then as long as the law requires |
 | Texts, image and music addresses, finished video and cover | To make and deliver the video | {{retention}} days after the video finishes, or until you delete it |
 | Previews | To show the scenes before the video | Seconds: they are not saved |
@@ -27,13 +31,17 @@ For personal data inside the videos, such as the name and phone of a sales agent
 | Webhook address and record of each notice sent | To deliver the notice and investigate failures | While the relationship lasts |
 | IP address, page or route and time, in technical logs | Security, limits and fixing failures | As long as needed for these purposes and for the period the law requires |
 
-Photos, logos and music are downloaded to a temporary folder, which is deleted when the video ends. Backup copies may hold deleted data for a limited time, until they are replaced.
+A spreadsheet is read in your own browser. We receive only the rows you confirm. Photos, logos and music given by address are downloaded to a temporary folder, which is deleted when the video ends. Backup copies may hold deleted data for a limited time, until they are replaced.
 
 ## Legal bases
 
 We rely on the performance of the contract or steps before it, on legal obligations, and on our legitimate interest in keeping the service secure and working. If we ever need your consent, we will ask for it separately, and you may withdraw it.
 
 ## In your browser
+
+We use two cookies, both necessary for what you ask for. One keeps you signed in to the panel, for up to 90 days, and ends when you sign out. The other remembers the language you chose, for one year. Neither follows you to other sites.
+
+The panel keeps drafts and an open spreadsheet in the session storage of the tab, until you close it. If you open a page before signing in, its address is kept until you do.
 
 The playground keeps your draft and the API key you typed in the session storage of the tab. They stay in your browser, except when you ask for a preview or a video, and disappear when you close the tab. Nothing is used to follow you.
 

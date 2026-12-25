@@ -22,14 +22,18 @@ Toda recusa tem o mesmo formato. O `code` é estável e feito para o seu program
 | 401 | `unauthorized` | Confira a chave: ausente, errada ou revogada |
 | 402 | `monthly_limit_reached` | O pedido não cabe no mês. Nada foi gerado |
 | 403 | `account_suspended` | O operador do serviço suspendeu a conta. Fale com ele |
-| 404 | `not_found` | O vídeo não existe ou não é seu |
+| 404 | `not_found` | Não existe ou não é seu |
 | 409 | `idempotency_conflict` | Esse `Idempotency-Key` já foi usado com outro pedido |
 | 409 | `video_rendering` | Não dá para apagar o vídeo enquanto ele é gerado |
-| 413 | `invalid_request` | O corpo é grande demais |
+| 409 | `file_in_use` | Uma marca ou um vídeo na fila precisa deste arquivo |
+| 409 | `too_many_brands` | Apague uma marca antes de criar outra |
+| 413 | `invalid_request` | O corpo ou o arquivo é grande demais |
 | 422 | `validation_failed` | Corrija o que está em `fields` |
+| 422 | `media_invalid` | O arquivo enviado não é imagem ou som aceito |
 | 429 | `rate_limited` | Espere os segundos de `Retry-After` |
 | 500 | `internal_error` | O problema é do nosso lado. Tente de novo |
 | 503 | `preview_unavailable` | Nenhum worker livre para a prévia. Tente de novo |
+| 507 | `storage_full` | Apague arquivos para abrir espaço |
 
 ## Quando o vídeo falha
 

@@ -1,9 +1,26 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
+Requests written for 1.0 and 1.1 work unchanged.
+
+### Added
+
+- Panel for clients at `/app`: videos, files, brands, usage, people, API keys and webhook secret, in seven languages.
+- Sign-in by a link sent by e-mail, with two roles: owner and member. New settings `SMTP_URL` and `MAIL_FROM`.
+- Videos from Excel and CSV spreadsheets of up to 500 rows, with each problem shown in its cell, and all the videos in one ZIP.
+- Panel for the operator at `/admin`: invite clients, set limits, suspend, close accounts, usage, failures and history.
+- `/v1/files`: send photos, logos and music, and use them by reference. New setting `FILES_MB_PER_CLIENT`.
+- `/v1/brands`, and `brand` in requests, to fill in the fields that repeat.
+- Files and brands in the JavaScript library, now 1.1.0.
+- Page for addresses that do not exist, in seven languages.
 - Terms of service, privacy policy, acceptable use policy and data processing agreement, in English and Portuguese, at `/legal`. They stay marked as drafts until `CONTACT_EMAIL` and the `LEGAL_*` settings are filled in.
 - One footer on every page, with products, documentation, legal texts and contact.
+
+### Changed
+
+- The monthly limit belongs to the client, with separate amounts for live and test, and all its keys share it. The limit of a key is an optional ceiling inside it. Clients that already exist get the sum of the limits of their active keys.
+- The Portuguese guide moved from `/docs/pt-br` to `/pt-br/docs`. The old addresses still work.
 
 ## 1.1.0
 

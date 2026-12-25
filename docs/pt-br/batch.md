@@ -1,5 +1,7 @@
 # Da planilha aos vídeos
 
+Sem código, use o [painel](panel): ele lê Excel e CSV, mostra os problemas em cada célula e baixa tudo em um ZIP. Esta página trata da API.
+
 Um pedido gera até 100 vídeos. Cada linha da sua planilha vira um.
 
 ```http

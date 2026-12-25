@@ -37,7 +37,7 @@ const es: Messages = {
   },
   batch: {
     title: 'Cada fila es un vídeo',
-    text: 'Exporta la hoja de cálculo que ya tienes. Una petición admite hasta 100 filas, y el script que lee el archivo está listo en la documentación.',
+    text: 'Envía la hoja de cálculo que ya usas, en Excel o CSV, y corrige lo que haga falta en el panel antes de confirmar. Desde tu sistema, una petición admite hasta 100 filas.',
     columns: { name: 'producto', price: 'precio', before: 'antes' },
     link: 'De la hoja de cálculo a los vídeos',
   },
@@ -75,7 +75,7 @@ const es: Messages = {
     title: 'Preguntas',
     items: [
       { q: '¿Usa IA?', a: 'No. No hay ningún modelo ni servicio de IA. El vídeo muestra exactamente lo que enviaste.' },
-      { q: '¿Necesito saber programar?', a: 'Para probarlo, no: el playground es un formulario. Para crear vídeos desde tu sistema o tu hoja de cálculo, alguien tiene que hacer las llamadas a la API. La documentación trae código listo para copiar.' },
+      { q: '¿Necesito saber programar?', a: 'No. Con una cuenta creas los vídeos en el panel: un formulario, tus archivos y tu marca, o una hoja de cálculo entera en Excel o CSV. La API está para cuando quieras que lo haga tu propio sistema.' },
       { q: '¿Qué pasa con las fotos que no son verticales?', a: 'Llenan la pantalla sin deformarse, y la cámara recorre despacio lo que queda fuera.' },
       { q: '¿Puedo poner música?', a: 'Sí. Envía la URL de una pista que tengas derecho a usar. Se repite si es corta y se apaga poco a poco al final.' },
       { q: '¿Cuentan los vídeos que fallan?', a: 'No. Si un vídeo falla, vuelve a tu límite del mes y recibes el motivo.' },

@@ -37,7 +37,7 @@ const fr: Messages = {
   },
   batch: {
     title: 'Chaque ligne devient une vidéo',
-    text: 'Exportez le tableur que vous tenez déjà. Une requête accepte jusqu’à 100 lignes, et le script qui lit le fichier est prêt dans la documentation.',
+    text: 'Envoyez le tableur que vous tenez déjà, en Excel ou CSV, et corrigez ce qu’il faut avant de confirmer. Depuis votre système, une requête accepte jusqu’à 100 lignes.',
     columns: { name: 'produit', price: 'prix', before: 'avant' },
     link: 'Du tableur aux vidéos (en anglais)',
   },
@@ -75,7 +75,7 @@ const fr: Messages = {
     title: 'Questions',
     items: [
       { q: 'Est-ce que ça utilise l’IA ?', a: 'Non. Il n’y a aucun modèle ni service d’IA. La vidéo montre exactement ce que vous avez envoyé.' },
-      { q: 'Faut-il savoir programmer ?', a: 'Pour essayer, non : le playground est un formulaire. Pour créer des vidéos depuis votre système ou votre tableur, quelqu’un doit appeler l’API. La documentation contient du code prêt à copier.' },
+      { q: 'Faut-il savoir programmer ?', a: 'Non. Avec un compte, vous créez les vidéos dans l’espace client : un formulaire, vos fichiers et votre marque, ou un tableur entier en Excel ou CSV. L’API est là pour le jour où votre système doit s’en charger.' },
       { q: 'Et les photos qui ne sont pas verticales ?', a: 'Elles remplissent l’image sans être étirées, et la caméra parcourt lentement ce qui dépasse.' },
       { q: 'Puis-je ajouter de la musique ?', a: 'Oui. Envoyez l’URL d’un morceau dont vous avez les droits. Il se répète s’il est court et s’éteint en fondu à la fin.' },
       { q: 'Les vidéos en échec comptent-elles ?', a: 'Non. Si une vidéo échoue, elle est rendue à votre limite du mois et vous recevez la raison.' },

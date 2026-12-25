@@ -45,6 +45,18 @@ Todas são variáveis de ambiente, lidas do `.env`. A API e o worker se recusam 
 | `MAX_IMAGE_MB` | `15` |
 | `MAX_AUDIO_MB` | `20` |
 | `MAX_IMAGE_MEGAPIXELS` | `50` |
+| `FILES_MB_PER_CLIENT` | `500` |
+
+## E-mail
+
+O painel envia links de entrada e convites por e-mail. Sem ele, todo o resto funciona, e os links saem da [linha de comando](clients).
+
+| Variável | O que é |
+| --- | --- |
+| `SMTP_URL` | Qualquer provedor: `smtps://usuario:senha@smtp.example.com:465` |
+| `MAIL_FROM` | O remetente, como `Vertikal <videos@example.com>`. Obrigatório com `SMTP_URL` |
+
+Para ver as mensagens na sua máquina sem enviar nenhuma, rode `docker compose --profile mail up -d` e abra `http://localhost:3425`. Use `SMTP_URL=smtp://mailpit:1025`.
 
 ## Site
 

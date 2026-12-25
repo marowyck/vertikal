@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/marowyck/vertikal/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/marowyck/vertikal/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Versão 1.1.0" src="https://img.shields.io/badge/vers%C3%A3o-1.1.0-c93f23">
+  <img alt="Versão 1.2.0" src="https://img.shields.io/badge/vers%C3%A3o-1.2.0-c93f23">
   <img alt="Node 24" src="https://img.shields.io/badge/node-24-3c873a">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6">
 </p>
@@ -43,12 +43,15 @@
 - **Três formatos** com o mesmo pedido: 9:16, 4:5 e 1:1. O vídeo é recomposto, não cortado.
 - **Seis idiomas dentro do vídeo:** português, inglês, espanhol, francês, alemão e italiano.
 - **Prévia** de cada cena como imagem, sem gastar o limite mensal.
+- **Painel para quem não programa:** formulários com arquivos e marcas próprios, planilhas Excel e CSV de até 500 linhas e tudo em um ZIP.
 - **Até 100 vídeos por pedido**, com um script pronto que lê uma planilha.
 - **Webhooks assinados** com novas tentativas, e chaves de idempotência para que repetir um pedido nunca gere um segundo vídeo.
+- **Arquivos e marcas guardados por cliente**, conferidos na chegada e usados por referência.
 - **Chaves de API por cliente**, de produção ou de teste, com limites por mês e por minuto.
 - **Exclusão automática** dos arquivos e dos dados enviados depois de 30 dias, ou a pedido.
 - **Biblioteca JavaScript** com tipos para todos os campos, além de exemplos em Python e PHP.
-- **Site, playground e guia incluídos.** O site fala sete idiomas.
+- **Painel para quem opera:** convidar clientes, definir limites, suspender, encerrar contas e ver o que foi feito.
+- **Site, playground e guia incluídos.** O site e os painéis falam sete idiomas.
 
 ## Como começar
 
@@ -104,6 +107,8 @@ A resposta traz o `id` do vídeo. Consulte `/v1/videos/ID` até `status` ser `re
 | --- | --- |
 | http://localhost:3400/pt-br/ | Site |
 | http://localhost:3400/pt-br/playground | Preencha os campos, veja a prévia das cenas e gere um vídeo |
+| http://localhost:3400/app | Painel dos clientes |
+| http://localhost:3400/admin | Painel de quem opera. [Crie o primeiro administrador](docs/pt-br/clients.md) |
 | http://localhost:3400/pt-br/docs | Guia, em português e inglês |
 | http://localhost:3400/docs/api | Referência interativa da API, em inglês |
 
@@ -118,18 +123,21 @@ A resposta traz o `id` do vídeo. Consulte `/v1/videos/ID` até `status` ser `re
 | `GET /v1/videos` | Lista, com filtros e páginas |
 | `GET /v1/videos/:id` | Status, progresso e links |
 | `DELETE /v1/videos/:id` | Apaga um vídeo terminado ou cancela um que está na fila |
+| `POST` `GET /v1/files`, `DELETE /v1/files/:id` | Fotos, logos e músicas |
+| `POST` `GET /v1/brands`, `PUT` `DELETE /v1/brands/:id` | O que se repete em todo vídeo |
 | `GET /v1/usage` | Quanto resta do mês |
 
 ## Documentação
 
 | Para usar | Para operar |
 | --- | --- |
+| [O painel](docs/pt-br/panel.md) | [Cuidar dos clientes](docs/pt-br/clients.md) |
 | [Seu primeiro vídeo](docs/pt-br/index.md) | [Instalação](docs/pt-br/install.md) |
 | [Formatos](docs/pt-br/formats.md) e [prévia](docs/pt-br/preview.md) | [Configurações](docs/pt-br/configuration.md) |
 | [Da planilha aos vídeos](docs/pt-br/batch.md) | [Produção](docs/pt-br/production.md) |
 | [Webhooks](docs/pt-br/webhooks.md) e [idempotência](docs/pt-br/idempotency.md) | [Segurança](docs/pt-br/security.md) |
 | [Erros](docs/pt-br/errors.md) e [limites](docs/pt-br/limits.md) | [Criar um template](docs/pt-br/new-template.md) |
-| [Biblioteca JavaScript](docs/pt-br/javascript.md) | |
+| [Biblioteca JavaScript](docs/pt-br/javascript.md) e [arquivos e marcas](docs/pt-br/media.md) | |
 
 ## Arquitetura
 
@@ -158,8 +166,8 @@ Um vídeo 9:16 fica pronto em 7,2 a 14,9 segundos em média, conforme o template
 ## Limites atuais
 
 - Os textos aceitam a maioria das línguas escritas com letras latinas. Emojis e outros alfabetos são recusados com uma mensagem clara.
-- Os arquivos são enviados só por URL, sem upload.
-- Não há cadastro, cobrança nem painel. Clientes e chaves são geridos pela linha de comando.
+- Não há cadastro aberto nem cobrança: quem opera convida cada cliente.
+- A entrada no painel precisa de um provedor de e-mail (SMTP). Sem ele, os links saem da linha de comando.
 - As áreas cobertas pela interface dos aplicativos são aproximadas, porque nenhum deles publica números exatos.
 
 ## Licença e créditos

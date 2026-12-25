@@ -4,7 +4,7 @@ Este acordo vale quando um cliente envia dados pessoais ao Vertikal para fazer v
 
 ## 1. Papéis e finalidade
 
-O cliente é o controlador e nós somos o operador. Tratamos os dados apenas para fazer, guardar e entregar os vídeos que o cliente pede, seguindo as instruções documentadas dadas pela API e por estes documentos. Se acharmos que uma instrução descumpre a lei, avisamos.
+O cliente é o controlador e nós somos o operador. Tratamos os dados apenas para fazer, guardar e entregar os vídeos que o cliente pede, e guardar os arquivos e marcas que ele salva, seguindo as instruções documentadas dadas pela API e por estes documentos. Se acharmos que uma instrução descumpre a lei, avisamos.
 
 | Item | Descrição |
 | --- | --- |
@@ -40,7 +40,7 @@ Avisamos o cliente sem demora injustificada depois de confirmar um incidente que
 
 ## 7. Exclusão
 
-O cliente pode apagar qualquer vídeo terminado pela API. Quando o acesso acaba, apagamos os vídeos restantes e os dados deles em até 30 dias, exceto o que a lei nos obrigue a guardar. As cópias de segurança são substituídas no ciclo normal.
+O cliente pode apagar vídeos terminados, arquivos e marcas pela API ou pelo painel. Quando o acesso acaba, apagamos os vídeos, arquivos, marcas e pessoas restantes em até 30 dias, exceto o que a lei nos obrigue a guardar. As cópias de segurança são substituídas no ciclo normal.
 
 ## 8. Auditoria
 

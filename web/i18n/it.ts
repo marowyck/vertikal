@@ -37,7 +37,7 @@ const it: Messages = {
   },
   batch: {
     title: 'Ogni riga diventa un video',
-    text: 'Esporta il foglio di calcolo che usi già. Una richiesta accetta fino a 100 righe, e lo script che legge il file è pronto nella documentazione.',
+    text: 'Invia il foglio di calcolo che usi già, in Excel o CSV, e correggi quello che serve nel pannello prima di confermare. Dal tuo sistema, una richiesta accetta fino a 100 righe.',
     columns: { name: 'prodotto', price: 'prezzo', before: 'prima' },
     link: 'Dal foglio di calcolo ai video (in inglese)',
   },
@@ -75,7 +75,7 @@ const it: Messages = {
     title: 'Domande',
     items: [
       { q: 'Usa l’IA?', a: 'No. Non c’è nessun modello né servizio di IA. Il video mostra esattamente ciò che hai inviato.' },
-      { q: 'Devo saper programmare?', a: 'Per provarlo no: il playground è un modulo. Per creare video dal tuo sistema o dal tuo foglio di calcolo, qualcuno deve chiamare l’API. La documentazione ha codice pronto da copiare.' },
+      { q: 'Devo saper programmare?', a: 'No. Con un account crei i video nel pannello: un modulo, i tuoi file e il tuo marchio, o un intero foglio di calcolo Excel o CSV. L’API serve quando vuoi che lo faccia il tuo sistema.' },
       { q: 'E le foto che non sono verticali?', a: 'Riempiono il quadro senza deformarsi, e la camera scorre lentamente su ciò che resta fuori.' },
       { q: 'Posso aggiungere la musica?', a: 'Sì. Invia l’URL di un brano di cui hai i diritti. Se è corto si ripete, e alla fine sfuma.' },
       { q: 'I video non riusciti contano?', a: 'No. Se un video non riesce, torna nel tuo limite del mese e ricevi il motivo.' },

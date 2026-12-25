@@ -1,10 +1,10 @@
 # Política de privacidade
 
-Esta política explica quais dados pessoais o Vertikal trata, por quê e por quanto tempo. Ela vale para o site, o playground e a API, operados por {{name}} ("nós").
+Esta política explica quais dados pessoais o Vertikal trata, por quê e por quanto tempo. Ela vale para o site, o playground, o painel e a API, operados por {{name}} ("nós").
 
 ## Em resumo
 
-- O site não tem cookies, análise de visitas, publicidade nem scripts de terceiros.
+- O site não tem análise de visitas, publicidade nem scripts de terceiros. Os únicos cookies mantêm você conectado e lembram o seu idioma.
 - O que você envia para fazer um vídeo é usado apenas para fazer aquele vídeo.
 - Os vídeos e os dados por trás deles são apagados {{retention}} dias depois de prontos, ou assim que você pedir.
 - Não vendemos dados pessoais nem os usamos para treinar inteligência artificial.
@@ -20,6 +20,10 @@ Sobre os dados pessoais dentro dos vídeos, como o nome e o telefone de um corre
 | Dado | Para quê | Por quanto tempo |
 | --- | --- | --- |
 | Nome ou empresa, e e-mail quando você nos escreve | Responder, liberar o acesso e cumprir o contrato | Enquanto durar a relação e, depois, pelo prazo que a lei exigir |
+| E-mail, papel e idioma de cada pessoa com acesso ao painel, e aparelho e horário de cada sessão | Permitir a entrada, enviar links e convites e mostrar onde você está conectado | Até a pessoa ser removida ou a conta ser encerrada. Uma sessão acaba após 14 dias sem uso e dura no máximo 90 dias |
+| Histórico de convites, chaves, limites e suspensões, com quem fez | Segurança e gestão da conta | Enquanto durar a relação. Os e-mails das suas pessoas saem dele quando a conta é encerrada |
+| Fotos, logos e músicas que você envia para guardar, e marcas salvas | Usar nos vídeos que você pedir | Até você apagar ou a conta ser encerrada |
+| Nomes das planilhas enviadas pelo painel | Mostrar o andamento de cada uma | Até os vídeos dela serem apagados |
 | Chaves de API, guardadas apenas como hash, e a quantidade de vídeos feitos por mês | Reconhecer o cliente, aplicar limites e apurar o uso | Enquanto durar a relação e, depois, pelo prazo que a lei exigir |
 | Textos, endereços de imagens e músicas, vídeo pronto e capa | Fazer e entregar o vídeo | {{retention}} dias depois de o vídeo terminar, ou até você apagá-lo |
 | Prévias | Mostrar as cenas antes do vídeo | Segundos: não são guardadas |
@@ -27,13 +31,17 @@ Sobre os dados pessoais dentro dos vídeos, como o nome e o telefone de um corre
 | Endereço do webhook e registro de cada aviso enviado | Entregar o aviso e investigar falhas | Enquanto durar a relação |
 | Endereço IP, página ou rota e horário, em registros técnicos | Segurança, limites e correção de falhas | Pelo tempo necessário a esses fins e pelo prazo que a lei exigir |
 
-Fotos, logos e músicas são baixados para uma pasta temporária, apagada quando o vídeo termina. Cópias de segurança podem conter dados apagados por tempo limitado, até serem substituídas.
+A planilha é lida no seu próprio navegador. Recebemos só as linhas que você confirma. Fotos, logos e músicas dados por endereço são baixados para uma pasta temporária, apagada quando o vídeo termina. Cópias de segurança podem conter dados apagados por tempo limitado, até serem substituídas.
 
 ## Bases legais
 
 Nós nos apoiamos na execução do contrato ou em passos anteriores a ele, em obrigações legais e no legítimo interesse de manter o serviço seguro e funcionando. Se um dia precisarmos do seu consentimento, pediremos em separado, e você poderá retirá-lo.
 
 ## No seu navegador
+
+Usamos dois cookies, ambos necessários para o que você pede. Um mantém você conectado ao painel, por até 90 dias, e acaba quando você sai. O outro lembra o idioma escolhido, por um ano. Nenhum acompanha você em outros sites.
+
+O painel guarda rascunhos e a planilha aberta no armazenamento de sessão da aba, até você fechá-la. Se você abre uma página antes de entrar, o endereço dela fica guardado até a entrada.
 
 O playground guarda o rascunho e a chave de API que você digitou no armazenamento de sessão da aba. Eles ficam no seu navegador, exceto quando você pede uma prévia ou um vídeo, e somem quando você fecha a aba. Nada é usado para acompanhar você.
 

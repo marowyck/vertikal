@@ -35,7 +35,7 @@ const en = {
   },
   batch: {
     title: 'Every row becomes a video',
-    text: 'Export the spreadsheet you already keep. One request takes up to 100 rows, and the script that reads the file is ready in the docs.',
+    text: 'Send the spreadsheet you already keep, in Excel or CSV, and fix anything in the panel before confirming. From your own system, one request takes up to 100 rows.',
     columns: { name: 'product', price: 'price', before: 'before' },
     link: 'From a spreadsheet to videos',
   },
@@ -73,7 +73,7 @@ const en = {
     title: 'Questions',
     items: [
       { q: 'Does it use AI?', a: 'No. There is no model and no AI service anywhere. The video shows exactly what you sent.' },
-      { q: 'Do I need to know how to code?', a: 'To try it, no: the playground is a form. To make videos from your own system or spreadsheet, someone needs to make the API calls. The docs have code ready to copy.' },
+      { q: 'Do I need to know how to code?', a: 'No. With an account you make videos in the panel: a form, your own files and brand, or a whole Excel or CSV spreadsheet. The API is there for when you want your own system to do it.' },
       { q: 'What happens to photos that are not vertical?', a: 'They fill the frame without stretching, and the camera moves slowly over what is cropped.' },
       { q: 'Can I add music?', a: 'Yes. Send the URL of a track you have the rights to. It repeats if it is short and fades out at the end.' },
       { q: 'Do failed videos count?', a: 'No. If a video fails, it goes back to your monthly limit and you get the reason.' },

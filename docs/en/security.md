@@ -8,6 +8,13 @@ What Vertikal does to protect you, your clients and your network.
 - Webhook secrets are encrypted with AES-256-GCM.
 - Clients are isolated in every query: a video of another client answers `404`, as if it did not exist.
 
+## Signing in
+
+- There are no passwords. A link works once, for 15 minutes, and only after a click, so that mail scanners do not use it up.
+- The answer is the same whether an e-mail has an account or not, and attempts are limited.
+- The session is an `HttpOnly` cookie, of which only a hash is stored. Changes are refused when they come from another site.
+- Members cannot see keys, secrets or invitations. Administrators cannot see the videos or files of clients.
+
 ## Addresses sent by clients
 
 A malicious address could try to reach your internal network. For photos, logos, music and webhooks:

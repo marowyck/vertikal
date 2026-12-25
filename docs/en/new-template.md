@@ -25,6 +25,13 @@ Fields are a Zod schema. It checks requests, fills in the reference and builds t
 
 `media` lists the photos and the music to download, taken from the data. This one has none. Always limit the length of texts: it is what guarantees that they fit.
 
+Two more functions are optional. `brand` says which fields a [saved brand](media) fills in, and `title` gives each video its name in the panel:
+
+```ts
+brand: ({ primaryColor }) => ({ primaryColor }),
+title: ({ quote }) => quote,
+```
+
 ## The scenes
 
 A scene is a function that draws one frame on a canvas.

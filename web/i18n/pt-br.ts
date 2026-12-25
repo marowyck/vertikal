@@ -37,7 +37,7 @@ const ptBr: Messages = {
   },
   batch: {
     title: 'Cada linha vira um vídeo',
-    text: 'Exporte a planilha que você já mantém. Um pedido aceita até 100 linhas, e o script que lê o arquivo está pronto na documentação.',
+    text: 'Envie a planilha que você já mantém, em Excel ou CSV, e corrija o que precisar no painel antes de confirmar. Pelo seu sistema, um pedido aceita até 100 linhas.',
     columns: { name: 'produto', price: 'preço', before: 'antes' },
     link: 'Da planilha aos vídeos',
   },
@@ -75,7 +75,7 @@ const ptBr: Messages = {
     title: 'Perguntas',
     items: [
       { q: 'Usa IA?', a: 'Não. Não há nenhum modelo nem serviço de IA. O vídeo mostra exatamente o que você enviou.' },
-      { q: 'Preciso saber programar?', a: 'Para testar, não: o playground é um formulário. Para gerar vídeos a partir do seu sistema ou da sua planilha, alguém precisa fazer as chamadas à API. A documentação tem código pronto para copiar.' },
+      { q: 'Preciso saber programar?', a: 'Não. Com uma conta, você faz os vídeos no painel: um formulário, seus arquivos e sua marca, ou uma planilha inteira em Excel ou CSV. A API existe para quando você quiser que o seu sistema faça isso.' },
       { q: 'E as fotos que não são verticais?', a: 'Elas ocupam o quadro sem esticar, e a câmera passeia devagar pelo que ficou cortado.' },
       { q: 'Posso pôr música?', a: 'Sim. Envie a URL de uma faixa que você tem o direito de usar. Ela repete se for curta e some aos poucos no final.' },
       { q: 'Vídeos que falham contam?', a: 'Não. Se um vídeo falhar, ele volta para o seu limite do mês e você recebe o motivo.' },

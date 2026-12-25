@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/marowyck/vertikal/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/marowyck/vertikal/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-c93f23">
+  <img alt="Version 1.2.0" src="https://img.shields.io/badge/version-1.2.0-c93f23">
   <img alt="Node 24" src="https://img.shields.io/badge/node-24-3c873a">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6">
 </p>
@@ -43,12 +43,15 @@
 - **Three formats** from the same request: 9:16, 4:5 and 1:1. The layout is recomposed, not cropped.
 - **Six languages inside the video:** Portuguese, English, Spanish, French, German and Italian.
 - **Preview** of every scene as a picture, without using the monthly limit.
+- **A panel for people who do not code:** forms with their own files and brands, Excel and CSV spreadsheets of up to 500 rows, and everything in one ZIP.
 - **Up to 100 videos per request**, with a ready script that reads a spreadsheet.
 - **Signed webhooks** with retries, and idempotency keys so that a retry never makes a second video.
+- **Files and brands kept per client**, checked when they arrive and used by reference.
 - **API keys per client**, live or test, with monthly and per-minute limits.
+- **A panel for the operator:** invite clients, set limits, suspend, close accounts and see what was done.
 - **Automatic deletion** of files and submitted data after 30 days, or on request.
 - **JavaScript library** with types for every field, plus examples in Python and PHP.
-- **Site, playground and guide included.** The site speaks seven languages.
+- **Site, playground and guide included.** The site and the panels speak seven languages.
 
 ## Quick start
 
@@ -102,6 +105,8 @@ The answer carries the `id` of the video. Ask for `/v1/videos/ID` until `status`
 | --- | --- |
 | http://localhost:3400 | Site |
 | http://localhost:3400/playground | Fill in the fields, preview the scenes and make a video |
+| http://localhost:3400/app | Panel of the clients |
+| http://localhost:3400/admin | Panel of the operator. [Create the first administrator](docs/en/clients.md) |
 | http://localhost:3400/docs | Guide, in English and Portuguese |
 | http://localhost:3400/docs/api | Interactive API reference |
 
@@ -116,18 +121,21 @@ The answer carries the `id` of the video. Ask for `/v1/videos/ID` until `status`
 | `GET /v1/videos` | List, with filters and pages |
 | `GET /v1/videos/:id` | Status, progress and links |
 | `DELETE /v1/videos/:id` | Delete a finished video or cancel a queued one |
+| `POST` `GET /v1/files`, `DELETE /v1/files/:id` | Photos, logos and music |
+| `POST` `GET /v1/brands`, `PUT` `DELETE /v1/brands/:id` | What repeats in every video |
 | `GET /v1/usage` | What is left of the month |
 
 ## Documentation
 
 | Using it | Running it |
 | --- | --- |
+| [The panel](docs/en/panel.md) | [Manage clients](docs/en/clients.md) |
 | [Your first video](docs/en/index.md) | [Install](docs/en/install.md) |
 | [Formats](docs/en/formats.md) and [preview](docs/en/preview.md) | [Settings](docs/en/configuration.md) |
 | [From a spreadsheet to videos](docs/en/batch.md) | [Production](docs/en/production.md) |
 | [Webhooks](docs/en/webhooks.md) and [idempotency](docs/en/idempotency.md) | [Security](docs/en/security.md) |
 | [Errors](docs/en/errors.md) and [limits](docs/en/limits.md) | [Create a template](docs/en/new-template.md) |
-| [JavaScript library](docs/en/javascript.md) | |
+| [JavaScript library](docs/en/javascript.md) and [files and brands](docs/en/media.md) | |
 
 ## Architecture
 
@@ -155,12 +163,16 @@ src/modules/
   rendering/       frames, FFmpeg, time limit, drawing kit
   media/           download and inspection of client files
   access/          clients, keys, monthly and per-minute limits
+  accounts/        people, sign-in links, sessions, roles
+  files/           photos, logos and music kept for clients
+  brands/          what fills in the fields that repeat
+  operations/      clients seen by the operator, closing accounts, history
   notifications/   signed webhooks and retries
 src/shared/        configuration, database, errors, encryption
 src/entrypoints/   API, worker and command lines
 templates/         one folder per kind of video
 sdk/               JavaScript library
-web/               site, playground and guide
+web/               site, playground, panels and guide
 docs/              text of the guide
 legal/             terms, privacy and other legal texts
 examples/          code shown in the guide
@@ -204,8 +216,8 @@ Every push runs the types, the builds and the complete test suite. One test need
 ## Current limits
 
 - Text in videos accepts most languages written in Latin letters. Emoji and other alphabets are refused with a clear message.
-- Files are sent by URL only, there is no upload.
-- There is no sign-up, billing or admin panel. Clients and keys are managed by command line.
+- There is no open sign-up or billing: the operator invites each client.
+- Signing in needs an e-mail provider (SMTP). Without one, links come from the command line.
 - Areas covered by the interface of the apps are approximate, since none of them publishes exact numbers.
 
 ## Licence and credits

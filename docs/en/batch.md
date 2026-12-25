@@ -1,5 +1,7 @@
 # From a spreadsheet to videos
 
+Without code, use the [panel](panel): it reads Excel and CSV files, shows problems in each cell and downloads everything in a ZIP. This page is about the API.
+
 One request makes up to 100 videos. Each row of your spreadsheet becomes one.
 
 ```http

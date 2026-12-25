@@ -4,7 +4,7 @@ This agreement applies when a client sends personal data to Vertikal to make vid
 
 ## 1. Roles and purpose
 
-The client is the controller and we are the processor. We handle the data only to make, store and deliver the videos the client asks for, following the documented instructions given through the API and these documents. If we believe an instruction breaks the law, we say so.
+The client is the controller and we are the processor. We handle the data only to make, store and deliver the videos the client asks for, and to keep the files and brands it saves, following the documented instructions given through the API and these documents. If we believe an instruction breaks the law, we say so.
 
 | Item | Description |
 | --- | --- |
@@ -40,7 +40,7 @@ We notify the client without undue delay after confirming an incident that affec
 
 ## 7. Deletion
 
-The client can delete any finished video through the API. When access ends, we delete the remaining videos and their data within 30 days, except what the law requires us to keep. Backup copies are replaced in their normal cycle.
+The client can delete finished videos, files and brands through the API or the panel. When access ends, we delete the remaining videos, files, brands and people within 30 days, except what the law requires us to keep. Backup copies are replaced in their normal cycle.
 
 ## 8. Audit
 

@@ -25,6 +25,13 @@ Os campos são um esquema Zod. Ele confere os pedidos, preenche a referência e 
 
 `media` lista as fotos e a música que devem ser baixadas, tiradas dos dados. Este não tem nenhuma. Limite sempre o tamanho dos textos: é o que garante que eles cabem.
 
+Outras duas funções são opcionais. `brand` diz quais campos uma [marca salva](media) preenche, e `title` dá o nome de cada vídeo no painel:
+
+```ts
+brand: ({ primaryColor }) => ({ primaryColor }),
+title: ({ quote }) => quote,
+```
+
 ## As cenas
 
 Uma cena é uma função que desenha um quadro em um canvas.

@@ -10,7 +10,7 @@ The library is in the `sdk` folder of the repository and is not on npm yet. Buil
 npm install
 npm run build:sdk
 npm pack ./sdk
-cd ../your-project && npm install ../vertikal/vertikal-1.0.0.tgz
+cd ../your-project && npm install ../vertikal/vertikal-1.1.0.tgz
 ```
 
 ## Make a video
@@ -52,6 +52,9 @@ await vertikal.videos.get(id);
 await vertikal.videos.list({ status: 'ready' });         // one page
 await vertikal.videos.delete(id);
 await vertikal.usage();
+
+const { reference } = await vertikal.files.upload(bytes, { name: 'logo.png' });  // photo, logo or music
+const brand = await vertikal.brands.create({ name: 'Brasa', logoUrl: reference });  // saved brand
 
 for await (const video of vertikal.videos.listAll()) {   // all pages
   console.log(video.id, video.status);

@@ -37,7 +37,7 @@ const de: Messages = {
   },
   batch: {
     title: 'Aus jeder Zeile wird ein Video',
-    text: 'Exportiere die Tabelle, die du ohnehin pflegst. Eine Anfrage nimmt bis zu 100 Zeilen, und das Skript, das die Datei liest, liegt fertig in der Dokumentation.',
+    text: 'Schick die Tabelle, die du schon pflegst, als Excel oder CSV, und korrigiere alles Nötige vor dem Bestätigen. Aus deinem System nimmt eine Anfrage bis zu 100 Zeilen an.',
     columns: { name: 'Produkt', price: 'Preis', before: 'vorher' },
     link: 'Von der Tabelle zum Video (englisch)',
   },
@@ -75,7 +75,7 @@ const de: Messages = {
     title: 'Fragen',
     items: [
       { q: 'Nutzt es KI?', a: 'Nein. Es gibt kein Modell und keinen KI-Dienst. Das Video zeigt genau das, was du geschickt hast.' },
-      { q: 'Muss ich programmieren können?', a: 'Zum Ausprobieren nicht: Der Playground ist ein Formular. Um Videos aus deinem System oder deiner Tabelle zu erstellen, muss jemand die API aufrufen. In der Dokumentation steht Code zum Kopieren.' },
+      { q: 'Muss ich programmieren können?', a: 'Nein. Mit einem Konto erstellst du Videos im Kundenbereich: mit einem Formular, deinen Dateien und deiner Marke oder aus einer ganzen Excel- oder CSV-Tabelle. Die API ist da, wenn dein eigenes System das übernehmen soll.' },
       { q: 'Was passiert mit Fotos im Querformat?', a: 'Sie füllen das Bild, ohne verzerrt zu werden, und die Kamera fährt langsam über den Rest.' },
       { q: 'Kann ich Musik hinzufügen?', a: 'Ja. Schick die URL eines Titels, an dem du die Rechte hast. Kurze Titel wiederholen sich, am Ende wird ausgeblendet.' },
       { q: 'Zählen fehlgeschlagene Videos?', a: 'Nein. Schlägt ein Video fehl, geht es zurück auf dein Monatslimit, und du erfährst den Grund.' },

@@ -45,6 +45,18 @@ All settings are environment variables, read from `.env`. The API and the worker
 | `MAX_IMAGE_MB` | `15` |
 | `MAX_AUDIO_MB` | `20` |
 | `MAX_IMAGE_MEGAPIXELS` | `50` |
+| `FILES_MB_PER_CLIENT` | `500` |
+
+## E-mail
+
+The panel sends its sign-in links and invitations by e-mail. Without it, everything else works, and links come from the [command line](clients).
+
+| Variable | What it is |
+| --- | --- |
+| `SMTP_URL` | Any provider: `smtps://user:password@smtp.example.com:465` |
+| `MAIL_FROM` | The sender, such as `Vertikal <videos@example.com>`. Required with `SMTP_URL` |
+
+To see the messages on your machine without sending any, run `docker compose --profile mail up -d` and open `http://localhost:3425`. Set `SMTP_URL=smtp://mailpit:1025`.
 
 ## Site
 

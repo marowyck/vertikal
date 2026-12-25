@@ -10,10 +10,10 @@ export const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 /** Order of the menu. Every page is a file in docs/<language>/ with the same name in each language. */
 export const NAVIGATION = {
-  start: ['index', 'keys'],
+  start: ['index', 'panel', 'keys'],
   guides: ['formats', 'preview', 'batch', 'webhooks', 'manage', 'media', 'idempotency', 'errors', 'limits', 'javascript'],
   templates: [],
-  operate: ['install', 'configuration', 'production', 'security', 'new-template'],
+  operate: ['install', 'configuration', 'clients', 'production', 'security', 'new-template'],
 } as const;
 export type GroupId = keyof typeof NAVIGATION;
 

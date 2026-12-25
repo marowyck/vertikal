@@ -22,14 +22,18 @@ Every refusal has the same shape. `code` is stable and meant for your program. `
 | 401 | `unauthorized` | Check the key: missing, wrong or revoked |
 | 402 | `monthly_limit_reached` | The request does not fit in the month. Nothing was made |
 | 403 | `account_suspended` | The operator of the service suspended the account. Contact them |
-| 404 | `not_found` | There is no such video, or it is not yours |
+| 404 | `not_found` | It does not exist, or it is not yours |
 | 409 | `idempotency_conflict` | This `Idempotency-Key` was used with another request |
 | 409 | `video_rendering` | The video cannot be deleted while it is being made |
-| 413 | `invalid_request` | The body is too large |
+| 409 | `file_in_use` | A brand or a video in the queue needs this file |
+| 409 | `too_many_brands` | Delete a brand before creating another |
+| 413 | `invalid_request` | The body or the file is too large |
 | 422 | `validation_failed` | Fix what is listed in `fields` |
+| 422 | `media_invalid` | The file sent is not an accepted image or sound |
 | 429 | `rate_limited` | Wait the seconds in `Retry-After` |
 | 500 | `internal_error` | It is on our side. Try again |
 | 503 | `preview_unavailable` | No worker was free for the preview. Try again |
+| 507 | `storage_full` | Delete files to make room |
 
 ## When the video fails
 

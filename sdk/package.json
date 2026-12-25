@@ -1,6 +1,6 @@
 {
   "name": "vertikal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Client for the Vertikal API: JSON in, MP4 out.",
   "type": "module",
   "engines": { "node": ">=20" },

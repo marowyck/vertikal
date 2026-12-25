@@ -28,6 +28,8 @@ O segredo dos webhooks e a chave aparecem uma única vez e não podem ser recupe
 | --- | --- |
 | `http://localhost:3400/pt-br/` | O site, com o playground em `/pt-br/playground` |
 | `http://localhost:3400/pt-br/docs` | Este guia |
+| `http://localhost:3400/app` | O [painel](panel) dos clientes |
+| `http://localhost:3400/admin` | O [painel de quem opera](clients) |
 | `http://localhost:3400/docs/api` | Referência interativa, em inglês |
 | `http://localhost:9401` | Painel do armazenamento |
 

@@ -28,6 +28,8 @@ const go = (kind: Me['kind']) => {
 
 // The token is only in the address, after the "#". It leaves the history as soon as it is read.
 const token = location.hash.slice(1);
+// The link opened in a tab that was already here, which changes the address without loading the page.
+addEventListener('hashchange', () => { if (location.hash) location.reload(); });
 if (token) {
   history.replaceState(null, '', location.pathname);
   show(confirm);

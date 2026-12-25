@@ -60,7 +60,7 @@ export async function createServer(container: Container) {
     openapi: {
       info: {
         title: 'Vertikal API',
-        version: '1.1.0',
+        version: '1.2.0',
         description: 'Send JSON, get an MP4 for Reels, TikTok, Shorts and the feed. Drawn by code: the same request always gives the same video.',
       },
       servers: [{ url: config.PUBLIC_URL }],

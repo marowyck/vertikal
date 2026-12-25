@@ -1,9 +1,7 @@
 # Limites
 
-Cada chave tem dois limites, escolhidos na criação.
-
-- **Vídeos por mês.** A conta recomeça no primeiro dia do mês, em UTC. Vídeos que falham ou são cancelados voltam para ela. Prévias não contam.
-- **Pedidos por minuto.** Todo pedido conta, inclusive os que perguntam se o vídeo está pronto.
+- **Vídeos por mês.** Definido para cada cliente, um para vídeos de produção e outro para testes, e dividido por todas as chaves e pessoas dele. Uma chave pode ter um limite próprio, menor. A conta recomeça no primeiro dia do mês, em UTC. Vídeos que falham ou são cancelados voltam para ela. Prévias não contam.
+- **Pedidos por minuto.** Definido para cada chave. Todo pedido conta, inclusive os que perguntam se o vídeo está pronto.
 
 ## Veja quanto resta
 
@@ -32,10 +30,12 @@ curl http://localhost:3400/v1/usage -H "Authorization: Bearer $VERTIKAL_KEY"
 | Duração de um vídeo | 60 segundos |
 | Foto ou logo | 15 MB, 50 megapixels |
 | Música | 20 MB |
+| Arquivos guardados por um cliente | 500 MB |
+| Marcas de um cliente | 20 |
 | Tempo que o vídeo fica disponível | 30 dias |
 | Validade do link de download | 1 hora |
 
-Cada instalação pode mudá-los, menos o tamanho do lote e a duração do vídeo. O tamanho de cada texto está na página do seu [template](templates).
+Cada instalação pode mudá-los, menos o tamanho do lote, a duração do vídeo e a quantidade de marcas. O tamanho de cada texto está na página do seu [template](templates).
 
 ## Texto
 

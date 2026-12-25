@@ -1,9 +1,7 @@
 # Limits
 
-Each key has two limits, chosen when it is created.
-
-- **Videos per month.** The count starts again on the first day of the month, UTC. Videos that fail or are cancelled go back to it. Previews do not use it.
-- **Requests per minute.** Every request counts, including the ones that ask if a video is ready.
+- **Videos per month.** Set for each client, one for live videos and one for tests, and shared by all its keys and people. A key may have a lower limit of its own. The count starts again on the first day of the month, UTC. Videos that fail or are cancelled go back to it. Previews do not use it.
+- **Requests per minute.** Set for each key. Every request counts, including the ones that ask if a video is ready.
 
 ## See what is left
 
@@ -32,10 +30,12 @@ curl http://localhost:3400/v1/usage -H "Authorization: Bearer $VERTIKAL_KEY"
 | Length of a video | 60 seconds |
 | Photo or logo | 15 MB, 50 megapixels |
 | Music | 20 MB |
+| Files kept by a client | 500 MB |
+| Brands of a client | 20 |
 | Time a video stays available | 30 days |
 | Time a download link works | 1 hour |
 
-Each installation can change them, except the size of a batch and the length of a video. The length of each text is on the page of its [template](templates).
+Each installation can change them, except the size of a batch, the length of a video and the number of brands. The length of each text is on the page of its [template](templates).
 
 ## Text
 

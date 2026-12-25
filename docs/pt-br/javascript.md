@@ -10,7 +10,7 @@ A biblioteca está na pasta `sdk` do repositório e ainda não está no npm. Ger
 npm install
 npm run build:sdk
 npm pack ./sdk
-cd ../seu-projeto && npm install ../vertikal/vertikal-1.0.0.tgz
+cd ../seu-projeto && npm install ../vertikal/vertikal-1.1.0.tgz
 ```
 
 ## Gere um vídeo
@@ -51,6 +51,9 @@ await vertikal.videos.get(id);
 await vertikal.videos.list({ status: 'ready' });         // uma página
 await vertikal.videos.delete(id);
 await vertikal.usage();
+
+const { reference } = await vertikal.files.upload(bytes, { name: 'logo.png' });  // foto, logo ou música
+const brand = await vertikal.brands.create({ name: 'Brasa', logoUrl: reference });  // marca salva
 
 for await (const video of vertikal.videos.listAll()) {   // todas as páginas
   console.log(video.id, video.status);

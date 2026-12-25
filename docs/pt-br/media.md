@@ -1,6 +1,23 @@
 # Fotos e música
 
-Você envia endereços, não arquivos. O Vertikal baixa tudo enquanto gera o vídeo, então os endereços precisam estar públicos nesse momento.
+Envie um endereço ou um arquivo. Todo campo que aceita um endereço também aceita um arquivo já enviado.
+
+## Envie um arquivo
+
+```bash
+curl -X POST "http://localhost:3400/v1/files?name=burger.jpg" \
+  -H "Authorization: Bearer $VERTIKAL_KEY" \
+  -H "Content-Type: application/octet-stream" \
+  --data-binary @burger.jpg
+```
+
+A resposta traz uma `reference`, como `vertikal:file/5f0c1c0e-7a43-4a55-9d0f-0f6f4a3c9a11`. Use-a no lugar de um endereço. O arquivo é conferido na chegada, então um errado é recusado na hora.
+
+`GET /v1/files` lista os arquivos, com `kind`, `limit` e `cursor`. `DELETE /v1/files/:id` apaga um, ou responde `409` enquanto uma marca ou um vídeo na fila precisar dele. Os arquivos ficam até você apagar, e cada cliente tem 500 MB.
+
+## Salve uma marca
+
+`POST /v1/brands` guarda o que se repete em todo vídeo: `name`, `logoUrl`, `primaryColor`, `contact`, `phone`, `locale`, `currency` e `musicUrl`. Depois envie `"brand": "BRAND_ID"` ao lado de `template`. A marca preenche só o que o pedido não trouxer, e mudanças nela não afetam vídeos já pedidos. Até 20 por cliente.
 
 ## Fotos e logos
 
@@ -17,6 +34,8 @@ Você envia endereços, não arquivos. O Vertikal baixa tudo enquanto gera o ví
 - Use só música que você tem o direito de usar. Sem `musicUrl` o vídeo sai mudo, e você pode pôr um som em alta no aplicativo na hora de publicar.
 
 ## Endereços
+
+O Vertikal baixa tudo enquanto gera o vídeo, então os endereços precisam estar públicos nesse momento.
 
 - `http` ou `https`, na porta padrão, sem usuário nem senha.
 - Só endereços públicos. `localhost` e redes privadas são recusados, inclusive por redirecionamento.
