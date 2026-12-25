@@ -134,7 +134,7 @@ Qualquer resposta `2xx` em até 10 segundos vale como recebida. Senão, há mais
 
 ## Criar um template
 
-Crie uma pasta em `templates/` com `index.ts`, `schema.ts`, `example.json` e `scenes/`. Um `translations.ts` opcional traduz os nomes e as dicas dos campos no playground. A API, o worker, a documentação e o playground a encontram ao reiniciar. Cada cena deve depender só dos dados e do número do quadro. Para testar sem API nem fila:
+Crie uma pasta em `templates/` com `index.ts`, `schema.ts`, `example.json` e `scenes/`. Um `translations.ts` opcional traduz os nomes e as dicas dos campos no playground, e um `examples.ts` opcional adapta o exemplo a cada idioma. A API, o worker, a documentação e o playground a encontram ao reiniciar. Cada cena deve depender só dos dados e do número do quadro. Para testar sem API nem fila:
 
 ```bash
 docker build --target dev -f docker/Dockerfile -t vertikal-dev .

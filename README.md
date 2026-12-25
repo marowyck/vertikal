@@ -149,6 +149,7 @@ templates/my-template/
   schema.ts      Zod schema of the fields
   example.json   a request that works (checked at start)
   scenes/        one function per scene: draw(ctx, frame)
+  examples.ts    optional: what changes in the example for each language of the playground
   translations.ts   optional: field names and hints for the playground in other languages
 ```
 
