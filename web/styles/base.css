@@ -1,0 +1,54 @@
+@font-face { font-family: Shoulders; src: url(/assets/fonts/display-latin.woff2) format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: Shoulders; src: url(/assets/fonts/display-latin-ext.woff2) format("woff2"); font-weight: 800; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: Instrument; src: url(/assets/fonts/sans-latin.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Instrument; src: url(/assets/fonts/sans-latin-ext.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: JetBrains; src: url(/assets/fonts/mono-latin.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --night: #08090b;
+  --seat: #121418;
+  --line: #2a2d33;
+  --screen: #f4f1ec;
+  --dim: #a7a9b0;
+  /* A shade under the sample colours, so that text on them reaches 4.5:1. */
+  --light: #c93f23;
+  --on-light: #fff;
+  --accent: #ff7a5c;
+  --display: Shoulders, "Hiragino Kaku Gothic StdN", "Noto Sans JP", "Yu Gothic", Meiryo, Impact, sans-serif;
+  --sans: Instrument, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+  --mono: JetBrains, ui-monospace, Consolas, monospace;
+  --gutter: clamp(20px, 4vw, 64px);
+}
+:root[data-light="amber"] { --light: #f2b632; --on-light: #14100a; --accent: #f2b632; }
+:root[data-light="pine"] { --light: #1a7a62; --on-light: #fff; --accent: #4fc7a8; }
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--night); scrollbar-color: var(--line) var(--night); }
+body { font: 400 17px/1.55 var(--sans); color: var(--screen); }
+main { overflow-x: clip; }
+[hidden] { display: none !important; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+::selection { background: var(--light); color: var(--on-light); }
+h1, h2 { font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: .94; text-wrap: balance; }
+:lang(ja) :is(h1, h2) { line-height: 1.18; word-break: auto-phrase; }
+.skip { position: absolute; left: -999px; z-index: 9; padding: 10px 16px; background: var(--screen); color: var(--night); }
+.skip:focus { left: 12px; top: 12px; }
+
+.bar { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px var(--gutter); }
+.wordmark { font: 800 34px/1 var(--display); text-transform: uppercase; text-decoration: none; transform: scaleY(1.35); transform-origin: 0 50%; }
+.bar nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); }
+.bar nav a { text-decoration: none; }
+.bar nav > a:hover { color: var(--accent); }
+
+.button { display: inline-block; padding: 14px 24px; border: 0; border-radius: 6px; background: var(--light); color: var(--on-light); font-weight: 650; text-decoration: none; transition: background-color .5s, filter .15s; }
+.button:hover { filter: brightness(1.12); }
+.button:disabled { opacity: .5; cursor: default; }
+
+.glow { position: absolute; z-index: -1; inset: -30% auto auto -150%; width: 320%; height: 150%; filter: blur(80px) saturate(1.5) brightness(1.35); opacity: .85; mask: radial-gradient(closest-side, #000 35%, transparent); pointer-events: none; }
+
+@media (max-width: 560px) { .bar nav { font-size: 15px; } .wordmark { font-size: 28px; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }

@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import fastifyStatic from '@fastify/static';
 import swagger from '@fastify/swagger';
@@ -64,7 +65,11 @@ export async function createServer(container: Container) {
       },
     },
   });
-  await app.register(swaggerUi, { routePrefix: '/docs', staticCSP: true });
+  const hasSite = existsSync(WEB_ROOT);
+  await app.register(swaggerUi, {
+    routePrefix: '/docs', staticCSP: true, theme: { title: 'Vertikal API' },
+    ...(hasSite ? { logo: { type: 'image/png', content: await readFile(`${WEB_ROOT}/assets/icon.png`), href: '/' } } : {}),
+  });
 
   const catalog = templates.all().map((template) => ({
     id: template.id, name: template.name, description: template.description, format: template.format,
@@ -109,8 +114,11 @@ export async function createServer(container: Container) {
     contactEmail: config.CONTACT_EMAIL || null, demoKey: config.PUBLIC_DEMO_KEY || null,
   }));
 
-  const hasSite = existsSync(WEB_ROOT);
-  if (hasSite) await app.register(fastifyStatic, { root: WEB_ROOT, maxAge: 3_600_000, cacheControl: true });
+  if (hasSite) await app.register(fastifyStatic, {
+      root: WEB_ROOT, cacheControl: false,
+      // Pages always revalidate; their assets carry a version in the address.
+      setHeaders: (reply, path) => void reply.header('Cache-Control', path.endsWith('.html') ? 'no-cache' : 'public, max-age=86400'),
+    });
   app.setNotFoundHandler((_request, reply) => reply.code(404).send({ error: { code: 'not_found', message: 'Route not found' } }));
   return app;
 }
