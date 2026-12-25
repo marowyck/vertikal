@@ -50,6 +50,8 @@ const schema = z
     MAX_IMAGE_MB: integer(15),
     MAX_AUDIO_MB: integer(20),
     MAX_IMAGE_MEGAPIXELS: integer(50),
+    /** Space for the photos, logos and music each client uploads. */
+    FILES_MB_PER_CLIENT: integer(500),
 
     /** host:port pairs allowed to be internal, for local development and tests only. */
     ALLOW_INTERNAL_HOSTS: optionalText.transform((value) => value.split(',').map((item) => item.trim()).filter(Boolean)),

@@ -20,5 +20,6 @@ export default defineTemplate<PropertyData>({
     },
     ...(data.musicUrl ? { audio: data.musicUrl } : {}),
   }),
+  brand: ({ name, phone, logoUrl, primaryColor, locale, currency, musicUrl }) => ({ agent: { name, phone }, logoUrl, primaryColor, locale, currency, musicUrl }),
   scenes: () => import('./scenes/index.ts'),
 });

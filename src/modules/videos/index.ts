@@ -13,5 +13,4 @@ export { videoRoutes } from './http/routes.ts';
 export { PostgresIdempotencyStore } from './infrastructure/idempotency-store.ts';
 export { createPreviewWorker, RedisPreviewQueue } from './infrastructure/preview-queue.ts';
 export { BullRenderQueue, createRenderWorker } from './infrastructure/render-queue.ts';
-export { S3Storage } from './infrastructure/s3-storage.ts';
 export { PostgresVideoRepository } from './infrastructure/video-repository.ts';

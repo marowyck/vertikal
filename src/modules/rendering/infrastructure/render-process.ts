@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createCanvas } from '@napi-rs/canvas';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { type AspectRatio, formatFor, loadTemplates, type Scene } from '../../catalog/index.ts';
 import type { AudioTrack } from './ffmpeg.ts';
 import { ffmpegArguments } from './ffmpeg.ts';
@@ -32,6 +32,12 @@ export interface RenderInstructions extends Instructions {
 export interface StillInstructions extends Instructions {
   /** Folder for the pictures, one per scene. */
   directory: string;
+  width: number;
+}
+
+export interface ThumbnailInstructions {
+  input: string;
+  output: string;
   width: number;
 }
 
@@ -104,8 +110,21 @@ async function render(job: RenderInstructions): Promise<void> {
   await closed;
 }
 
-process.once('message', (job: RenderInstructions | StillInstructions) => {
-  const work: Promise<StillsResult | void> = 'directory' in job ? drawStills(job) : render(job);
+async function drawThumbnail({ input, output, width }: ThumbnailInstructions): Promise<void> {
+  const image = await loadImage(input);
+  const scale = Math.min(1, width / image.width);
+  const canvas = createCanvas(Math.max(1, Math.round(image.width * scale)), Math.max(1, Math.round(image.height * scale)));
+  const ctx = canvas.getContext('2d');
+  // Logos are often transparent, and JPEG is not.
+  ctx.fillStyle = '#8b8e96';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  await writeFile(output, canvas.toBuffer('image/jpeg', 82));
+}
+
+process.once('message', (job: RenderInstructions | StillInstructions | ThumbnailInstructions) => {
+  const work: Promise<StillsResult | void> = 'input' in job ? drawThumbnail(job) : 'directory' in job ? drawStills(job) : render(job);
   work.then(
     async (result) => {
       await send(result ? { type: 'done', result } : { type: 'done' });

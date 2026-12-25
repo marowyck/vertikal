@@ -1,6 +1,8 @@
 import { AppError, type FieldError } from '../../../shared/errors.ts';
 import { toFieldErrors } from '../../../shared/validation.ts';
+import type { BrandBook } from '../../brands/index.ts';
 import type { AspectRatio, TemplateRegistry } from '../../catalog/index.ts';
+import type { MediaRules, MediaUse } from '../../files/index.ts';
 import type { UrlPolicy } from '../../media/index.ts';
 
 export interface VideoRequest {
@@ -8,6 +10,8 @@ export interface VideoRequest {
   data: unknown;
   format?: AspectRatio | undefined;
   webhookUrl?: string | undefined;
+  /** Id of a brand of the client, or "default". */
+  brand?: string | undefined;
 }
 
 /** Finds where a value sits inside the data, to point at the field that holds a refused URL. */
@@ -21,43 +25,55 @@ function pathOf(value: unknown, target: string, path: string[] = []): string[] |
   return undefined;
 }
 
-/** Checks requests against their templates and the URL rules, and fills in the defaults of the schema. */
+type Outcome = { request: VideoRequest; media: (MediaUse & { path: string })[] } | { errors: FieldError[] };
+
+/** Checks requests against their templates and the rules for files, and fills in what the brand and the schema know. */
 export class RequestValidator {
   readonly #templates: TemplateRegistry;
   readonly #urls: UrlPolicy;
+  readonly #mediaRules: MediaRules;
+  readonly #brands: BrandBook;
 
-  constructor(templates: TemplateRegistry, urls: UrlPolicy) {
+  constructor(templates: TemplateRegistry, urls: UrlPolicy, mediaRules: MediaRules, brands: BrandBook) {
     this.#templates = templates;
     this.#urls = urls;
+    this.#mediaRules = mediaRules;
+    this.#brands = brands;
   }
 
   /** Throws with every problem of every request. `batch` decides how the fields are named. */
-  validate(requests: VideoRequest[], batch: boolean): VideoRequest[] {
-    const errors: FieldError[] = [];
-    const valid = requests.map((request, index) => {
-      const prefix = batch ? ['videos', String(index)] : [];
-      const template = this.#templates.find(request.template);
-      if (!template) {
-        errors.push({ path: [...prefix, 'template'].join('.'), message: 'Unknown template. See GET /v1/templates' });
-        return request;
-      }
-      if (request.webhookUrl !== undefined) {
-        const violation = this.#urls.violation(request.webhookUrl, { httpsOnly: true });
-        if (violation) errors.push({ path: [...prefix, 'webhookUrl'].join('.'), message: violation });
-      }
-      const parsed = template.schema.safeParse(request.data);
-      if (!parsed.success) {
-        errors.push(...toFieldErrors(parsed.error, [...prefix, 'data']));
-        return request;
-      }
-      const media = template.media(parsed.data);
-      for (const url of new Set([...Object.values(media.images), ...(media.audio ? [media.audio] : [])])) {
-        const violation = this.#urls.violation(url);
-        if (violation) errors.push({ path: [...prefix, 'data', ...(pathOf(parsed.data, url) ?? [])].join('.'), message: violation });
-      }
-      return { ...request, data: parsed.data };
-    });
+  async validate(clientId: string, requests: VideoRequest[], batch: boolean): Promise<VideoRequest[]> {
+    const applyBrand = requests.some(({ brand }) => brand !== undefined) ? await this.#brands.load(clientId) : undefined;
+    const outcomes = requests.map((request, index) => this.#check(request, batch ? ['videos', String(index)] : [], applyBrand));
+    const problemOf = await this.#mediaRules.load(clientId, outcomes.flatMap((outcome) => ('media' in outcome ? outcome.media : [])));
+    const errors = outcomes.flatMap((outcome) => ('errors' in outcome ? outcome.errors : outcome.media.flatMap((use) => {
+      const message = problemOf(use);
+      return message ? [{ path: use.path, message }] : [];
+    })));
     if (errors.length > 0) throw new AppError('validation_failed', 'Some fields are invalid', errors);
-    return valid;
+    return outcomes.map((outcome) => (outcome as { request: VideoRequest }).request);
+  }
+
+  #check(request: VideoRequest, prefix: string[], applyBrand: Awaited<ReturnType<BrandBook['load']>> | undefined): Outcome {
+    const at = (...path: string[]) => [...prefix, ...path].join('.');
+    const template = this.#templates.find(request.template);
+    if (!template) return { errors: [{ path: at('template'), message: 'Unknown template. See GET /v1/templates' }] };
+    const errors: FieldError[] = [];
+    if (request.webhookUrl !== undefined) {
+      const violation = this.#urls.violation(request.webhookUrl, { httpsOnly: true });
+      if (violation) errors.push({ path: at('webhookUrl'), message: violation });
+    }
+    let { data } = request;
+    if (request.brand !== undefined) {
+      const branded = applyBrand!(request.brand, template, data);
+      if (branded) data = branded.data;
+      else errors.push({ path: at('brand'), message: 'There is no such brand' });
+    }
+    const parsed = template.schema.safeParse(data);
+    if (!parsed.success) errors.push(...toFieldErrors(parsed.error, [...prefix, 'data']));
+    if (!parsed.success || errors.length > 0) return { errors };
+    const { images, audio } = template.media(parsed.data);
+    const uses = [...[...new Set(Object.values(images))].map((value) => ({ value, kind: 'image' as const })), ...(audio ? [{ value: audio, kind: 'audio' as const }] : [])];
+    return { request: { ...request, data: parsed.data }, media: uses.map((use) => ({ ...use, path: at('data', ...(pathOf(parsed.data, use.value) ?? [])) })) };
   }
 }

@@ -7,7 +7,9 @@ import swaggerUi from '@fastify/swagger-ui';
 import Fastify, { type FastifyError } from 'fastify';
 import { accountRoutes, SessionGuard } from '../modules/accounts/index.ts';
 import { createAuthenticate, usageRoutes } from '../modules/access/index.ts';
+import { brandRoutes } from '../modules/brands/index.ts';
 import { FORMATS } from '../modules/catalog/index.ts';
+import { fileRoutes } from '../modules/files/index.ts';
 import { templateFields, videoRoutes } from '../modules/videos/index.ts';
 import { legalIdentity } from '../shared/config.ts';
 import { AppError, type ErrorCode } from '../shared/errors.ts';
@@ -17,12 +19,13 @@ const STATUS: Record<ErrorCode, number> = {
   validation_failed: 422, unauthorized: 401, rate_limited: 429, monthly_limit_reached: 402, idempotency_conflict: 409, not_found: 404,
   video_rendering: 409, preview_unavailable: 503, media_blocked: 422, media_unavailable: 422, media_invalid: 422, render_failed: 500,
   account_suspended: 403, forbidden: 403, link_invalid: 400, email_taken: 409, email_unavailable: 503, last_owner: 409,
+  file_in_use: 409, storage_full: 507, too_many_brands: 409,
 };
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
 export async function createServer(container: Container) {
-  const { config, db, templates, access, limiter, usage, createVideos, getVideo, listVideos, eraseVideos, previewVideo, accounts, signIn, team } = container;
+  const { config, db, templates, access, limiter, usage, createVideos, getVideo, listVideos, eraseVideos, previewVideo, accounts, signIn, team, brands, fileLibrary } = container;
   const guard = new SessionGuard(signIn, access, config.PUBLIC_URL);
   const app = Fastify({
     logger: { level: config.LOG_LEVEL, redact: ['req.headers.authorization', 'req.headers.cookie'] },
@@ -63,7 +66,7 @@ export async function createServer(container: Container) {
         description: 'Send JSON, get an MP4 for Reels, TikTok, Shorts and the feed. Drawn by code: the same request always gives the same video.',
       },
       servers: [{ url: config.PUBLIC_URL }],
-      tags: [{ name: 'Templates' }, { name: 'Videos' }, { name: 'Previews' }, { name: 'Account' }],
+      tags: [{ name: 'Templates' }, { name: 'Videos' }, { name: 'Previews' }, { name: 'Files' }, { name: 'Brands' }, { name: 'Account' }],
       components: {
         securitySchemes: {
           apiKey: { type: 'http', scheme: 'bearer', description: 'vk_live_... or vk_test_... Test keys add a watermark.' },
@@ -115,6 +118,9 @@ export async function createServer(container: Container) {
   await app.register(videoRoutes, {
     templates, createVideos, getVideo, listVideos, eraseVideos, previewVideo, limiter, authenticate, previewsPerMinute: config.PREVIEWS_PER_MINUTE,
   });
+  const maxFileBytes = Math.max(config.MAX_IMAGE_MB, config.MAX_AUDIO_MB) * 1024 * 1024;
+  await app.register(fileRoutes, { library: fileLibrary, maxBytes: maxFileBytes, authenticate });
+  await app.register(brandRoutes, { brands, authenticate });
   await app.register(usageRoutes, { db: db.pool, usage, authenticate });
 
   // What the pages of the panel use. Not part of the public API.

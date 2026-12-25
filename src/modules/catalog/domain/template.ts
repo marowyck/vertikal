@@ -1,5 +1,6 @@
 import type { Image, SKRSContext2D } from '@napi-rs/canvas';
 import type { ZodType } from 'zod';
+import type { Currency, Locale } from '../../../shared/localization.ts';
 
 export interface VideoFormat {
   width: number;
@@ -45,6 +46,19 @@ export interface TemplateTexts {
   fields: Record<string, { label: string; note?: string; options?: Record<string, string> }>;
 }
 
+/** What a client keeps about a brand, to fill in the fields that repeat in every video. */
+export interface BrandDetails {
+  name: string;
+  logoUrl?: string | undefined;
+  primaryColor?: string | undefined;
+  /** What videos show at the end: a website, a profile, an address. */
+  contact?: string | undefined;
+  phone?: string | undefined;
+  locale?: Locale | undefined;
+  currency?: Currency | undefined;
+  musicUrl?: string | undefined;
+}
+
 export interface TemplateDefinition<Data = unknown> {
   id: string;
   name: string;
@@ -58,6 +72,8 @@ export interface TemplateDefinition<Data = unknown> {
   /** Optional, by language tag. The playground falls back to the schema, in English. */
   translations?: Record<string, TemplateTexts>;
   media(data: Data): MediaManifest;
+  /** Optional: fields a brand can fill in when the request leaves them out. `data` is the request, not checked yet. */
+  brand?(brand: BrandDetails, data: Record<string, unknown>): Record<string, unknown>;
   /** Lazy, so that processes that never render do not load drawing code. */
   scenes(): Promise<TemplateScenes<Data>>;
 }

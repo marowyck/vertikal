@@ -20,5 +20,6 @@ export default defineTemplate<EventData>({
     },
     ...(data.musicUrl ? { audio: data.musicUrl } : {}),
   }),
+  brand: ({ logoUrl, primaryColor, contact, locale, musicUrl }) => ({ logoUrl, primaryColor, contact, locale, musicUrl }),
   scenes: () => import('./scenes/index.ts'),
 });

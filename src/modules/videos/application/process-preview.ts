@@ -26,12 +26,12 @@ export class ProcessPreview {
     this.#deps = deps;
   }
 
-  async execute({ templateId, data, ratio, watermark }: PreviewJob): Promise<PreviewOutcome> {
+  async execute({ clientId, templateId, data, ratio, watermark }: PreviewJob): Promise<PreviewOutcome> {
     const { templates, templatesDir = DEFAULT_TEMPLATES_DIR, media, workDir, timeoutMs, log } = this.#deps;
     const directory = await mkdtemp(join(workDir, WORK_PREFIX));
     try {
       // Pictures have no sound, so the music is not even downloaded.
-      const { images } = await media.execute({ images: templates.find(templateId)!.media(data).images }, directory);
+      const { images } = await media.execute(clientId, { images: templates.find(templateId)!.media(data).images }, directory);
       const { durationSeconds, stills } = await renderStills(
         { templatesDir, templateId, data, images, watermark, ratio, directory, width: WIDTH }, { timeoutMs },
       );

@@ -34,4 +34,7 @@ export type ErrorCode =
   | 'link_invalid'
   | 'email_taken'
   | 'email_unavailable'
-  | 'last_owner';
+  | 'last_owner'
+  | 'file_in_use'
+  | 'storage_full'
+  | 'too_many_brands';

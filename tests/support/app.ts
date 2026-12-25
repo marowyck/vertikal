@@ -12,7 +12,7 @@ import { loadConfig } from '../../src/shared/config.ts';
 const POSTGRES = 'postgres://test:test@postgres:5432';
 
 /** The real application over real services, with its own database, queue and work folder. */
-export async function startApp(internalHosts: string[] = [], overrides: Record<string, string> = {}) {
+export async function startApp(internalHosts: string[] = [], overrides: Record<string, string> = {}, templates = 'templates') {
   const name = `t${randomUUID().replaceAll('-', '')}`;
   const admin = new pg.Client(`${POSTGRES}/test`);
   await admin.connect();
@@ -26,7 +26,7 @@ export async function startApp(internalHosts: string[] = [], overrides: Record<s
       ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'), S3_ENDPOINT: 'http://minio:9000', S3_BUCKET: name,
       S3_ACCESS_KEY_ID: 'testtest', S3_SECRET_ACCESS_KEY: 'testtest', ALLOW_INTERNAL_HOSTS: internalHosts.join(','), ...overrides,
     }),
-    { queueName: name, workDir, mailer: { send: async (message) => void mails.push(message) }, templatesDir: fileURLToPath(new URL('../fixtures/templates', import.meta.url)) },
+    { queueName: name, workDir, mailer: { send: async (message) => void mails.push(message) }, templatesDir: fileURLToPath(new URL(`../fixtures/${templates}`, import.meta.url)) },
   );
   await container.db.migrate();
   await container.storage.ensureBucket();
@@ -55,6 +55,10 @@ export async function startApp(internalHosts: string[] = [], overrides: Record<s
         post: (url: string, payload: object, extra: Record<string, string> = {}) =>
           app.inject({ method: 'POST', url, payload, headers: { ...headers, ...extra } }),
         get: (url: string) => app.inject({ url, headers }),
+        put: (url: string, payload: object) => app.inject({ method: 'PUT', url, payload, headers }),
+        upload: (name: string, bytes: Buffer) => app.inject({
+          method: 'POST', url: `/v1/files?name=${encodeURIComponent(name)}`, payload: bytes, headers: { ...headers, 'content-type': 'application/octet-stream' },
+        }),
         delete: (url: string) => app.inject({ method: 'DELETE', url, headers }),
         used: async () => (await container.access.listKeys()).find((row) => row.key_id === key.id)!.used_this_month as number,
       };

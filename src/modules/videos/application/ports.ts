@@ -1,12 +1,9 @@
+import type { PagePosition } from '../../../shared/cursor.ts';
 import type { Transaction } from '../../../shared/database.ts';
+import type { ObjectStorage } from '../../../shared/object-storage.ts';
 import type { AspectRatio } from '../../catalog/index.ts';
 import type { Video, VideoStatus } from '../domain/video.ts';
 import type { PreviewOutcome } from './preview-video.ts';
-
-export interface PagePosition {
-  createdAt: Date;
-  id: string;
-}
 
 export interface VideoQuery {
   status: VideoStatus | undefined;
@@ -32,9 +29,13 @@ export interface VideoRepository {
   /** Erased, but with files still in the storage. */
   findWithLeftoverFiles(limit: number): Promise<Video[]>;
   forgetFiles(id: string): Promise<void>;
+  /** Whether a video still to be made mentions this file. */
+  needsFile(clientId: string, reference: string): Promise<boolean>;
 }
 
 export interface IdempotencyStore {
+  /** What a finished request with this key answered. */
+  find(apiKeyId: string, key: string): Promise<{ fingerprint: string; response: unknown } | undefined>;
   /** Claims the key, or returns what the first request with it left behind. */
   claim(tx: Transaction, apiKeyId: string, key: string, fingerprint: string): Promise<{ fingerprint: string; response: unknown } | undefined>;
   saveResponse(tx: Transaction, apiKeyId: string, key: string, response: unknown): Promise<void>;
@@ -45,14 +46,10 @@ export interface RenderQueue {
   add(videoIds: string[]): Promise<void>;
 }
 
-export interface VideoStorage {
-  upload(key: string, file: string, contentType: string): Promise<void>;
-  /** Removing a file that is not there is not an error. */
-  remove(keys: string[]): Promise<void>;
-  temporaryUrl(key: string, downloadName: string): Promise<{ url: string; expiresAt: Date }>;
-}
+export type VideoStorage = Pick<ObjectStorage, 'upload' | 'remove' | 'temporaryUrl'>;
 
 export interface PreviewJob {
+  clientId: string;
   templateId: string;
   data: unknown;
   ratio: AspectRatio;

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CURRENCIES, LOCALES } from '../../src/shared/localization.ts';
-import { hexColor, mediaUrl, text } from '../../src/shared/schema-fields.ts';
+import { hexColor, mediaUrl, phone, text } from '../../src/shared/schema-fields.ts';
 
 export const schema = z
   .strictObject({
@@ -17,7 +17,7 @@ export const schema = z
     primaryColor: hexColor(),
     agent: z.strictObject({
       name: text(60),
-      phone: z.string().trim().max(24).regex(/^(?=(?:\D*\d){6})\+?[0-9(][0-9 ()./-]*$/, 'Must be a phone number'),
+      phone: phone(),
     }),
     musicUrl: mediaUrl().optional().describe('MP3, M4A, WAV or OGG. Loops if short and fades out at the end.'),
     coverPhotoIndex: z.int().min(0).max(5).optional()

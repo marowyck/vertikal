@@ -39,26 +39,30 @@ export class CreateVideos {
     caller: Caller, requests: VideoRequest[], options: { idempotencyKey?: string | undefined; batch: boolean },
   ): Promise<{ videos: CreatedVideo[]; replayed: boolean }> {
     const { db, validator, usage, videos: repository, idempotency, queue, onEnqueueError } = this.#deps;
+    const { idempotencyKey } = options;
+    const fingerprint = sha256(JSON.stringify([options.batch, requests]));
+    const answerAgain = (previous: { fingerprint: string; response: unknown }) => {
+      if (previous.fingerprint !== fingerprint) {
+        throw new AppError('idempotency_conflict', 'This Idempotency-Key was already used with a different request');
+      }
+      return { videos: previous.response as CreatedVideo[], replayed: true };
+    };
+    // Before anything else: the brand or the files of the first request may be gone by now, and the answer is the same.
+    const finished = idempotencyKey === undefined ? undefined : await idempotency.find(caller.apiKeyId, idempotencyKey);
+    if (finished) return answerAgain(finished);
+
     const now = new Date();
     const period = usagePeriod(now);
-    const videos = validator.validate(requests, options.batch).map((request) =>
+    const videos = (await validator.validate(caller.clientId, requests, options.batch)).map((request) =>
       Video.create({
         id: randomUUID(), clientId: caller.clientId, apiKeyId: caller.apiKeyId, templateId: request.template, data: request.data,
         ratio: request.format ?? DEFAULT_RATIO,
         watermark: caller.mode === 'test', webhookUrl: request.webhookUrl ?? null, usagePeriod: period, createdAt: now,
       }));
-    const { idempotencyKey } = options;
-    const fingerprint = sha256(JSON.stringify([options.batch, requests]));
-
     const result = await db.transaction(async (tx) => {
       if (idempotencyKey !== undefined) {
         const previous = await idempotency.claim(tx, caller.apiKeyId, idempotencyKey, fingerprint);
-        if (previous) {
-          if (previous.fingerprint !== fingerprint) {
-            throw new AppError('idempotency_conflict', 'This Idempotency-Key was already used with a different request');
-          }
-          return { videos: previous.response as CreatedVideo[], replayed: true };
-        }
+        if (previous) return answerAgain(previous);
       }
       const refused = await usage.reserve(tx, caller, period, videos.length);
       if (refused) throw new AppError('monthly_limit_reached', `This request would exceed the limit of ${refused.exceeded} videos per month`);

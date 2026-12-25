@@ -35,9 +35,9 @@ export class PreviewVideo {
   }
 
   async execute(caller: Caller, request: VideoRequest): Promise<PreviewView> {
-    const [{ template, data, format = '9:16' }] = this.#validator.validate([request], false) as [VideoRequest];
+    const [{ template, data, format = '9:16' }] = (await this.#validator.validate(caller.clientId, [request], false)) as [VideoRequest];
     const test = caller.mode === 'test';
-    const outcome = await this.#queue.run({ templateId: template, data, ratio: format, watermark: test }, this.#timeoutMs);
+    const outcome = await this.#queue.run({ clientId: caller.clientId, templateId: template, data, ratio: format, watermark: test }, this.#timeoutMs);
     if (!outcome) throw new AppError('preview_unavailable', 'The preview took too long. Try again in a moment');
     if ('error' in outcome) throw new AppError(outcome.error.code, outcome.error.message);
     return { template, format, test, ...outcome };

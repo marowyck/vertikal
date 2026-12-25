@@ -1,19 +1,23 @@
 /** Composition root: the one place where modules are wired to real infrastructure. */
 import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Redis } from 'ioredis';
 import { pino } from 'pino';
 import { AccessRepository, RateLimiter, UsageLedger } from '../modules/access/index.ts';
 import { AccountsRepository, type Mailer, SignIn, SmtpMailer, Team } from '../modules/accounts/index.ts';
+import { BrandBook, BrandRepository } from '../modules/brands/index.ts';
 import { loadTemplates } from '../modules/catalog/index.ts';
+import { FileLibrary, FileRepository, MakeThumbnails, MediaRules } from '../modules/files/index.ts';
 import { FetchMedia, SafeHttp, UrlPolicy } from '../modules/media/index.ts';
 import { Webhooks } from '../modules/notifications/index.ts';
 import {
   BullRenderQueue, CreateVideos, EraseVideos, GetVideo, ListVideos, PostgresIdempotencyStore, PostgresVideoRepository, PreviewVideo,
-  ProcessPreview, ProcessVideo, RedisPreviewQueue, RequestValidator, S3Storage,
+  ProcessPreview, ProcessVideo, RedisPreviewQueue, RequestValidator, WORK_PREFIX,
 } from '../modules/videos/index.ts';
 import type { Config } from '../shared/config.ts';
 import { SecretBox } from '../shared/crypto.ts';
 import { Database } from '../shared/database.ts';
+import { S3Storage } from '../shared/object-storage.ts';
 
 const MEGABYTE = 1024 * 1024;
 
@@ -42,18 +46,28 @@ export async function createContainer(config: Config, options: ContainerOptions 
   const queue = new BullRenderQueue(redis, queueName);
   const previewQueueName = `${queueName}-preview`;
   const previewQueue = new RedisPreviewQueue(redis, previewQueueName);
-  const validator = new RequestValidator(templates, urls);
+  const files = new FileRepository(db.pool);
+  const mediaRules = new MediaRules(files, urls);
+  const brandRepository = new BrandRepository(db.pool);
+  const brands = new BrandBook({ db, brands: brandRepository, mediaRules });
+  const validator = new RequestValidator(templates, urls, mediaRules, brands);
   const webhooks = new Webhooks({
     db: db.pool,
     secretOf: (clientId) => access.webhookSecret(clientId),
     post: (...parameters) => http.post(...parameters),
   });
-  const media = new FetchMedia(http, {
+  const limits = {
     maxImageBytes: config.MAX_IMAGE_MB * MEGABYTE,
     maxAudioBytes: config.MAX_AUDIO_MB * MEGABYTE,
     maxPixels: config.MAX_IMAGE_MEGAPIXELS * 1_000_000,
     timeoutMs: config.DOWNLOAD_TIMEOUT_SECONDS * 1000,
+  };
+  const fileLibrary = new FileLibrary({
+    db, files, storage, limits, maxBytesPerClient: config.FILES_MB_PER_CLIENT * MEGABYTE,
+    usedBy: async (clientId, reference) => ((await videos.needsFile(clientId, reference)) ? 'video' : (await brandRepository.usesFile(clientId, reference)) ? 'brand' : undefined),
+    onStorageError: (err) => log.error({ err }, 'could not remove a file'),
   });
+  const media = new FetchMedia(http, limits, fileLibrary);
 
   const smtp = config.SMTP_URL ? new SmtpMailer(config.SMTP_URL, config.MAIL_FROM) : undefined;
   const accounts = new AccountsRepository(db.pool);
@@ -61,10 +75,12 @@ export async function createContainer(config: Config, options: ContainerOptions 
   const team = new Team({ db, accounts, signIn, clientName: (id) => access.clientName(id) });
 
   return {
-    accounts, signIn, team, config, log, db, redis, templates, access, storage, queue, queueName, previewQueueName, videos, usage, webhooks, workDir,
+    config, log, db, redis, templates, access, storage, queue, queueName, previewQueueName, videos, usage, webhooks, workDir,
+    accounts, signIn, team, brands, fileLibrary,
+    makeThumbnails: new MakeThumbnails(files, storage, join(workDir, WORK_PREFIX)),
     limiter: new RateLimiter(redis, queueName),
     createVideos: new CreateVideos({
-      db, validator, usage, videos, queue, idempotency: new PostgresIdempotencyStore(),
+      db, validator, usage, videos, queue, idempotency: new PostgresIdempotencyStore(db.pool),
       onEnqueueError: (err) => log.error({ err }, 'could not queue videos; the worker sweep will'),
     }),
     getVideo: new GetVideo(videos, storage),

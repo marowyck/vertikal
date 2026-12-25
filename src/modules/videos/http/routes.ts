@@ -14,7 +14,7 @@ import { batchSchemas, createSchemas, deleteSchemas, getSchemas, listSchemas, pr
 
 export const MAX_BATCH = 100;
 
-const previewRequest = z.strictObject({ template: z.string().max(100), data: z.unknown(), format: z.enum(ASPECT_RATIOS).optional() });
+const previewRequest = z.strictObject({ template: z.string().max(100), data: z.unknown(), format: z.enum(ASPECT_RATIOS).optional(), brand: z.string().max(100).optional() });
 const videoRequest = previewRequest.extend({ webhookUrl: z.string().max(2048).optional() });
 const batchRequest = z.strictObject({ videos: z.array(videoRequest).min(1).max(MAX_BATCH) });
 const listQuery = z.strictObject({

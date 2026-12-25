@@ -63,3 +63,19 @@ test('verifies webhooks signed by the API', async () => {
   await expect(verifyWebhook(body, signature, 'secret', { now: new Date(1_301_000) })).rejects.toThrow('too old');
   await expect(verifyWebhook(body, null, 'secret', { now })).rejects.toThrow('Missing');
 });
+
+test('uploads bytes, and does not repeat an upload that may have arrived', async () => {
+  const { client, calls } = scripted(json(429, {}, { 'retry-after': '0' }), json(201, { id: '1' }), new TypeError('socket closed'));
+  expect(await client.files.upload(new Uint8Array([1, 2]), { name: 'café.jpg' })).toEqual({ id: '1' });
+  expect(calls[0]!.url).toBe('https://api.test/v1/files?name=caf%C3%A9.jpg');
+  expect(calls[0]!.init).toMatchObject({ body: new Uint8Array([1, 2]), headers: { 'content-type': 'application/octet-stream' } });
+  await expect(client.files.upload(new Blob(['a']), { name: 'a' })).rejects.toMatchObject({ code: 'network_error' });
+  expect(calls).toHaveLength(3);
+});
+
+test('with a brand, the fields it fills in may be left out', () => {
+  const request: VideoRequest = { template: 'story', data: { slides: [{ title: 'a' }, { title: 'b' }, { title: 'c' }] }, brand: 'default' };
+  // @ts-expect-error Without one, the colour is required.
+  const incomplete: VideoRequest = { template: 'story', data: { slides: [] } };
+  expect([request, incomplete]).toHaveLength(2);
+});

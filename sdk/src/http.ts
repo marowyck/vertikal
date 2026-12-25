@@ -9,7 +9,10 @@ export interface HttpOptions {
 }
 
 export interface RequestOptions {
+  /** Sent as JSON, except for bytes. */
   body?: unknown;
+  /** False when repeating it could do the work twice. Then only refusals are tried again. */
+  repeatable?: boolean;
   query?: Record<string, string | number | undefined>;
   headers?: Record<string, string>;
   signal?: AbortSignal | undefined;
@@ -41,15 +44,15 @@ export class Http {
   }
 
   /**
-   * Tries again after network problems, 429 and 5xx answers from the way. Every call is safe to repeat:
-   * creations carry an Idempotency-Key, and the others change nothing twice.
+   * Tries again after network problems, 429 and 5xx answers from the way. Videos carry an Idempotency-Key,
+   * so that repeating is safe. Calls that are not say so.
    */
   async request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
     for (let attempt = 0; ; attempt++) {
       try {
         return await this.#once<T>(method, path, options);
       } catch (error) {
-        const retry = error instanceof VertikalError && (error.status === 0 || RETRYABLE.has(error.status));
+        const retry = error instanceof VertikalError && (options.repeatable === false ? error.status === 429 : error.status === 0 || RETRYABLE.has(error.status));
         if (!retry || attempt >= this.#options.maxRetries || options.signal?.aborted) throw error;
         await sleep(error.retryAfter === undefined ? 500 * 2 ** attempt : error.retryAfter * 1000, options.signal);
       }
@@ -60,14 +63,15 @@ export class Http {
     const { apiKey, baseUrl, timeoutMs } = this.#options;
     const url = new URL(`${baseUrl}${path}`);
     for (const [name, value] of Object.entries(query)) if (value !== undefined) url.searchParams.set(name, String(value));
+    const bytes = body instanceof Blob || body instanceof ArrayBuffer || ArrayBuffer.isView(body);
     const timeout = AbortSignal.timeout(timeoutMs);
     let response: Response;
     let text: string;
     try {
       response = await this.#options.fetch(url, {
         method,
-        headers: { authorization: `Bearer ${apiKey}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers },
-        body: body === undefined ? null : JSON.stringify(body),
+        headers: { authorization: `Bearer ${apiKey}`, ...(body === undefined ? {} : { 'content-type': bytes ? 'application/octet-stream' : 'application/json' }), ...headers },
+        body: body === undefined ? null : bytes ? (body as Blob) : JSON.stringify(body),
         signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       });
       text = await response.text();

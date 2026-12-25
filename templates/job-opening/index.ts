@@ -17,5 +17,6 @@ export default defineTemplate<JobData>({
     images: { ...(data.photoUrl ? { photo: data.photoUrl } : {}), ...(data.logoUrl ? { logo: data.logoUrl } : {}) },
     ...(data.musicUrl ? { audio: data.musicUrl } : {}),
   }),
+  brand: ({ name, logoUrl, primaryColor, contact, locale, currency, musicUrl }) => ({ company: name, logoUrl, primaryColor, contact, locale, currency, musicUrl }),
   scenes: () => import('./scenes/index.ts'),
 });

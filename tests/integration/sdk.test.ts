@@ -16,7 +16,7 @@ beforeAll(async () => {
     else if (path === '/hook') response.end();
     else response.writeHead(404).end();
   });
-  context = await startApp([remote.host]);
+  context = await startApp([remote.host], {}, 'branded-templates');
   stop = await startWorker(context.container);
   baseUrl = await context.app.listen({ host: '127.0.0.1', port: 0 });
 });
@@ -61,4 +61,19 @@ test('verifies a webhook that the API really sent', async () => {
   const received = await until(() => remote.received.find(({ path }) => path === '/hook'));
   const event = await verifyWebhook(received.body, received.headers['vertikal-signature'] as string, account.webhookSecret);
   expect(event).toMatchObject({ event: 'video.ready', data: { id, format: '1:1' } });
+});
+
+test('uploads a file, keeps a brand and uses both', async () => {
+  const account = await context.client();
+  const vertikal = new Vertikal({ apiKey: account.key.secret, baseUrl });
+  const file = await vertikal.files.upload(jpeg(300, 200), { name: 'photo.jpg' });
+  const brand = await vertikal.brands.create({ name: 'Brasa', logoUrl: file.reference });
+  const data = { photo: file.reference } as never;
+  const { id } = await vertikal.videos.create({ template: 'branded' as 'story', data, brand: brand.id });
+  await vertikal.videos.waitUntilReady(id, { intervalMs: 100 });
+  expect((await vertikal.brands.replace(brand.id, { name: 'Other' })).name).toBe('Other');
+  await vertikal.brands.delete(brand.id);
+  expect(await vertikal.brands.list()).toEqual([]);
+  await vertikal.files.delete(file.id);
+  expect((await vertikal.files.list({ kind: 'image' })).files).toEqual([]);
 });

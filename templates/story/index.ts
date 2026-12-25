@@ -20,5 +20,10 @@ export default defineTemplate<StoryData>({
     },
     ...(data.musicUrl ? { audio: data.musicUrl } : {}),
   }),
+  brand: ({ name, logoUrl, primaryColor, contact, musicUrl }, { callToAction }) => ({
+    author: name, logoUrl, primaryColor, musicUrl,
+    // Only the last slide has a place for it.
+    ...(callToAction === undefined ? {} : { contact }),
+  }),
   scenes: () => import('./scenes/index.ts'),
 });

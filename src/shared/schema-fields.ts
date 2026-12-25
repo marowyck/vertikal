@@ -19,8 +19,13 @@ export const text = (max: number) =>
 
 export const hexColor = () => z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Must be a colour like #D9482B').meta({ format: 'color' });
 
-/** The address itself is checked again, after DNS resolution, when the file is downloaded. */
-export const mediaUrl = () => z.url({ protocol: /^https?$/ }).max(2048);
+/**
+ * The address of a file, or the reference of one kept here (`vertikal:file/...`).
+ * Both are checked again later: an address after DNS resolution, a reference against the files of the client.
+ */
+export const mediaUrl = () => z.url({ protocol: /^(https?|vertikal)$/ }).max(2048);
+
+export const phone = () => z.string().trim().max(24).regex(/^(?=(?:\D*\d){6})\+?[0-9(][0-9 ()./-]*$/, 'Must be a phone number');
 
 /** A calendar day, without time or time zone. */
 export const day = () => z.iso.date('Must be a date like 2027-03-14');

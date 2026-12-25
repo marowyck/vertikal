@@ -108,7 +108,7 @@ export class ProcessVideo {
     if (!template) throw new RenderError('render_failed', `Template ${state.templateId} no longer exists`);
     const directory = await mkdtemp(join(workDir, WORK_PREFIX));
     try {
-      const files = await media.execute(template.media(state.data), directory);
+      const files = await media.execute(state.clientId, template.media(state.data), directory);
       const output = join(directory, 'video.mp4');
       const poster = join(directory, 'poster.jpg');
       await renderVideo(

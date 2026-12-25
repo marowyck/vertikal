@@ -1,5 +1,6 @@
 import type { FastifySchema } from 'fastify';
 import { z } from 'zod';
+import { failure } from '../../../shared/openapi.ts';
 import { ASPECT_RATIOS, DEFAULT_RATIO, type TemplateDefinition, type TemplateRegistry } from '../../catalog/index.ts';
 import { VIDEO_STATUSES } from '../domain/video.ts';
 
@@ -27,27 +28,14 @@ const created = {
   },
 };
 
-const failure = (description: string, code: string) => ({
-  description,
-  type: 'object',
-  properties: {
-    error: {
-      type: 'object',
-      properties: {
-        code: { type: 'string', example: code },
-        message: { type: 'string' },
-        fields: {
-          type: 'array',
-          description: 'Only for validation errors.',
-          items: { type: 'object', properties: { path: { type: 'string', example: 'data.photos.0' }, message: { type: 'string' } } },
-        },
-      },
-    },
-  },
-});
+const brand = {
+  type: 'string', example: 'default',
+  description: 'Id of one of your brands, or "default". It fills in the fields of data that you leave out, even required ones.',
+};
 
 const common = {
   401: failure('Missing or invalid API key', 'unauthorized'),
+  403: failure('The account is suspended', 'account_suspended'),
   429: failure('Too many requests for this key. Wait for the seconds in Retry-After', 'rate_limited'),
 };
 
@@ -80,7 +68,7 @@ function bodyOf(templates: TemplateRegistry, extra: object) {
     type: 'object',
     title: template.name,
     required: ['template', 'data'],
-    properties: { template: { type: 'string', enum: [template.id] }, data: templateFields(template), format, ...extra },
+    properties: { template: { type: 'string', enum: [template.id] }, data: templateFields(template), format, brand, ...extra },
     example: { template: template.id, data: template.example },
   }));
   return variants.length === 1 ? variants[0] : { oneOf: variants };
@@ -114,6 +102,7 @@ export const batchSchemas = (): FastifySchema => ({
             template: { type: 'string' },
             data: { type: 'object', additionalProperties: true, description: 'Same fields as in POST /v1/videos.' },
             format,
+            brand,
             webhookUrl,
           },
         },

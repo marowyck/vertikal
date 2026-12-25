@@ -1,7 +1,7 @@
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { RenderError } from '../domain/errors.ts';
-import type { RenderInstructions, RenderMessage, StillInstructions, StillsResult } from './render-process.ts';
+import type { RenderInstructions, RenderMessage, StillInstructions, StillsResult, ThumbnailInstructions } from './render-process.ts';
 
 const RENDER_PROCESS = fileURLToPath(new URL('./render-process.ts', import.meta.url));
 
@@ -19,8 +19,13 @@ export async function renderStills(instructions: StillInstructions, limits: Rend
   return (await runProcess(instructions, limits))!;
 }
 
+/** A small JPEG of one picture. */
+export async function makeThumbnail(instructions: ThumbnailInstructions, limits: RenderLimits): Promise<void> {
+  await runProcess(instructions, limits);
+}
+
 function runProcess(
-  instructions: RenderInstructions | StillInstructions, { timeoutMs, onProgress }: RenderLimits,
+  instructions: RenderInstructions | StillInstructions | ThumbnailInstructions, { timeoutMs, onProgress }: RenderLimits,
 ): Promise<StillsResult | undefined> {
   return new Promise((resolve, reject) => {
     const child = fork(RENDER_PROCESS, {

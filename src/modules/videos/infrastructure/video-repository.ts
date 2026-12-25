@@ -101,6 +101,13 @@ export class PostgresVideoRepository implements VideoRepository {
     return rows.map((row) => Video.restore(row));
   }
 
+  async needsFile(clientId: string, reference: string): Promise<boolean> {
+    const { rowCount } = await this.#db.query(
+      `SELECT 1 FROM videos WHERE client_id = $1 AND status IN ('queued', 'rendering') AND deleted_at IS NULL AND strpos(data::text, $2) > 0 LIMIT 1`, [clientId, reference],
+    );
+    return rowCount === 1;
+  }
+
   async forgetFiles(id: string): Promise<void> {
     await this.#db.query('UPDATE videos SET output_key = NULL, poster_key = NULL WHERE id = $1 AND erased_at IS NOT NULL', [id]);
   }

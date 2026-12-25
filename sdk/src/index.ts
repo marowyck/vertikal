@@ -1,6 +1,8 @@
 import { VertikalError, VideoFailedError, WaitTimeoutError } from './errors.ts';
 import { Http, sleep } from './http.ts';
-import type { CreatedVideo, Preview, PreviewRequest, ReadyVideo, Usage, Video, VideoRequest, VideoStatus } from './types.ts';
+import type {
+  Brand, BrandInput, CreatedVideo, FilePage, Preview, PreviewRequest, ReadyVideo, StoredFile, Usage, Video, VideoRequest, VideoStatus,
+} from './types.ts';
 
 export { type FieldError, VertikalError, VideoFailedError, WaitTimeoutError } from './errors.ts';
 export type * from './templates.ts';
@@ -106,8 +108,59 @@ class Videos {
   }
 }
 
+class Files {
+  readonly #http: Http;
+
+  constructor(http: Http) {
+    this.#http = http;
+  }
+
+  /** Keeps a photo, logo or music, and returns the `reference` to use in requests. */
+  upload(bytes: Blob | ArrayBuffer | Uint8Array, options: { name: string; signal?: AbortSignal }): Promise<StoredFile> {
+    const { name, signal } = options;
+    return this.#http.request('POST', '/v1/files', { query: { name }, body: bytes, repeatable: false, signal });
+  }
+
+  /** One page, newest first. */
+  list(options: { kind?: StoredFile['kind']; limit?: number; cursor?: string; signal?: AbortSignal } = {}): Promise<FilePage> {
+    const { signal, ...query } = options;
+    return this.#http.request('GET', '/v1/files', { query, signal });
+  }
+
+  async delete(id: string, options: { signal?: AbortSignal } = {}): Promise<void> {
+    await this.#http.request('DELETE', `/v1/files/${encodeURIComponent(id)}`, options);
+  }
+}
+
+class Brands {
+  readonly #http: Http;
+
+  constructor(http: Http) {
+    this.#http = http;
+  }
+
+  async list(options: { signal?: AbortSignal } = {}): Promise<Brand[]> {
+    return (await this.#http.request<{ brands: Brand[] }>('GET', '/v1/brands', options)).brands;
+  }
+
+  create(brand: BrandInput, options: { signal?: AbortSignal } = {}): Promise<Brand> {
+    return this.#http.request('POST', '/v1/brands', { body: brand, repeatable: false, ...options });
+  }
+
+  /** Fields left out are removed. */
+  replace(id: string, brand: BrandInput, options: { signal?: AbortSignal } = {}): Promise<Brand> {
+    return this.#http.request('PUT', `/v1/brands/${encodeURIComponent(id)}`, { body: brand, ...options });
+  }
+
+  async delete(id: string, options: { signal?: AbortSignal } = {}): Promise<void> {
+    await this.#http.request('DELETE', `/v1/brands/${encodeURIComponent(id)}`, options);
+  }
+}
+
 export class Vertikal {
   readonly videos: Videos;
+  readonly files: Files;
+  readonly brands: Brands;
   readonly #http: Http;
 
   constructor({ apiKey, baseUrl, timeoutMs = 40_000, maxRetries = 3, fetch: request = fetch }: VertikalOptions) {
@@ -115,6 +168,8 @@ export class Vertikal {
     if (!baseUrl) throw new TypeError('baseUrl is required');
     this.#http = new Http({ apiKey, baseUrl: baseUrl.replace(/\/+$/, ''), timeoutMs, maxRetries, fetch: request });
     this.videos = new Videos(this.#http);
+    this.files = new Files(this.#http);
+    this.brands = new Brands(this.#http);
   }
 
   /** One picture per scene, in about a second. Uses nothing of your month. */

@@ -33,9 +33,12 @@ console.log(video.url);
 | `videos.waitUntilReady(id, { onProgress })` | Resolves when it can be downloaded |
 | `videos.get(id)`, `videos.list(filters)`, `videos.listAll(filters)` | Reads one, a page or all |
 | `videos.delete(id)` | Removes files and data for good |
+| `files.upload(bytes, { name })` | Keeps a photo, logo or music. Put its `reference` where an address goes |
+| `files.list(filters)`, `files.delete(id)` | Reads a page of files, or removes one |
+| `brands.create(brand)`, `.list()`, `.replace(id, brand)`, `.delete(id)` | Keeps logo, colour and contact. Then send `brand: id` with each video |
 | `preview(request)` | One picture per scene, without using your month |
 | `usage()` | What is left of the month |
 | `verifyWebhook(body, signature, secret)` | Checks a webhook and returns the event |
 
-Network problems, `429` and `5xx` from proxies are tried again. Creations always carry an `Idempotency-Key`, so a retry never makes a second video.
+Network problems, `429` and `5xx` from proxies are tried again. Videos always carry an `Idempotency-Key`, so a retry never makes a second one. Uploads and new brands are only repeated after a `429`.
 Refusals throw `VertikalError`, with `code`, `status` and the invalid `fields`.

@@ -2,10 +2,19 @@ import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { CreateBucketCommand, DeleteObjectCommand, GetObjectCommand, HeadBucketCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import type { Config } from '../../../shared/config.ts';
-import type { VideoStorage } from '../application/ports.ts';
+import type { Config } from './config.ts';
 
-export class S3Storage implements VideoStorage {
+/** Where videos and files of clients live. */
+export interface ObjectStorage {
+  upload(key: string, file: string, contentType: string): Promise<void>;
+  put(key: string, bytes: Buffer, contentType: string): Promise<void>;
+  get(key: string): Promise<Buffer>;
+  /** Removing something that is not there is not an error. */
+  remove(keys: string[]): Promise<void>;
+  temporaryUrl(key: string, downloadName: string): Promise<{ url: string; expiresAt: Date }>;
+}
+
+export class S3Storage implements ObjectStorage {
   readonly #client: S3Client;
   /** Signs with the address clients use, since the host is part of the signature. */
   readonly #publicClient: S3Client;
@@ -40,6 +49,15 @@ export class S3Storage implements VideoStorage {
     );
   }
 
+  async put(key: string, bytes: Buffer, contentType: string): Promise<void> {
+    await this.#client.send(new PutObjectCommand({ Bucket: this.#bucket, Key: key, Body: bytes, ContentType: contentType }));
+  }
+
+  async get(key: string): Promise<Buffer> {
+    const { Body } = await this.#client.send(new GetObjectCommand({ Bucket: this.#bucket, Key: key }));
+    return Buffer.from(await Body!.transformToByteArray());
+  }
+
   async remove(keys: string[]): Promise<void> {
     await Promise.all(keys.map((key) => this.#client.send(new DeleteObjectCommand({ Bucket: this.#bucket, Key: key }))));
   }
@@ -48,7 +66,7 @@ export class S3Storage implements VideoStorage {
     const expiresAt = new Date(Date.now() + this.#ttlSeconds * 1000);
     const url = await getSignedUrl(
       this.#publicClient,
-      new GetObjectCommand({ Bucket: this.#bucket, Key: key, ResponseContentDisposition: `inline; filename="${downloadName}"` }),
+      new GetObjectCommand({ Bucket: this.#bucket, Key: key, ResponseContentDisposition: `inline; filename*=UTF-8''${encodeURIComponent(downloadName)}` }),
       { expiresIn: this.#ttlSeconds },
     );
     return { url, expiresAt };
