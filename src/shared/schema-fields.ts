@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CURRENCIES, LOCALES } from './localization.ts';
 
 /**
  * What the bundled fonts can draw: Latin with accents, digits, punctuation and a few symbols.
@@ -20,3 +21,11 @@ export const hexColor = () => z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Must be a c
 
 /** The address itself is checked again, after DNS resolution, when the file is downloaded. */
 export const mediaUrl = () => z.url({ protocol: /^https?$/ }).max(2048);
+
+/** A calendar day, without time or time zone. */
+export const day = () => z.iso.date('Must be a date like 2027-03-14');
+
+export const videoLocale = () => z.enum(LOCALES).default('pt-BR').describe('Language of the labels, prices and dates drawn in the video.');
+export const currency = () => z.enum(CURRENCIES).default('BRL');
+export const logoUrl = () => mediaUrl().optional().describe('PNG, JPEG or WebP. Transparent logos get a contrasting backdrop.');
+export const musicUrl = () => mediaUrl().optional().describe('MP3, M4A, WAV or OGG. Loops if short and fades out at the end.');

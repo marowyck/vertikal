@@ -1,0 +1,23 @@
+{
+  "title": "Festival Maré Alta",
+  "date": "2027-03-12",
+  "endDate": "2027-03-14",
+  "time": "17h",
+  "venue": "Parque das Dunas",
+  "city": "Natal",
+  "lineup": [
+    { "name": "Lua Nogueira", "role": "Samba e guitarra elétrica" },
+    { "name": "Trio Farol", "role": "Forró instrumental" },
+    { "name": "DJ Caju", "role": "Encerramento de sábado" },
+    { "name": "Coral do Porto" }
+  ],
+  "admission": "Entrada gratuita",
+  "photos": [
+    "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=1800&q=80&fm=jpg",
+    "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1800&q=80&fm=jpg"
+  ],
+  "callToAction": "Garanta seu lugar",
+  "contact": "marealta.example",
+  "primaryColor": "#F0386B",
+  "locale": "pt-BR"
+}

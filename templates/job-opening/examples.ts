@@ -1,0 +1,73 @@
+import type { JobData } from './schema.ts';
+
+/** What changes in example.json for each language of the playground. */
+export const examples: Record<string, Partial<JobData>> = {
+  en: {
+    role: 'Back-end developer',
+    company: 'Plumbline Studio',
+    location: 'Denver, CO',
+    contract: 'Full time',
+    salary: { min: 110000, max: 140000, period: 'year' },
+    requirements: ['Experience running APIs in production', 'PostgreSQL every day', 'You enjoy writing tests'],
+    benefits: ['Health plan paid in full', 'Two days at home every week', 'Yearly budget for courses', 'Five weeks off'],
+    callToAction: 'Come build with us',
+    contact: 'plumbline.example/jobs',
+    locale: 'en',
+    currency: 'USD',
+  },
+  es: {
+    role: 'Desarrollador/a back-end',
+    company: 'Estudio Plomada',
+    location: 'Valencia',
+    contract: 'Jornada completa',
+    salary: { min: 38000, max: 48000, period: 'year' },
+    requirements: ['Experiencia con API en producción', 'PostgreSQL en el día a día', 'Gusto por escribir pruebas'],
+    benefits: ['Seguro médico completo', 'Dos días en casa por semana', 'Presupuesto anual para cursos', 'Jornada intensiva en verano'],
+    callToAction: 'Ven a construir con nosotros',
+    contact: 'plomada.example/empleo',
+    locale: 'es',
+    currency: 'EUR',
+  },
+  fr: {
+    role: 'Développeur·se back-end',
+    company: 'Studio Aplomb',
+    location: 'Nantes',
+    contract: 'CDI, temps plein',
+    salary: { min: 42000, max: 52000, period: 'year' },
+    requirements: ['Expérience d’API en production', 'PostgreSQL au quotidien', 'Le goût des tests'],
+    benefits: ['Mutuelle prise en charge à 100 %', 'Deux jours de télétravail par semaine', 'Budget formation annuel', 'Titres-restaurant'],
+    callToAction: 'Venez construire avec nous',
+    contact: 'aplomb.example/jobs',
+    locale: 'fr',
+    currency: 'EUR',
+  },
+  de: {
+    role: 'Entwickler/in Back-end',
+    company: 'Studio Lot',
+    location: 'Leipzig',
+    contract: 'Vollzeit, unbefristet',
+    salary: { min: 58000, max: 72000, period: 'year' },
+    requirements: ['Erfahrung mit APIs im Betrieb', 'PostgreSQL im Alltag', 'Freude am Schreiben von Tests'],
+    benefits: ['30 Tage Urlaub', 'Zwei Tage Homeoffice pro Woche', 'Jährliches Budget für Kurse', 'Deutschlandticket'],
+    callToAction: 'Bau mit uns',
+    contact: 'lot.example/jobs',
+    locale: 'de',
+    currency: 'EUR',
+  },
+  it: {
+    role: 'Sviluppatore/trice back-end',
+    company: 'Studio Piombo',
+    location: 'Bologna',
+    contract: 'Tempo indeterminato',
+    salary: { min: 36000, max: 46000, period: 'year' },
+    requirements: ['Esperienza con API in produzione', 'PostgreSQL ogni giorno', 'Passione per i test'],
+    benefits: ['Assicurazione sanitaria', 'Due giorni da casa a settimana', 'Budget annuale per corsi', 'Buoni pasto'],
+    callToAction: 'Vieni a costruire con noi',
+    contact: 'piombo.example/lavora',
+    locale: 'it',
+    currency: 'EUR',
+  },
+};
+
+// The bundled fonts have no Japanese characters yet, so a Japanese example would be refused.
+examples.ja = examples.en!;

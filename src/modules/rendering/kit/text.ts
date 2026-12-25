@@ -7,6 +7,9 @@ export interface FitOptions {
   maxLines: number;
   maxSize: number;
   minSize: number;
+  /** Room for all lines together, given the distance between baselines in `leading`. */
+  maxHeight?: number;
+  leading?: number;
 }
 
 export interface FittedText {
@@ -66,19 +69,20 @@ function balance(ctx: SKRSContext2D, text: string, lines: string[], maxWidth: nu
 
 /** Wraps first and shrinks after, until the text fits the box. */
 export function fitText(ctx: SKRSContext2D, text: string, options: FitOptions): FittedText {
-  const { maxWidth, maxLines, maxSize, minSize } = options;
+  const { maxWidth, maxLines, maxSize, minSize, maxHeight = Infinity, leading = 1.04 } = options;
+  const fits = (lines: string[] | null, size: number) => lines && lines.length <= maxLines && lines.length * size * leading <= maxHeight;
   const finish = (lines: string[], size: number): FittedText => ({
     lines, size, font: ctx.font, width: Math.max(...lines.map((line) => ctx.measureText(line).width)),
   });
   for (let size = maxSize; size >= minSize; size -= 2) {
     ctx.font = options.font.replace('{size}', String(size));
     const lines = wrap(ctx, text, maxWidth, false);
-    if (lines && lines.length <= maxLines) return finish(balance(ctx, text, lines, maxWidth), size);
+    if (fits(lines, size)) return finish(balance(ctx, text, lines!, maxWidth), size);
   }
   for (let size = minSize; size >= 12; size -= 2) {
     ctx.font = options.font.replace('{size}', String(size));
     const lines = wrap(ctx, text, maxWidth, true) ?? [];
-    if (lines.length <= maxLines) return finish(lines, size);
+    if (fits(lines, size)) return finish(lines, size);
   }
   throw new Error('Text does not fit its box; the template schema must limit its length');
 }

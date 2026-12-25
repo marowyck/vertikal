@@ -1,0 +1,25 @@
+{
+  "slides": [
+    {
+      "title": "Três erros que estragam o café feito em casa",
+      "photoUrl": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1800&q=80&fm=jpg"
+    },
+    {
+      "title": "Água fervendo",
+      "text": "Acima de 96 °C a água queima o pó e puxa amargor. Espere um minuto depois da fervura."
+    },
+    {
+      "title": "Pó moído há semanas",
+      "text": "O aroma vai embora em poucos dias. Compre em grão e moa só o que vai usar.",
+      "photoUrl": "https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=1800&q=80&fm=jpg"
+    },
+    {
+      "title": "Medida no olho",
+      "text": "Use 10 g de café para cada 160 ml de água. Uma balança simples já resolve."
+    }
+  ],
+  "author": "Torra Serena",
+  "callToAction": "Salve para o próximo café",
+  "contact": "@torraserena",
+  "primaryColor": "#C8553D"
+}

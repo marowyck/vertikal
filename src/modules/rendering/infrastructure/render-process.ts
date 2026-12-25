@@ -4,7 +4,7 @@
  */
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { loadTemplates } from '../../catalog/index.ts';
+import { type AspectRatio, formatFor, loadTemplates } from '../../catalog/index.ts';
 import type { AudioTrack } from './ffmpeg.ts';
 import { ffmpegArguments } from './ffmpeg.ts';
 import { createFramePainter } from './frame-painter.ts';
@@ -15,6 +15,8 @@ export interface RenderInstructions {
   data: unknown;
   images: Record<string, string>;
   audio?: AudioTrack;
+  /** The template's default when missing. */
+  ratio?: AspectRatio;
   watermark: boolean;
   output: string;
 }
@@ -26,10 +28,11 @@ const send = (message: RenderMessage) => new Promise<void>((resolve) => process.
 async function render(job: RenderInstructions): Promise<void> {
   const template = (await loadTemplates(job.templatesDir)).find(job.templateId);
   if (!template) throw new Error(`Unknown template ${job.templateId}`);
-  const painter = await createFramePainter(template, job.data, job.images, job.watermark);
+  const format = formatFor(template, job.ratio);
+  const painter = await createFramePainter(template, job.data, job.images, job.watermark, format);
   const { totalFrames } = painter.timeline;
 
-  const ffmpeg = spawn('ffmpeg', ffmpegArguments(template.format, totalFrames, job.output, job.audio), {
+  const ffmpeg = spawn('ffmpeg', ffmpegArguments(format, totalFrames, job.output, job.audio), {
     stdio: ['pipe', 'ignore', 'pipe'],
   });
   let stderr = '';

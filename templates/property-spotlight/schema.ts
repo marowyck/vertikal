@@ -1,8 +1,6 @@
 import { z } from 'zod';
+import { CURRENCIES, LOCALES } from '../../src/shared/localization.ts';
 import { hexColor, mediaUrl, text } from '../../src/shared/schema-fields.ts';
-
-export const LOCALES = ['pt-BR', 'en', 'es'] as const;
-export const CURRENCIES = ['BRL', 'USD', 'EUR', 'GBP', 'MXN', 'ARS', 'CLP', 'COP'] as const;
 
 export const schema = z
   .strictObject({

@@ -1,4 +1,4 @@
-import { defineTemplate } from '../../src/modules/catalog/index.ts';
+import { defineTemplate, FORMATS } from '../../src/modules/catalog/index.ts';
 import example from './example.json' with { type: 'json' };
 import { examples } from './examples.ts';
 import { type PropertyData, schema } from './schema.ts';
@@ -8,7 +8,7 @@ export default defineTemplate<PropertyData>({
   id: 'property-spotlight',
   name: 'Property spotlight',
   description: 'About 15 seconds for a real estate listing: cover, photo tour, features, price and agent contact.',
-  format: { width: 1080, height: 1920, fps: 30 },
+  format: FORMATS['9:16'],
   schema,
   example,
   examples,

@@ -1,0 +1,17 @@
+{
+  "role": "Pessoa desenvolvedora back-end",
+  "company": "Estúdio Prumo",
+  "location": "Recife, PE",
+  "workModel": "hybrid",
+  "contract": "CLT, 40 horas",
+  "salary": { "min": 9000, "max": 12500, "period": "month" },
+  "requirements": ["Experiência com APIs em produção", "PostgreSQL no dia a dia", "Gosto por escrever testes"],
+  "benefits": ["Plano de saúde sem coparticipação", "Vale-refeição de R$ 48 por dia", "Dois dias em casa por semana", "Verba anual para cursos"],
+  "callToAction": "Vem construir com a gente",
+  "contact": "prumo.example/vagas",
+  "applyBy": "2027-02-28",
+  "photoUrl": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1800&q=80&fm=jpg",
+  "primaryColor": "#3B5BFF",
+  "locale": "pt-BR",
+  "currency": "BRL"
+}

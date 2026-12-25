@@ -5,6 +5,10 @@ const FONTS = {
   'Vertikal Display': 'BricolageGrotesque-Bold.ttf',
   'Vertikal Text': 'Figtree-Medium.ttf',
   'Vertikal Text Bold': 'Figtree-Bold.ttf',
+  'Vertikal Wide': 'ArchivoExpanded-ExtraBold.ttf',
+  'Vertikal Poster': 'Anton-Regular.ttf',
+  'Vertikal Grotesk': 'FamiljenGrotesk-Bold.ttf',
+  'Vertikal Serif': 'YoungSerif-Regular.ttf',
 };
 
 /** Fonts ship with the project: system fonts would make the result depend on the machine. */

@@ -1,26 +1,8 @@
-import type { PropertyData } from './schema.ts';
-
-type Locale = PropertyData['locale'];
-
-const SYMBOLS: Record<PropertyData['currency'], string> = {
-  BRL: 'R$', USD: 'US$', EUR: '€', GBP: '£', MXN: 'MX$', ARS: 'AR$', CLP: 'CL$', COP: 'CO$',
-};
-
-/** Written by hand instead of with Intl so the output never changes with the ICU version. */
-function group(value: number, locale: Locale): string {
-  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, locale === 'en' ? ',' : '.');
-}
-
-export function formatPrice(price: number, currency: PropertyData['currency'], locale: Locale): string {
-  const symbol = currency === 'USD' && locale === 'en' ? '$' : SYMBOLS[currency];
-  const amount = group(price, locale);
-  return locale === 'en' ? `${symbol}${amount}` : `${symbol} ${amount}`;
-}
+import { decimalSeparator, groupThousands, type Locale } from '../../src/shared/localization.ts';
 
 export function formatArea(area: number, locale: Locale): string {
   const [whole, decimals] = String(Math.round(area * 10) / 10).split('.');
-  const separator = locale === 'en' ? '.' : ',';
-  return `${group(Number(whole), locale)}${decimals ? separator + decimals : ''} m²`;
+  return `${groupThousands(Number(whole), locale)}${decimals ? decimalSeparator(locale) + decimals : ''} m²`;
 }
 
 export const LABELS = {
@@ -35,5 +17,17 @@ export const LABELS = {
   es: {
     bedrooms: ['dormitorio', 'dormitorios'], bathrooms: ['baño', 'baños'], parkingSpots: ['cochera', 'cocheras'],
     area: 'de superficie', price: 'Precio', contact: 'Agenda tu visita con',
+  },
+  fr: {
+    bedrooms: ['chambre', 'chambres'], bathrooms: ['salle de bains', 'salles de bains'], parkingSpots: ['parking', 'parkings'],
+    area: 'de surface', price: 'Prix de vente', contact: 'Réservez votre visite avec',
+  },
+  de: {
+    bedrooms: ['Schlafzimmer', 'Schlafzimmer'], bathrooms: ['Badezimmer', 'Badezimmer'], parkingSpots: ['Stellplatz', 'Stellplätze'],
+    area: 'Fläche', price: 'Kaufpreis', contact: 'Besichtigung mit',
+  },
+  it: {
+    bedrooms: ['camera', 'camere'], bathrooms: ['bagno', 'bagni'], parkingSpots: ['posto auto', 'posti auto'],
+    area: 'di superficie', price: 'Prezzo', contact: 'Prenota una visita con',
   },
 } as const satisfies Record<Locale, unknown>;

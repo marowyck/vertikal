@@ -18,6 +18,8 @@ export interface Scene {
   /** First absolute frame in which the scene is drawn. */
   start: number;
   duration: number;
+  /** Frame that shows the scene at its best, for previews and covers. By default, one near its end. */
+  still?: number;
   /**
    * Must be a pure function of `frame` (local to the scene, 0-based).
    * No clocks and no randomness: the same input has to give the same pixels.
@@ -36,17 +38,18 @@ export interface TemplateScenes<Data> {
   buildScenes(input: SceneInput<Data>): Scene[];
 }
 
-/** Texts of a template in one language, by field path (`agent.name`). */
+/** Texts of a template in one language, by field path (`agent.name`, `slides.title`). */
 export interface TemplateTexts {
   name: string;
   description: string;
-  fields: Record<string, { label: string; note?: string }>;
+  fields: Record<string, { label: string; note?: string; options?: Record<string, string> }>;
 }
 
 export interface TemplateDefinition<Data = unknown> {
   id: string;
   name: string;
   description: string;
+  /** The default format. The others in FORMATS are drawn by the same scenes. */
   format: VideoFormat;
   schema: ZodType<Data>;
   example: unknown;

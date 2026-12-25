@@ -1,5 +1,5 @@
 import { type Canvas, createCanvas, loadImage } from '@napi-rs/canvas';
-import type { TemplateDefinition } from '../../catalog/index.ts';
+import type { TemplateDefinition, VideoFormat } from '../../catalog/index.ts';
 import { Timeline } from '../domain/timeline.ts';
 import { registerFonts } from './fonts.ts';
 import { createWatermark } from './watermark.ts';
@@ -12,9 +12,9 @@ export interface FramePainter {
 
 export async function createFramePainter(
   template: TemplateDefinition, data: unknown, imageFiles: Record<string, string>, watermark: boolean,
+  format: VideoFormat = template.format,
 ): Promise<FramePainter> {
   registerFonts();
-  const { format } = template;
   const images = Object.fromEntries(
     await Promise.all(Object.entries(imageFiles).map(async ([name, file]) => [name, await loadImage(file)] as const)),
   );

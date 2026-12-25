@@ -1,3 +1,4 @@
+export { ASPECT_RATIOS, type AspectRatio, DEFAULT_RATIO, formatFor, FORMATS } from './domain/formats.ts';
 export { defineTemplate } from './domain/template.ts';
 export type {
   MediaManifest, Scene, SceneInput, TemplateDefinition, TemplateScenes, TemplateTexts, VideoFormat,
