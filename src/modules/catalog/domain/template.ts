@@ -74,6 +74,8 @@ export interface TemplateDefinition<Data = unknown> {
   media(data: Data): MediaManifest;
   /** Optional: fields a brand can fill in when the request leaves them out. `data` is the request, not checked yet. */
   brand?(brand: BrandDetails, data: Record<string, unknown>): Record<string, unknown>;
+  /** Optional: what people call a video made with this data, to find it in a list. */
+  title?(data: Data): string;
   /** Lazy, so that processes that never render do not load drawing code. */
   scenes(): Promise<TemplateScenes<Data>>;
 }

@@ -1,29 +1,25 @@
-import { existsSync } from 'node:fs';
 import { ASPECT_RATIOS, DEFAULT_RATIO, type TemplateDefinition } from '../../src/modules/catalog/index.ts';
 import { textsOf } from '../docs/template-page.ts';
 import { locales, type SiteLocale } from '../i18n/index.ts';
-import { SHOWCASE } from '../showcase.ts';
 import type { PlaygroundTexts } from '../texts.ts';
 import { footer } from './footer.ts';
 import { docsPath, esc, page } from './html.ts';
+import { sortTemplates, stillOf } from './panel.ts';
 
 export function playground(locale: SiteLocale, version: string, publicUrl: string, templates: readonly TemplateDefinition[]): string {
   const { nav, playground: m } = locale.messages;
   const languageLinks = locales
     .map((l) => `<a href="${l.path}playground/" hreflang="${l.tag}" lang="${l.tag}"${l === locale ? ' aria-current="page"' : ''}>${l.name}</a>`).join('');
   const alternates = locales.map((l) => `<link rel="alternate" hreflang="${l.tag}" href="${publicUrl}${l.path}playground/">`).join('\n');
-  // Those of the landing page first, in the same order; new ones follow.
-  const order = SHOWCASE.map(({ id }) => id as string);
-  const rank = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
-  const sorted = templates.toSorted((a, b) => rank(a.id) - rank(b.id));
+  const sorted = sortTemplates(templates);
   const texts: PlaygroundTexts = {
     ui: m,
     templates: Object.fromEntries(templates.flatMap(({ id, translations }) => (translations?.[locale.tag] ? [[id, translations[locale.tag]!]] : []))),
     examples: Object.fromEntries(templates.map(({ id, examples }) => [id, (examples?.[locale.tag] ?? {}) as Record<string, unknown>])),
   };
   const still = (id: string) => {
-    const path = `/assets/media/${locale.video}-${id}.webp`;
-    return existsSync(new URL(`..${path}`, import.meta.url)) ? `<img src="${path}" alt="" width="480" height="853">` : '<i></i>';
+    const path = stillOf(locale, id);
+    return path ? `<img src="${path}" alt="" width="480" height="853">` : '<i></i>';
   };
   const codes = ['JSON', 'curl', 'JavaScript'];
   return page({
@@ -32,6 +28,7 @@ export function playground(locale: SiteLocale, version: string, publicUrl: strin
 <a class="skip" href="#form">${esc(nav.skip)}</a>
 <header class="bar"><a class="wordmark" href="${locale.path}">Vertikal</a><nav>
   <a href="${docsPath(locale.tag)}">${esc(nav.docs)}</a>
+  <a href="${locale.path}enter/">${esc(locale.panel.enter.title)}</a>
   <details class="languages"><summary aria-label="${esc(nav.language)}: ${locale.name}">${locale.name}</summary><div>${languageLinks}</div></details>
 </nav></header>
 <main class="studio">

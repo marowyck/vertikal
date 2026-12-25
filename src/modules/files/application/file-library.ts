@@ -97,6 +97,12 @@ export class FileLibrary {
     };
   }
 
+  async get(clientId: string, id: string): Promise<FileView> {
+    const file = await this.#deps.files.find(clientId, id);
+    if (!file) throw new AppError('not_found', 'File not found');
+    return this.#view(file);
+  }
+
   async delete(clientId: string, id: string): Promise<void> {
     const { db, files, storage, usedBy, onStorageError } = this.#deps;
     const file = await files.find(clientId, id);

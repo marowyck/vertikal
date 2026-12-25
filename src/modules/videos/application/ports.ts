@@ -10,6 +10,8 @@ export interface VideoQuery {
   templateId: string | undefined;
   after: PagePosition | undefined;
   limit: number;
+  /** Also reads what the client sent, which may be long. */
+  withData?: boolean;
 }
 
 export interface VideoRepository {

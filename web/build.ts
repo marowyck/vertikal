@@ -10,6 +10,7 @@ import { buildGuides } from './docs/guide.ts';
 import { docsPage, searchIndex } from './pages/docs.ts';
 import { LEGAL_LOCALES, legalPage, legalPages } from './pages/legal.ts';
 import { landing } from './pages/landing.ts';
+import { appPage, enterPage } from './pages/panel.ts';
 import { playground } from './pages/playground.ts';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -20,7 +21,7 @@ assertComplete();
 await rm(dist, { recursive: true, force: true });
 await cp(join(root, 'assets'), join(dist, 'assets'), { recursive: true });
 await build({
-  entryPoints: ['client/landing.ts', 'client/playground.ts', 'client/docs.ts', 'client/legal.ts', 'styles/base.css', 'styles/landing.css', 'styles/playground.css', 'styles/docs.css'].map((f) => join(root, f)),
+  entryPoints: ['client/landing.ts', 'client/playground.ts', 'client/docs.ts', 'client/legal.ts', 'client/enter.ts', 'client/app.ts', 'styles/base.css', 'styles/landing.css', 'styles/playground.css', 'styles/panel.css', 'styles/docs.css'].map((f) => join(root, f)),
   outdir: join(dist, 'assets'), entryNames: '[name]', bundle: true, format: 'esm', minify: true, target: 'es2022', external: ['/assets/*'], logLevel: 'warning',
 });
 
@@ -37,6 +38,8 @@ const templates = (await loadTemplates()).all();
 for (const locale of locales) {
   await write(locale.path, landing(locale, version, publicUrl, templates));
   await write(join(locale.path, 'playground'), playground(locale, version, publicUrl, templates));
+  await write(join(locale.path, 'enter'), enterPage(locale, version, templates));
+  await write(join(locale.path, 'app'), appPage(locale, version, templates));
 }
 const guides = buildGuides(templates);
 for (const guide of guides) {

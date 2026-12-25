@@ -127,6 +127,10 @@ class Files {
     return this.#http.request('GET', '/v1/files', { query, signal });
   }
 
+  get(id: string, options: { signal?: AbortSignal } = {}): Promise<StoredFile> {
+    return this.#http.request('GET', `/v1/files/${encodeURIComponent(id)}`, options);
+  }
+
   async delete(id: string, options: { signal?: AbortSignal } = {}): Promise<void> {
     await this.#http.request('DELETE', `/v1/files/${encodeURIComponent(id)}`, options);
   }

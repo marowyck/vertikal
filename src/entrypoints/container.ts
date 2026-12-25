@@ -11,7 +11,7 @@ import { FileLibrary, FileRepository, MakeThumbnails, MediaRules } from '../modu
 import { FetchMedia, SafeHttp, UrlPolicy } from '../modules/media/index.ts';
 import { Webhooks } from '../modules/notifications/index.ts';
 import {
-  BullRenderQueue, CreateVideos, EraseVideos, GetVideo, ListVideos, PostgresIdempotencyStore, PostgresVideoRepository, PreviewVideo,
+  BullRenderQueue, CreateVideos, EraseVideos, GetVideo, ListVideos, PostgresIdempotencyStore, PostgresVideoRepository, PanelVideos, PreviewVideo,
   ProcessPreview, ProcessVideo, RedisPreviewQueue, RequestValidator, WORK_PREFIX,
 } from '../modules/videos/index.ts';
 import type { Config } from '../shared/config.ts';
@@ -74,6 +74,8 @@ export async function createContainer(config: Config, options: ContainerOptions 
   const signIn = new SignIn({ db, accounts, mailer: options.mailer ?? smtp, publicUrl: config.PUBLIC_URL });
   const team = new Team({ db, accounts, signIn, clientName: (id) => access.clientName(id) });
 
+  const listVideos = new ListVideos(videos, storage);
+
   return {
     config, log, db, redis, templates, access, storage, queue, queueName, previewQueueName, videos, usage, webhooks, workDir,
     accounts, signIn, team, brands, fileLibrary,
@@ -84,7 +86,8 @@ export async function createContainer(config: Config, options: ContainerOptions 
       onEnqueueError: (err) => log.error({ err }, 'could not queue videos; the worker sweep will'),
     }),
     getVideo: new GetVideo(videos, storage),
-    listVideos: new ListVideos(videos, storage),
+    listVideos,
+    panelVideos: new PanelVideos(videos, listVideos, templates, storage),
     eraseVideos: new EraseVideos({
       db, videos, storage, usage, retentionDays: config.VIDEO_RETENTION_DAYS,
       onStorageError: (err) => log.error({ err }, 'could not remove files; the worker sweep will try again'),

@@ -12,6 +12,18 @@ export interface ClientLimits {
   test: number | null;
 }
 
+export interface ClientKey {
+  id: string;
+  name: string | null;
+  hint: string;
+  mode: KeyMode;
+  monthlyLimit: number | null;
+  used: number;
+  createdAt: Date;
+}
+
+const generateWebhookSecret = () => `whsec_${randomBytes(32).toString('base64url')}`;
+
 export class AccessRepository {
   readonly #db: Queryable;
   readonly #secrets: SecretBox;
@@ -36,7 +48,8 @@ export class AccessRepository {
     if (!rows[0]) return undefined;
     const { suspended, ...caller } = rows[0];
     if (suspended) throw new AppError('account_suspended', 'This account is suspended. Contact the operator of the service');
-    return caller;
+    // Without any limit at all there is nothing to use, instead of everything.
+    return caller.monthlyLimit === null && caller.clientLimit === null ? { ...caller, clientLimit: 0 } : caller;
   }
 
   /**
@@ -77,7 +90,7 @@ export class AccessRepository {
 
   async createClient(name: string): Promise<{ id: string; webhookSecret: string }> {
     const id = randomUUID();
-    const webhookSecret = `whsec_${randomBytes(32).toString('base64url')}`;
+    const webhookSecret = generateWebhookSecret();
     await this.#db.query('INSERT INTO clients (id, name, webhook_secret_encrypted) VALUES ($1, $2, $3)', [
       id, name, this.#secrets.seal(webhookSecret),
     ]);
@@ -91,19 +104,38 @@ export class AccessRepository {
     return this.#secrets.open(rows[0]!.sealed);
   }
 
-  async createKey(clientId: string, mode: KeyMode, limits: { monthlyLimit: number | null; requestsPerMinute: number }) {
+  /** The next webhook is already signed with the new one. */
+  async rotateWebhookSecret(clientId: string): Promise<string> {
+    const secret = generateWebhookSecret();
+    await this.#db.query('UPDATE clients SET webhook_secret_encrypted = $2 WHERE id = $1', [clientId, this.#secrets.seal(secret)]);
+    return secret;
+  }
+
+  async createKey(clientId: string, mode: KeyMode, limits: { monthlyLimit: number | null; requestsPerMinute: number; name?: string }) {
     const { secret, hash, hint } = generateApiKey(mode);
     const id = randomUUID();
     await this.#db.query(
-      `INSERT INTO api_keys (id, client_id, mode, hint, key_hash, monthly_limit, requests_per_minute)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [id, clientId, mode, hint, hash, limits.monthlyLimit, limits.requestsPerMinute],
+      `INSERT INTO api_keys (id, client_id, mode, hint, key_hash, monthly_limit, requests_per_minute, name)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [id, clientId, mode, hint, hash, limits.monthlyLimit, limits.requestsPerMinute, limits.name ?? null],
     );
     return { id, secret };
   }
 
-  async revokeKey(id: string): Promise<boolean> {
-    const { rowCount } = await this.#db.query('UPDATE api_keys SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL AND NOT internal', [id]);
+  /** Active keys, as their owner sees them. */
+  async keysOf(clientId: string): Promise<ClientKey[]> {
+    return (await this.#db.query<ClientKey>(
+      `SELECT k.id, k.name, k.hint, k.mode, k.monthly_limit AS "monthlyLimit", coalesce(u.used, 0) AS used, k.created_at AS "createdAt"
+         FROM api_keys k LEFT JOIN usage_periods u ON u.api_key_id = k.id AND u.period = date_trunc('month', now() AT TIME ZONE 'UTC')::date
+        WHERE k.client_id = $1 AND NOT k.internal AND k.revoked_at IS NULL ORDER BY k.created_at, k.id`, [clientId],
+    )).rows;
+  }
+
+  /** With a client, only a key of that client. */
+  async revokeKey(id: string, clientId?: string): Promise<boolean> {
+    const { rowCount } = await this.#db.query(
+      'UPDATE api_keys SET revoked_at = now() WHERE id = $1 AND ($2::uuid IS NULL OR client_id = $2) AND revoked_at IS NULL AND NOT internal', [id, clientId ?? null],
+    );
     return rowCount === 1;
   }
 

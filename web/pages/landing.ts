@@ -40,6 +40,7 @@ export function landing(locale: SiteLocale, version: string, publicUrl: string, 
   <nav>
     <a class="to-docs" href="${docs}">${esc(m.nav.docs)}</a>
     <a href="${locale.path}playground/">${esc(m.nav.playground)}</a>
+    <a href="${locale.path}enter/">${esc(locale.panel.enter.title)}</a>
     <details class="languages"><summary aria-label="${esc(m.nav.language)}: ${locale.name}">${locale.name}</summary><div>${languageLinks}</div></details>
   </nav>
 </header>

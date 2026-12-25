@@ -33,6 +33,16 @@ export class UsageLedger {
     return rows[0]!;
   }
 
+  /** The latest months with any video, newest first. */
+  async months(db: Queryable, clientId: string, count: number): Promise<{ month: string; live: number; test: number }[]> {
+    const { rows } = await db.query<{ month: string; live: number; test: number }>(
+      `SELECT to_char(period, 'YYYY-MM') AS month, coalesce(sum(used) FILTER (WHERE mode = 'live'), 0)::int AS live,
+              coalesce(sum(used) FILTER (WHERE mode = 'test'), 0)::int AS test
+         FROM client_usage WHERE client_id = $1 GROUP BY period HAVING sum(used) > 0 ORDER BY period DESC LIMIT $2`, [clientId, count],
+    );
+    return rows;
+  }
+
   async refund(tx: Transaction, apiKeyId: string, period: string): Promise<void> {
     await tx.query(
       `UPDATE client_usage u SET used = greatest(u.used - 1, 0) FROM api_keys k

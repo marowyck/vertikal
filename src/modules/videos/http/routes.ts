@@ -17,12 +17,17 @@ export const MAX_BATCH = 100;
 const previewRequest = z.strictObject({ template: z.string().max(100), data: z.unknown(), format: z.enum(ASPECT_RATIOS).optional(), brand: z.string().max(100).optional() });
 const videoRequest = previewRequest.extend({ webhookUrl: z.string().max(2048).optional() });
 const batchRequest = z.strictObject({ videos: z.array(videoRequest).min(1).max(MAX_BATCH) });
-const listQuery = z.strictObject({
+export const listQuery = z.strictObject({
   status: z.enum(VIDEO_STATUSES).optional(), template: z.string().max(100).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20), cursor: z.string().max(200).optional(),
 });
 const idempotencyKey = z.string().regex(/^[\x21-\x7e]{1,255}$/).optional();
-const videoId = z.uuid();
+
+export function idOf(params: { id: string }): string {
+  const id = z.uuid().safeParse(params.id);
+  if (!id.success) throw new AppError('not_found', 'Video not found');
+  return id.data;
+}
 
 export interface VideoRoutesOptions {
   templates: TemplateRegistry;
@@ -62,12 +67,6 @@ export async function videoRoutes(app: FastifyInstance, options: VideoRoutesOpti
     reply.header('Cache-Control', 'no-store');
     return listVideos.execute(request.caller.clientId, filters);
   });
-
-  const idOf = (params: { id: string }) => {
-    const id = videoId.safeParse(params.id);
-    if (!id.success) throw new AppError('not_found', 'Video not found');
-    return id.data;
-  };
 
   app.get<{ Params: { id: string } }>('/v1/videos/:id', { schema: getSchemas }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');

@@ -37,9 +37,9 @@ export class PostgresVideoRepository implements VideoRepository {
     return rows[0] && Video.restore(rows[0]);
   }
 
-  async listForClient(clientId: string, { status, templateId, after, limit }: VideoQuery): Promise<Video[]> {
+  async listForClient(clientId: string, { status, templateId, after, limit, withData }: VideoQuery): Promise<Video[]> {
     const { rows } = await this.#db.query<VideoState>(
-      `SELECT ${WITHOUT_DATA} FROM videos
+      `SELECT ${withData ? COLUMNS : WITHOUT_DATA} FROM videos
         WHERE client_id = $1 AND deleted_at IS NULL
           AND ($2::text IS NULL OR status = $2) AND ($3::text IS NULL OR template_id = $3)
           AND ($4::timestamptz IS NULL OR (created_at, id) < ($4, $5::uuid))

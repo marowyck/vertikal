@@ -11,7 +11,8 @@ export interface ObjectStorage {
   get(key: string): Promise<Buffer>;
   /** Removing something that is not there is not an error. */
   remove(keys: string[]): Promise<void>;
-  temporaryUrl(key: string, downloadName: string): Promise<{ url: string; expiresAt: Date }>;
+  /** Browsers show the file, or save it when asked to. */
+  temporaryUrl(key: string, downloadName: string, options?: { save?: boolean }): Promise<{ url: string; expiresAt: Date }>;
 }
 
 export class S3Storage implements ObjectStorage {
@@ -62,11 +63,11 @@ export class S3Storage implements ObjectStorage {
     await Promise.all(keys.map((key) => this.#client.send(new DeleteObjectCommand({ Bucket: this.#bucket, Key: key }))));
   }
 
-  async temporaryUrl(key: string, downloadName: string): Promise<{ url: string; expiresAt: Date }> {
+  async temporaryUrl(key: string, downloadName: string, { save = false }: { save?: boolean } = {}): Promise<{ url: string; expiresAt: Date }> {
     const expiresAt = new Date(Date.now() + this.#ttlSeconds * 1000);
     const url = await getSignedUrl(
       this.#publicClient,
-      new GetObjectCommand({ Bucket: this.#bucket, Key: key, ResponseContentDisposition: `inline; filename*=UTF-8''${encodeURIComponent(downloadName)}` }),
+      new GetObjectCommand({ Bucket: this.#bucket, Key: key, ResponseContentDisposition: `${save ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(downloadName)}` }),
       { expiresIn: this.#ttlSeconds },
     );
     return { url, expiresAt };

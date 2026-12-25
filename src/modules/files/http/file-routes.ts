@@ -50,6 +50,10 @@ const schemas = {
       ...failures({}),
     },
   },
+  get: {
+    ...base, summary: 'Get a file', params: { type: 'object', properties: { id: { type: 'string', format: 'uuid' } } },
+    response: { 200: { description: 'The file, with fresh links', ...file }, ...failures({ 404: ['No such file for this client', 'not_found'] }) },
+  },
   delete: {
     ...base, summary: 'Delete a file', description: 'Videos that are already made keep working.',
     params: { type: 'object', properties: { id: { type: 'string', format: 'uuid' } } },
@@ -84,10 +88,19 @@ export async function fileRoutes(app: FastifyInstance, { library, maxBytes, auth
     return library.list(request.caller.clientId, parseInput(listQuery, request.query));
   });
 
-  app.delete<{ Params: { id: string } }>('/v1/files/:id', { schema: schemas.delete }, async (request, reply) => {
-    const id = z.uuid().safeParse(request.params.id);
+  type ById = { Params: { id: string } };
+  const idOf = (params: { id: string }) => {
+    const id = z.uuid().safeParse(params.id);
     if (!id.success) throw new AppError('not_found', 'File not found');
-    await library.delete(request.caller.clientId, id.data);
+    return id.data;
+  };
+  app.get<ById>('/v1/files/:id', { schema: schemas.get }, async (request, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    return library.get(request.caller.clientId, idOf(request.params));
+  });
+
+  app.delete<ById>('/v1/files/:id', { schema: schemas.delete }, async (request, reply) => {
+    await library.delete(request.caller.clientId, idOf(request.params));
     return reply.code(204).send();
   });
 }

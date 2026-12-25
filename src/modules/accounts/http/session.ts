@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest, preHandlerAsyncHookHandler } from 'fastify';
 import { AppError } from '../../../shared/errors.ts';
-import type { AccessRepository } from '../../access/index.ts';
+import type { AccessRepository, RateLimiter } from '../../access/index.ts';
 import type { SignIn } from '../application/sign-in.ts';
 import type { Account, Admin, Member } from '../domain/person.ts';
 import { SESSION_MAX_DAYS } from '../domain/token.ts';
@@ -16,13 +16,15 @@ declare module 'fastify' {
 export class SessionGuard {
   readonly #signIn: SignIn;
   readonly #access: AccessRepository;
+  readonly #limiter: RateLimiter;
   readonly #origin: string;
   readonly #cookie: string;
   readonly #attributes: string;
 
-  constructor(signIn: SignIn, access: AccessRepository, publicUrl: string) {
+  constructor(signIn: SignIn, access: AccessRepository, limiter: RateLimiter, publicUrl: string) {
     this.#signIn = signIn;
     this.#access = access;
+    this.#limiter = limiter;
     const { origin, protocol } = new URL(publicUrl);
     this.#origin = origin;
     // Browsers only accept the "__Host-" prefix with Secure, and it keeps other subdomains from planting a cookie.
@@ -63,6 +65,8 @@ export class SessionGuard {
     const account = await this.#identify(request);
     if (account.kind !== 'member') throw new AppError('forbidden', 'Only for people of a client');
     request.caller = await this.#access.panelCaller(account.clientId);
+    const rate = await this.#limiter.hit(`session:${request.sessionId}`, request.caller.requestsPerMinute);
+    if (!rate.allowed) throw new AppError('rate_limited', 'Too many requests. Wait a minute');
   };
 
   owner: preHandlerAsyncHookHandler = async (request) => {

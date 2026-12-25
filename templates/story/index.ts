@@ -25,5 +25,6 @@ export default defineTemplate<StoryData>({
     // Only the last slide has a place for it.
     ...(callToAction === undefined ? {} : { contact }),
   }),
+  title: ({ slides }) => slides[0]!.title,
   scenes: () => import('./scenes/index.ts'),
 });

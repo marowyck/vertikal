@@ -34,7 +34,7 @@ console.log(video.url);
 | `videos.get(id)`, `videos.list(filters)`, `videos.listAll(filters)` | Reads one, a page or all |
 | `videos.delete(id)` | Removes files and data for good |
 | `files.upload(bytes, { name })` | Keeps a photo, logo or music. Put its `reference` where an address goes |
-| `files.list(filters)`, `files.delete(id)` | Reads a page of files, or removes one |
+| `files.get(id)`, `files.list(filters)`, `files.delete(id)` | Reads one or a page of files, or removes one |
 | `brands.create(brand)`, `.list()`, `.replace(id, brand)`, `.delete(id)` | Keeps logo, colour and contact. Then send `brand: id` with each video |
 | `preview(request)` | One picture per scene, without using your month |
 | `usage()` | What is left of the month |

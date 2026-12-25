@@ -9,7 +9,7 @@ import { LEGAL_LOCALES, LEGAL_PAGES, legalPages } from '../../web/pages/legal.ts
 
 const addresses = new Set([
   '/docs/api',
-  ...locales.flatMap(({ path }) => [path, `${path}playground/`]),
+  ...locales.flatMap(({ path }) => [path, `${path}playground/`, `${path}enter/`]),
   ...buildGuides((await loadTemplates()).all()).flatMap(({ pages }) => pages.map(({ href }) => href)),
   ...LEGAL_LOCALES.flatMap((locale) => legalPages(locale).map(({ href }) => href)),
 ]);

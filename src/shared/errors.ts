@@ -37,4 +37,5 @@ export type ErrorCode =
   | 'last_owner'
   | 'file_in_use'
   | 'storage_full'
-  | 'too_many_brands';
+  | 'too_many_brands'
+  | 'too_many_keys';

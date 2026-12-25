@@ -12,5 +12,6 @@ export default defineTemplate<{ label: string; photo: string; logo: string; agen
   example: { label: 'Hi', photo: 'https://example.com/a.jpg', logo: 'https://example.com/b.jpg', agent: { name: 'Ana', city: 'here' } },
   media: ({ photo, logo }) => ({ images: { photo, logo } }),
   brand: ({ name, logoUrl }) => ({ label: name, logo: logoUrl, agent: { name, city: 'here' } }),
+  title: ({ label }) => label,
   scenes: async () => ({ buildScenes: () => [{ id: 'only', start: 0, duration: 10, draw: () => {} }] }),
 });

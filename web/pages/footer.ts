@@ -5,7 +5,7 @@ const YEAR = new Date().getFullYear();
 
 /** The same on every page. `languages` leads to the current page in each language it has. */
 export function footer(tag: string, languages: { tag: string; name: string; href: string }[]): string {
-  const { path, messages: { footer: m, nav } } = locales.find((l) => l.tag === tag)!;
+  const { path, panel, messages: { footer: m, nav } } = locales.find((l) => l.tag === tag)!;
   const docs = docsPath(tag);
   const legal = legalPath(tag);
   // The guide and the legal texts exist in two languages; elsewhere the link says where it leads.
@@ -17,7 +17,7 @@ export function footer(tag: string, languages: { tag: string; name: string; href
   <div class="map">
     <div class="about"><a class="wordmark" href="${path}">Vertikal</a><p>${esc(m.tagline)}</p><p class="contact" hidden><a data-contact>${esc(m.contact)}</a></p></div>
     <nav aria-label="Vertikal">
-      ${group(m.product, `<li><a href="${path}playground/">${esc(nav.playground)}</a></li>${link(`${docs}templates/`, m.templates)}${link(`${docs}formats/`, m.formats)}${link(`${docs}batch/`, m.batch)}`)}
+      ${group(m.product, `<li><a href="${path}playground/">${esc(nav.playground)}</a></li><li><a href="${path}enter/">${esc(panel.enter.title)}</a></li>${link(`${docs}templates/`, m.templates)}${link(`${docs}formats/`, m.formats)}${link(`${docs}batch/`, m.batch)}`)}
       ${group(m.developers, `${link(docs, m.guide)}<li><a href="/docs/api" hreflang="en">${esc(m.reference)}</a></li>${link(`${docs}javascript/`, m.library)}${link(`${docs}security/`, m.security)}`)}
       ${group(m.legal, `${link(`${legal}terms/`, m.terms)}${link(`${legal}privacy/`, m.privacy)}${link(`${legal}acceptable-use/`, m.acceptableUse)}${link(`${legal}data-processing/`, m.dataProcessing)}`)}
     </nav>

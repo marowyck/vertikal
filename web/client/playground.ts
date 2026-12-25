@@ -1,7 +1,8 @@
 import type { PlaygroundTexts } from '../texts.ts';
-import { element, fill, type Schema, SchemaForm } from './form.ts';
+import { fill, type Schema, SchemaForm } from './form.ts';
 import { castLight } from './glow.ts';
 import { closeLanguageMenu } from './languages.ts';
+import { showScenes } from './scenes.ts';
 import { fillSite, siteConfig } from './site-config.ts';
 import { copyFrom, tabs } from './tabs.ts';
 
@@ -153,18 +154,7 @@ async function preview(): Promise<void> {
   const { images, durationSeconds } = await call<PreviewView>('/v1/previews', request());
   const seconds = Math.round(durationSeconds).toLocaleString(document.documentElement.lang);
   show('preview', fill(ui.previewed, { count: images.length, seconds }));
-  const select = (index: number) => {
-    picture.src = images[index]!.image;
-    picture.alt = fill(ui.scene, { n: index + 1 });
-    scenes.querySelectorAll('button').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-  };
-  scenes.replaceChildren(...images.map(({ image }, i) => {
-    const button = element('button', { type: 'button' }, element('img', { src: image, alt: fill(ui.scene, { n: i + 1 }) }));
-    button.addEventListener('click', () => select(i));
-    return button;
-  }));
-  scenes.hidden = false;
-  select(0);
+  showScenes(scenes, picture, images, (n) => fill(ui.scene, { n }));
 }
 
 async function make(): Promise<void> {

@@ -21,5 +21,6 @@ export default defineTemplate<OfferData>({
     ...(data.musicUrl ? { audio: data.musicUrl } : {}),
   }),
   brand: ({ logoUrl, primaryColor, contact, locale, currency, musicUrl }) => ({ logoUrl, primaryColor, contact, locale, currency, musicUrl }),
+  title: ({ productName }) => productName,
   scenes: () => import('./scenes/index.ts'),
 });

@@ -35,10 +35,12 @@ export interface AccountRoutesOptions {
   guard: SessionGuard;
   limiter: RateLimiter;
   clientName(clientId: string): Promise<string>;
+  /** So that the pages refuse a file that is too large before sending it. */
+  maxFileBytes: number;
 }
 
 /** Signing in, sessions and people. For the pages of the site only, so it is not in the public reference. */
-export async function accountRoutes(app: FastifyInstance, { signIn, team, accounts, guard, limiter, clientName }: AccountRoutesOptions): Promise<void> {
+export async function accountRoutes(app: FastifyInstance, { signIn, team, accounts, guard, limiter, clientName, maxFileBytes }: AccountRoutesOptions): Promise<void> {
   const limitAddress = async (ip: string) => {
     const rate = await limiter.hit(`sign-in:${ip}`, ATTEMPTS_PER_ADDRESS, HOUR);
     if (!rate.allowed) throw new AppError('rate_limited', 'Too many attempts. Try again later');
@@ -64,7 +66,7 @@ export async function accountRoutes(app: FastifyInstance, { signIn, team, accoun
   });
 
   app.get('/me', { onRequest: guard.person }, async ({ account }) => ({
-    kind: account.kind, id: account.id, email: account.email, language: account.language,
+    kind: account.kind, id: account.id, email: account.email, language: account.language, maxFileBytes,
     ...(account.kind === 'member' ? { role: account.role, client: await clientName(account.clientId) } : {}),
   }));
 
