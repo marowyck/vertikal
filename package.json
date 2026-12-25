@@ -8,7 +8,11 @@
   },
   "description": "Template-based vertical video API. JSON in, MP4 out.",
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc --noEmit -p web/tsconfig.json"
+    "typecheck": "tsc --noEmit",
+    "build:web": "node web/build.ts",
+    "test": "sh scripts/test.sh",
+    "test:unit": "vitest run tests/unit",
+    "admin": "docker compose run --rm api node src/entrypoints/admin-cli.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",
@@ -22,6 +26,7 @@
     "ioredis": "^6.2.0",
     "ipaddr.js": "^2.5.0",
     "pg": "^8.23.1",
+    "pino": "^10.4.0",
     "undici": "^8.14.1",
     "zod": "^4.6.7"
   },

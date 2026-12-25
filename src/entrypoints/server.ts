@@ -19,7 +19,7 @@ export async function createServer(container: Container) {
   const { config, templates, access, limiter, createVideos, getVideo } = container;
   const app = Fastify({
     logger: { level: config.LOG_LEVEL, redact: ['req.headers.authorization'] },
-    trustProxy: config.TRUSTED_PROXIES || false,
+    trustProxy: (_address, hop) => hop < config.TRUSTED_PROXIES,
     routerOptions: { ignoreTrailingSlash: true },
   });
 

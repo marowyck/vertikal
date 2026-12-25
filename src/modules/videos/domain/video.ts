@@ -1,0 +1,84 @@
+export const VIDEO_STATUSES = ['queued', 'rendering', 'ready', 'failed'] as const;
+export type VideoStatus = (typeof VIDEO_STATUSES)[number];
+
+export interface VideoFailure {
+  code: string;
+  message: string;
+}
+
+export interface VideoState {
+  id: string;
+  clientId: string;
+  apiKeyId: string;
+  templateId: string;
+  data: unknown;
+  watermark: boolean;
+  webhookUrl: string | null;
+  /** Month whose limit this video used, needed to give it back. */
+  usagePeriod: string;
+  status: VideoStatus;
+  progress: number;
+  attempts: number;
+  outputKey: string | null;
+  error: VideoFailure | null;
+  createdAt: Date;
+  startedAt: Date | null;
+  finishedAt: Date | null;
+}
+
+export type NewVideo = Pick<
+  VideoState, 'id' | 'clientId' | 'apiKeyId' | 'templateId' | 'data' | 'watermark' | 'webhookUrl' | 'usagePeriod' | 'createdAt'
+>;
+
+export const MAX_ATTEMPTS = 3;
+
+/** queued -> rendering -> ready | failed. A finished video never changes again. */
+export class Video {
+  readonly state: Readonly<VideoState>;
+
+  private constructor(state: VideoState) {
+    this.state = state;
+  }
+
+  static create(input: NewVideo): Video {
+    return new Video({
+      ...input, status: 'queued', progress: 0, attempts: 0, outputKey: null, error: null, startedAt: null, finishedAt: null,
+    });
+  }
+
+  static restore(state: VideoState): Video {
+    return new Video(state);
+  }
+
+  get isFinished(): boolean {
+    return this.state.status === 'ready' || this.state.status === 'failed';
+  }
+
+  get canRetry(): boolean {
+    return !this.isFinished && this.state.attempts < MAX_ATTEMPTS;
+  }
+
+  /** Also accepts a video already rendering: its worker may have died. */
+  startRendering(now: Date): Video {
+    this.#assertOpen('start');
+    return new Video({ ...this.state, status: 'rendering', progress: 0, attempts: this.state.attempts + 1, startedAt: now });
+  }
+
+  complete(outputKey: string, now: Date): Video {
+    this.#assertRendering('complete');
+    return new Video({ ...this.state, status: 'ready', progress: 100, outputKey, finishedAt: now });
+  }
+
+  fail(error: VideoFailure, now: Date): Video {
+    this.#assertOpen('fail');
+    return new Video({ ...this.state, status: 'failed', error, finishedAt: now });
+  }
+
+  #assertOpen(action: string): void {
+    if (this.isFinished) throw new Error(`Cannot ${action} a video that is ${this.state.status}`);
+  }
+
+  #assertRendering(action: string): void {
+    if (this.state.status !== 'rendering') throw new Error(`Cannot ${action} a video that is ${this.state.status}`);
+  }
+}
