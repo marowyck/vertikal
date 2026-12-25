@@ -1,4 +1,4 @@
-import type { FastifyInstance, onRequestAsyncHookHandler } from 'fastify';
+import type { FastifyInstance, FastifyRequest, onRequestAsyncHookHandler } from 'fastify';
 import { z } from 'zod';
 import type { Queryable } from '../../../shared/database.ts';
 import { AppError } from '../../../shared/errors.ts';
@@ -23,10 +23,12 @@ export interface AccessPanelOptions {
   member: onRequestAsyncHookHandler;
   /** After `member`: lets only owners through. */
   owner: onRequestAsyncHookHandler;
+  /** Keeps what was done, by whom. */
+  record(request: FastifyRequest, action: 'key_created' | 'key_revoked' | 'webhook_rotated', details?: Record<string, string | number | null>): Promise<void>;
 }
 
 /** Usage, API keys and the webhook secret, for the people of a client. */
-export async function accessPanelRoutes(app: FastifyInstance, { db, access, usage, member, owner }: AccessPanelOptions): Promise<void> {
+export async function accessPanelRoutes(app: FastifyInstance, { db, access, usage, member, owner, record }: AccessPanelOptions): Promise<void> {
   app.get('/usage', { onRequest: member }, async ({ caller: { clientId } }) => {
     const now = new Date();
     const [limits, months] = await Promise.all([access.clientLimits(clientId), usage.months(db, clientId, MONTHS_SHOWN)]);
@@ -39,20 +41,28 @@ export async function accessPanelRoutes(app: FastifyInstance, { db, access, usag
 
   const owners = { onRequest: [member, owner] };
   app.get('/keys', owners, async ({ caller }) => ({ keys: await access.keysOf(caller.clientId) }));
-  app.post('/keys', owners, async ({ caller, body }, reply) => {
+  app.post('/keys', owners, async (request, reply) => {
+    const { caller, body } = request;
     const { name, mode, monthlyLimit } = parseInput(keyBody, body);
     if (!((await access.clientLimits(caller.clientId))?.[mode])) {
       throw new AppError('validation_failed', 'Some fields are invalid', [{ path: 'mode', message: 'The account has no videos of this kind' }]);
     }
     if ((await access.keysOf(caller.clientId)).length >= MAX_KEYS) throw new AppError('too_many_keys', `An account may have up to ${MAX_KEYS} keys`);
-    return reply.code(201).send(await access.createKey(caller.clientId, mode, { monthlyLimit, requestsPerMinute: REQUESTS_PER_MINUTE, name }));
+    const key = await access.createKey(caller.clientId, mode, { monthlyLimit, requestsPerMinute: REQUESTS_PER_MINUTE, name });
+    await record(request, 'key_created', { name, mode });
+    return reply.code(201).send(key);
   });
-  app.delete<{ Params: { id: string } }>('/keys/:id', owners, async ({ caller, params }, reply) => {
-    const id = z.uuid().safeParse(params.id);
-    if (!id.success || !(await access.revokeKey(id.data, caller.clientId))) throw new AppError('not_found', 'Key not found');
+  app.delete<{ Params: { id: string } }>('/keys/:id', owners, async (request, reply) => {
+    const id = z.uuid().safeParse(request.params.id);
+    if (!id.success || !(await access.revokeKey(id.data, request.caller.clientId))) throw new AppError('not_found', 'Key not found');
+    await record(request, 'key_revoked');
     return reply.code(204).send();
   });
 
   app.get('/webhook-secret', owners, async ({ caller }) => ({ secret: await access.webhookSecret(caller.clientId) }));
-  app.post('/webhook-secret', owners, async ({ caller }) => ({ secret: await access.rotateWebhookSecret(caller.clientId) }));
+  app.post('/webhook-secret', owners, async (request) => {
+    const secret = await access.rotateWebhookSecret(request.caller.clientId);
+    await record(request, 'webhook_rotated');
+    return { secret };
+  });
 }

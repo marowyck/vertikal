@@ -79,6 +79,11 @@ export class AccountsRepository {
     return (await tx.query('DELETE FROM members WHERE client_id = $1 AND id = $2', [clientId, id])).rowCount === 1;
   }
 
+  /** When the account is closed. */
+  async removeAll(clientId: string): Promise<void> {
+    await this.#db.query('DELETE FROM members WHERE client_id = $1', [clientId]);
+  }
+
   async setLanguage(account: Account, language: Language): Promise<void> {
     await this.#db.query(`UPDATE ${account.kind === 'admin' ? 'admins' : 'members'} SET language = $2 WHERE id = $1`, [account.id, language]);
   }

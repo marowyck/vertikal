@@ -1,26 +1,28 @@
 import { SchemaForm } from '../form.ts';
 import { type Brand, call, failureOf, reasonFor, texts } from './api.ts';
-import { mediaField } from './media.ts';
-import { attempt, button, confirmAction, element, emptyState, fill, heading, notify, openDialog, type View } from './ui.ts';
+import { fileOf, mediaField } from './media.ts';
+import { attempt, button, confirmAction, element, emptyState, fill, heading, notify, openDialog, type View, withIcon } from './ui.ts';
 
 const { brands: m, common, media } = texts.panel;
 const MOST = 20;
 
 export const brandsView: View = async (root, _parameters, signal) => {
-  const add = button(m.add, () => edit(), 'button');
-  heading(root, m.title, add);
-  const list = element('ul', { className: 'rows' });
-  root.append(element('p', { className: 'lead', textContent: m.lead }), list);
+  const add = withIcon('create', button(m.add, () => edit(), 'button'));
+  heading(root, { title: m.title, lead: m.lead }, add);
+  const list = element('ul', { className: 'brand-cards' });
+  const nothing = element('div');
+  root.append(list, nothing);
 
   const reload = () => attempt(undefined, async () => {
     const { brands } = await call<{ brands: Brand[] }>('GET', '/v1/brands', { signal });
     add.disabled = brands.length >= MOST;
     list.replaceChildren(...brands.map((brand) => {
-      const swatch = element('span', { className: 'swatch' });
-      if (brand.primaryColor) swatch.style.backgroundColor = brand.primaryColor;
-      return element('li', {},
-        swatch,
-        element('div', { className: 'what' }, element('strong', { textContent: brand.name }), element('span', { className: 'note', textContent: [brand.isDefault ? m.default : '', brand.contact].filter(Boolean).join(' · ') })),
+      const band = element('div', { className: 'band' });
+      if (brand.primaryColor) band.style.backgroundColor = brand.primaryColor;
+      if (brand.logoUrl) void fileOf(brand.logoUrl).then((file) => file && band.append(element('img', { src: file.thumbnailUrl ?? file.url, alt: '' })));
+      return element('li', { className: 'box' },
+        band,
+        element('div', { className: 'what' }, element('strong', { textContent: brand.name }), element('span', { className: 'note', textContent: brand.contact ?? brand.phone ?? '' }), brand.isDefault ? element('span', { className: 'badge', textContent: m.default }) : undefined),
         element('div', { className: 'actions' },
           ...(brand.isDefault ? [] : [button(m.makeDefault, ({ currentTarget }) => void attempt(currentTarget as HTMLButtonElement, () => save({ ...brand, isDefault: true }, brand.id)).then(reload))]),
           button(common.edit, () => edit(brand)),
@@ -29,7 +31,7 @@ export const brandsView: View = async (root, _parameters, signal) => {
             void reload();
           }))));
     }));
-    if (!brands.length) list.replaceChildren(element('li', { className: 'bare' }, emptyState(m.empty)));
+    nothing.replaceChildren(...(brands.length ? [] : [emptyState(m.empty)]));
   });
   const save = async (brand: Partial<Brand>, id?: string) => {
     const { id: _, ...body } = brand;

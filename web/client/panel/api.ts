@@ -19,6 +19,16 @@ export interface VideoView {
   createdAt: string;
   erasedAt: string | null;
 }
+export interface BatchView {
+  id: string;
+  name: string;
+  total: number;
+  created: number;
+  ready: number;
+  failed: number;
+  active: number;
+  createdAt: string;
+}
 export interface FileView {
   id: string;
   reference: string;
@@ -87,7 +97,12 @@ export async function call<T = void>(method: string, path: string, { body, heade
   const answer = response.status === 204 ? undefined : await response.json().catch(() => undefined);
   if (response.ok) return answer as T;
   // The session ended somewhere else, or ran out.
-  if (response.status === 401) location.replace(texts.enter);
+  if (response.status === 401) {
+    localStorage.setItem('vertikal-return', location.pathname + location.search);
+    location.replace(texts.enter);
+    // The page is leaving. Nothing else should run.
+    await new Promise(() => {});
+  }
   const { code = 'unexpected', message = '', fields = [] } = (answer?.error ?? {}) as Partial<Failure>;
   throw { code: response.status === 413 ? 'too_large' : code, message, fields } satisfies Failure;
 }

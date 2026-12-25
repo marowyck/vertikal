@@ -1,19 +1,19 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import fastifyStatic from '@fastify/static';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
-import Fastify, { type FastifyError } from 'fastify';
-import { accountRoutes, SessionGuard } from '../modules/accounts/index.ts';
+import Fastify, { type FastifyError, type FastifyRequest } from 'fastify';
+import { accountRoutes, memberOf, SessionGuard } from '../modules/accounts/index.ts';
 import { accessPanelRoutes, createAuthenticate, usageRoutes } from '../modules/access/index.ts';
 import { brandRoutes } from '../modules/brands/index.ts';
 import { FORMATS } from '../modules/catalog/index.ts';
 import { fileRoutes } from '../modules/files/index.ts';
+import { type Action, adminRoutes } from '../modules/operations/index.ts';
 import { templateFields, videoPanelRoutes, videoRoutes } from '../modules/videos/index.ts';
 import { legalIdentity } from '../shared/config.ts';
 import { AppError, type ErrorCode } from '../shared/errors.ts';
 import type { Container } from './container.ts';
+import { registerPages, WEB_ROOT } from './pages.ts';
 
 const STATUS: Record<ErrorCode, number> = {
   validation_failed: 422, unauthorized: 401, rate_limited: 429, monthly_limit_reached: 402, idempotency_conflict: 409, not_found: 404,
@@ -22,10 +22,8 @@ const STATUS: Record<ErrorCode, number> = {
   file_in_use: 409, storage_full: 507, too_many_brands: 409, too_many_keys: 409,
 };
 
-const WEB_ROOT = fileURLToPath(new URL('../../web/dist', import.meta.url));
-
 export async function createServer(container: Container) {
-  const { config, db, templates, access, limiter, usage, createVideos, getVideo, listVideos, eraseVideos, previewVideo, accounts, signIn, team, brands, fileLibrary, panelVideos } = container;
+  const { config, db, templates, access, limiter, usage, createVideos, getVideo, listVideos, eraseVideos, previewVideo, accounts, signIn, team, brands, fileLibrary, panelVideos, batches, clientDesk, history } = container;
   const guard = new SessionGuard(signIn, access, limiter, config.PUBLIC_URL);
   const app = Fastify({
     logger: { level: config.LOG_LEVEL, redact: ['req.headers.authorization', 'req.headers.cookie'] },
@@ -123,18 +121,23 @@ export async function createServer(container: Container) {
   await app.register(usageRoutes, { db: db.pool, usage, authenticate });
 
   // What the pages of the panel use. Not part of the public API.
+  const record = (request: FastifyRequest, action: Action, details: Record<string, string | number | null> = {}) => {
+    const { email, clientId } = memberOf(request);
+    return history.record({ actor: { kind: 'member', email }, action, clientId, details });
+  };
   await app.register(async (panel) => {
     panel.addHook('onRoute', (route) => { route.schema = { ...route.schema, hide: true }; });
     panel.addHook('onRequest', guard.sameOrigin);
     panel.addHook('onSend', async (_request, reply) => void reply.header('Cache-Control', 'no-store'));
-    await panel.register(accountRoutes, { signIn, team, accounts, guard, limiter, clientName: (id) => access.clientName(id), maxFileBytes });
+    await panel.register(accountRoutes, { signIn, team, accounts, guard, limiter, clientName: (id) => access.clientName(id), maxFileBytes, record });
     // The same use cases as the API, for whoever is signed in instead of whoever has a key.
     await panel.register(videoRoutes, { ...videoOptions, authenticate: guard.member });
     await panel.register(fileRoutes, { library: fileLibrary, maxBytes: maxFileBytes, authenticate: guard.member });
     await panel.register(brandRoutes, { brands, authenticate: guard.member });
     await panel.register(usageRoutes, { db: db.pool, usage, authenticate: guard.member });
-    await panel.register(videoPanelRoutes, { videos: panelVideos, member: guard.member });
-    await panel.register(accessPanelRoutes, { db: db.pool, access, usage, member: guard.member, owner: guard.owner });
+    await panel.register(videoPanelRoutes, { videos: panelVideos, batches, limiter, member: guard.member });
+    await panel.register(accessPanelRoutes, { db: db.pool, access, usage, member: guard.member, owner: guard.owner, record });
+    await panel.register(adminRoutes, { prefix: '/admin', db: db.pool, desk: clientDesk, history, usage, admin: guard.admin });
   }, { prefix: '/app/api' });
 
   app.get('/health', { schema: { hide: true } }, async (_request, reply) => {
@@ -149,11 +152,6 @@ export async function createServer(container: Container) {
     contactEmail: config.CONTACT_EMAIL || null, demoKey: config.PUBLIC_DEMO_KEY || null, legal: legalIdentity(config),
   }));
 
-  if (hasSite) await app.register(fastifyStatic, {
-      root: WEB_ROOT, cacheControl: false,
-      // Pages always revalidate; their assets carry a version in the address.
-      setHeaders: (reply, path) => void reply.header('Cache-Control', path.endsWith('.html') ? 'no-cache' : 'public, max-age=86400'),
-    });
-  app.setNotFoundHandler((_request, reply) => reply.code(404).send({ error: { code: 'not_found', message: 'Route not found' } }));
+  await registerPages(app);
   return app;
 }

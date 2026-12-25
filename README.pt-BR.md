@@ -104,7 +104,7 @@ A resposta traz o `id` do vídeo. Consulte `/v1/videos/ID` até `status` ser `re
 | --- | --- |
 | http://localhost:3400/pt-br/ | Site |
 | http://localhost:3400/pt-br/playground | Preencha os campos, veja a prévia das cenas e gere um vídeo |
-| http://localhost:3400/docs/pt-br | Guia, em português e inglês |
+| http://localhost:3400/pt-br/docs | Guia, em português e inglês |
 | http://localhost:3400/docs/api | Referência interativa da API, em inglês |
 
 ## API

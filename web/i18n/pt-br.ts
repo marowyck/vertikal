@@ -6,6 +6,7 @@ const ptBr: Messages = {
     description: 'Envie textos, fotos e sua cor. Receba um MP4 para Reels, TikTok, Shorts e feed. Um por vez ou cem por pedido, sem IA.',
   },
   nav: { docs: 'Documentação', playground: 'Playground', language: 'Idioma', skip: 'Ir para o conteúdo' },
+  notFound: { title: 'Página não encontrada', text: 'Este endereço não existe ou mudou de lugar.', home: 'Ir para o início' },
   hero: {
     title: 'Você tem os dados. Aqui está o vídeo.',
     lead: 'Seus imóveis, ofertas, eventos e vagas já estão escritos em algum lugar. Envie em JSON e cada um volta como um MP4 pronto para publicar.',
@@ -124,6 +125,8 @@ const ptBr: Messages = {
     fix: 'Corrija os campos marcados acima.',
     line: 'Linha {line}: {message}',
     fieldErrors: {
+      higher: 'Precisa ser maior que o preço ou o mínimo.',
+      after: 'Precisa ser depois do primeiro dia.',
       required: 'Preencha este campo.',
       tooLong: 'Use no máximo {max} caracteres.',
       characters: 'Use só letras latinas, números e pontuação comum, sem emojis.',

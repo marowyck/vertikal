@@ -47,7 +47,7 @@ Se um fornecedor tratar dados em outro país, usamos as salvaguardas exigidas po
 
 ## Segurança
 
-O tráfego com o serviço público é criptografado. As chaves de acesso ficam guardadas como hash, os segredos de webhook são criptografados, os clientes ficam isolados entre si e os links de download expiram. Os detalhes estão na [página de segurança](/docs/pt-br/security/). Nenhum sistema é livre de risco. Se um incidente puder causar dano relevante a você, avisamos você e as autoridades conforme a lei.
+O tráfego com o serviço público é criptografado. As chaves de acesso ficam guardadas como hash, os segredos de webhook são criptografados, os clientes ficam isolados entre si e os links de download expiram. Os detalhes estão na [página de segurança](/pt-br/docs/security/). Nenhum sistema é livre de risco. Se um incidente puder causar dano relevante a você, avisamos você e as autoridades conforme a lei.
 
 ## Seus direitos
 

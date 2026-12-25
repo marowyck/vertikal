@@ -22,7 +22,7 @@ O cliente garante que há base legal para enviar e publicar os dados, informa as
 ## 3. Nossos deveres
 
 - Manter os dados em sigilo e dar acesso apenas a pessoas que precisem dele e estejam obrigadas ao sigilo.
-- Aplicar as medidas descritas na [página de segurança](/docs/pt-br/security/) e nunca reduzir a proteção geral.
+- Aplicar as medidas descritas na [página de segurança](/pt-br/docs/security/) e nunca reduzir a proteção geral.
 - Ajudar o cliente, dentro do razoável, a responder a pedidos das pessoas envolvidas e de autoridades.
 - Não vender os dados, nem usá-los para fins próprios ou para treinar inteligência artificial.
 

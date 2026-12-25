@@ -1,23 +1,22 @@
 import { call, type FilePage, type FileView, texts } from './api.ts';
 import { ACCEPT, forget, listFiles, megabytes, spaceText, thumbnail, upload } from './media.ts';
-import { attempt, button, confirmAction, element, emptyState, fill, heading, notify, number, openDialog, select, type View } from './ui.ts';
+import { attempt, button, confirmAction, element, emptyState, fill, heading, notify, number, openDialog, segments, type View, withIcon } from './ui.ts';
 
 const { files: m, media, common } = texts.panel;
 
 export const filesView: View = async (root, _parameters, signal) => {
   const input = element('input', { type: 'file', multiple: true, accept: `${ACCEPT.image},${ACCEPT.audio}`, className: 'visually-hidden', tabIndex: -1 });
-  const add = button(m.upload, () => input.click(), 'button');
-  heading(root, m.title, add);
+  const add = withIcon('upload', button(m.upload, () => input.click(), 'button'));
+  const status = element('p', { className: 'lead', textContent: `${m.drop} ${m.accepted}` });
+  status.setAttribute('role', 'status');
+  heading(root, { title: m.title, lead: status }, add);
   const space = element('progress', { max: 1, value: 0 });
   const spaceNote = element('p', { className: 'note', id: 'space' });
   space.setAttribute('aria-labelledby', 'space');
-  const kind = select([['', common.all], ['image', m.images], ['audio', m.audio]], '');
-  kind.setAttribute('aria-label', m.title);
-  const status = element('p', { className: 'note', textContent: `${m.drop} ${m.accepted}` });
-  status.setAttribute('role', 'status');
-  const grid = element('ul', { className: 'tiles files' });
+  const kind = segments('kind', m.title, [['', common.all], ['image', m.images], ['audio', m.audio]], '');
+  const grid = element('ul', { className: 'tiles' });
   const foot = element('div', { className: 'foot' });
-  const zone = element('div', { className: 'zone' }, element('div', { className: 'filters' }, kind, element('div', { className: 'space' }, space, spaceNote)), status, input, grid, foot);
+  const zone = element('div', { className: 'zone' }, element('div', { className: 'toolbar' }, kind, element('div', { className: 'space' }, spaceNote, space)), input, grid, foot);
   root.append(zone);
 
   let files: FileView[] = [];
@@ -36,7 +35,7 @@ export const filesView: View = async (root, _parameters, signal) => {
     foot.replaceChildren(...(cursor ? [button(common.more, () => void load(), 'button quiet')] : files.length ? [] : [emptyState(m.empty, m.emptyText)]));
   };
   const load = () => attempt(undefined, async () => {
-    const page = await listFiles(kind.value, cursor, signal);
+    const page = await listFiles(kind.querySelector<HTMLInputElement>(':checked')!.value, cursor, signal);
     files = cursor ? [...files, ...page.files] : page.files;
     cursor = page.nextCursor;
     measure(page);

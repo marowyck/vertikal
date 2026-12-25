@@ -8,6 +8,7 @@ import type { PreviewOutcome } from './preview-video.ts';
 export interface VideoQuery {
   status: VideoStatus | undefined;
   templateId: string | undefined;
+  batchId?: string | undefined;
   after: PagePosition | undefined;
   limit: number;
   /** Also reads what the client sent, which may be long. */
@@ -30,9 +31,47 @@ export interface VideoRepository {
   findExpired(days: number, limit: number): Promise<string[]>;
   /** Erased, but with files still in the storage. */
   findWithLeftoverFiles(limit: number): Promise<Video[]>;
+  /** Of this client, not deleted yet and not being rendered. */
+  findErasable(clientId: string, limit: number): Promise<string[]>;
+  /** Whether anything the client sent, or was made from it, is still kept. */
+  hasContent(clientId: string): Promise<boolean>;
   forgetFiles(id: string): Promise<void>;
   /** Whether a video still to be made mentions this file. */
   needsFile(clientId: string, reference: string): Promise<boolean>;
+}
+
+export interface BatchView {
+  id: string;
+  name: string;
+  /** Rows confirmed. Smaller numbers below mean that the sending stopped halfway. */
+  total: number;
+  created: number;
+  ready: number;
+  failed: number;
+  active: number;
+  createdAt: Date;
+}
+
+export interface BatchVideo {
+  id: string;
+  templateId: string;
+  data: unknown;
+  outputKey: string;
+  position: number;
+}
+
+export interface BatchRepository {
+  /** False when the id is taken by a batch of someone else, or of another size. */
+  open(batch: { id: string; clientId: string; name: string; total: number }): Promise<boolean>;
+  totalOf(id: string, clientId: string): Promise<number | undefined>;
+  place(tx: Transaction, id: string, videoIds: string[], offset: number): Promise<void>;
+  list(clientId: string, limit: number): Promise<BatchView[]>;
+  find(id: string, clientId: string): Promise<BatchView | undefined>;
+  readyVideos(id: string, clientId: string): Promise<BatchVideo[]>;
+  /** Batches, and answers and webhooks already sent, which repeat parts of videos. */
+  deleteAll(clientId: string): Promise<void>;
+  /** Names of spreadsheets go away with the last of their videos. */
+  forgetEmpty(): Promise<void>;
 }
 
 export interface IdempotencyStore {

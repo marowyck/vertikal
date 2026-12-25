@@ -15,6 +15,8 @@ export interface Schema {
   minItems?: number;
   maxItems?: number;
   maxLength?: number;
+  pattern?: string;
+  exclusiveMinimum?: boolean;
   minimum?: number;
   maximum?: number;
 }

@@ -1,6 +1,7 @@
 /** Builds a form from the JSON Schema of a template and reads it back. */
 import type { TemplateTexts } from '../../src/modules/catalog/index.ts';
 import type { PlaygroundTexts, Schema } from '../texts.ts';
+import { explain, fill, inEnglish } from './explain.ts';
 
 export type { Schema };
 
@@ -41,7 +42,7 @@ interface Shown {
 
 type Values = Record<string, unknown>;
 
-export const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name]));
+export { fill };
 
 export function element<K extends keyof HTMLElementTagNameMap>(tag: K, props: Values = {}, ...children: (Node | undefined)[]): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -49,8 +50,6 @@ export function element<K extends keyof HTMLElementTagNameMap>(tag: K, props: Va
   node.append(...children.filter((child) => child !== undefined));
   return node;
 }
-
-const inEnglish = (name: string) => name.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()).replace(/ Url$/, ' URL');
 
 export class SchemaForm {
   readonly #root: HTMLElement;
@@ -225,24 +224,9 @@ export class SchemaForm {
     return marked;
   }
 
-  /** The API answers in English. The schema and the value are enough to say the same in any language. */
   #explain(path: string, line: number | undefined, message: string): string {
     const { schema: whole, read } = this.#shown.get(path)!;
-    const errors = this.#options.ui.fieldErrors;
-    const schema = line === undefined ? whole : whole.items!;
     const value = line === undefined ? read() : (read() as string[])[line];
-    if (value === undefined || value === '') return errors.required;
-    if (Array.isArray(value)) return fill(errors.count, { min: schema.minItems ?? 0, max: schema.maxItems ?? '' });
-    if (typeof value === 'number') {
-      const inside = value >= (schema.minimum ?? -Infinity) && value <= (schema.maximum ?? Infinity);
-      if (!inside) return fill(errors.range, { min: schema.minimum ?? 0, max: schema.maximum ?? '' });
-      return message.startsWith('Must') ? errors.invalid : errors.number;
-    }
-    if (schema.format === 'color') return errors.color;
-    if (schema.format === 'date') return message.startsWith('Must be a date') ? errors.date : errors.invalid;
-    if (schema.format === 'uri' && String(value).startsWith('vertikal:')) return this.#options.gone ?? errors.invalid;
-    if (schema.format === 'uri') return URL.canParse(String(value)) && /^https?:/i.test(String(value)) ? errors.blocked : errors.url;
-    if (schema.maxLength && String(value).trim().length > schema.maxLength) return fill(errors.tooLong, { max: schema.maxLength });
-    return /Latin letters/.test(message) ? errors.characters : errors.invalid;
+    return explain(line === undefined ? whole : whole.items!, value, message, this.#options.ui.fieldErrors, this.#options.gone);
   }
 }

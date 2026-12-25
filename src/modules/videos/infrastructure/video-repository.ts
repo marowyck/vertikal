@@ -37,14 +37,15 @@ export class PostgresVideoRepository implements VideoRepository {
     return rows[0] && Video.restore(rows[0]);
   }
 
-  async listForClient(clientId: string, { status, templateId, after, limit, withData }: VideoQuery): Promise<Video[]> {
+  async listForClient(clientId: string, { status, templateId, batchId, after, limit, withData }: VideoQuery): Promise<Video[]> {
     const { rows } = await this.#db.query<VideoState>(
       `SELECT ${withData ? COLUMNS : WITHOUT_DATA} FROM videos
         WHERE client_id = $1 AND deleted_at IS NULL
           AND ($2::text IS NULL OR status = $2) AND ($3::text IS NULL OR template_id = $3)
+          AND ($7::uuid IS NULL OR batch_id = $7)
           AND ($4::timestamptz IS NULL OR (created_at, id) < ($4, $5::uuid))
         ORDER BY created_at DESC, id DESC LIMIT $6`,
-      [clientId, status, templateId, after?.createdAt, after?.id, limit],
+      [clientId, status, templateId, after?.createdAt, after?.id, limit, batchId],
     );
     return rows.map((row) => Video.restore(row));
   }
@@ -106,6 +107,15 @@ export class PostgresVideoRepository implements VideoRepository {
       `SELECT 1 FROM videos WHERE client_id = $1 AND status IN ('queued', 'rendering') AND deleted_at IS NULL AND strpos(data::text, $2) > 0 LIMIT 1`, [clientId, reference],
     );
     return rowCount === 1;
+  }
+
+  async findErasable(clientId: string, limit: number): Promise<string[]> {
+    const { rows } = await this.#db.query<{ id: string }>("SELECT id FROM videos WHERE client_id = $1 AND deleted_at IS NULL AND status <> 'rendering' LIMIT $2", [clientId, limit]);
+    return rows.map((row) => row.id);
+  }
+
+  async hasContent(clientId: string): Promise<boolean> {
+    return (await this.#db.query('SELECT 1 FROM videos WHERE client_id = $1 AND (deleted_at IS NULL OR output_key IS NOT NULL OR poster_key IS NOT NULL) LIMIT 1', [clientId])).rowCount === 1;
   }
 
   async forgetFiles(id: string): Promise<void> {

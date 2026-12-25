@@ -6,6 +6,7 @@ const de: Messages = {
     description: 'Schick Texte, Fotos und deine Farbe. Du bekommst ein MP4 für Reels, TikTok, Shorts und den Feed. Einzeln oder hundert pro Anfrage, ohne KI.',
   },
   nav: { docs: 'Dokumentation', playground: 'Playground', language: 'Sprache', skip: 'Zum Inhalt springen' },
+  notFound: { title: 'Seite nicht gefunden', text: 'Diese Adresse gibt es nicht, oder sie hat sich geändert.', home: 'Zur Startseite' },
   hero: {
     title: 'Du hast die Daten. Hier ist das Video.',
     lead: 'Deine Immobilien, Angebote, Events und Stellen stehen schon irgendwo. Schick sie als JSON, und jede kommt als MP4 zurück, bereit zum Posten.',
@@ -124,6 +125,8 @@ const de: Messages = {
     fix: 'Korrigiere die oben markierten Felder.',
     line: 'Zeile {line}: {message}',
     fieldErrors: {
+      higher: 'Muss höher als der Preis oder das Minimum sein.',
+      after: 'Muss nach dem ersten Tag liegen.',
       required: 'Fülle dieses Feld aus.',
       tooLong: 'Verwende höchstens {max} Zeichen.',
       characters: 'Verwende nur lateinische Buchstaben, Ziffern und übliche Satzzeichen, keine Emojis.',

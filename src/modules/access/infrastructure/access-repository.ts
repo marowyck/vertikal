@@ -139,6 +139,12 @@ export class AccessRepository {
     return rowCount === 1;
   }
 
+  /** Every key, those of the panel too, and the webhook secret. */
+  async revokeAll(clientId: string): Promise<void> {
+    await this.#db.query('UPDATE api_keys SET revoked_at = now() WHERE client_id = $1 AND revoked_at IS NULL', [clientId]);
+    await this.rotateWebhookSecret(clientId);
+  }
+
   async listKeys() {
     const { rows } = await this.#db.query(
       `SELECT c.id AS client_id, c.name, k.id AS key_id, k.hint, k.mode, k.monthly_limit, k.requests_per_minute,

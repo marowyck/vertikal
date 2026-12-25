@@ -115,6 +115,18 @@ export class FileLibrary {
     await storage.remove([file.storageKey, ...(file.thumbnailKey ? [file.thumbnailKey] : [])]).catch(onStorageError);
   }
 
+  /** When the account is closed. The objects go first: a row without its object is harmless, and the other way around it would be forgotten. */
+  async deleteAll(clientId: string): Promise<void> {
+    const { db, files, storage } = this.#deps;
+    let page: StoredFile[];
+    while ((page = await files.list(clientId, { kind: undefined, after: undefined, limit: 100 })).length > 0) {
+      await storage.remove(page.flatMap(({ storageKey, thumbnailKey }) => (thumbnailKey ? [storageKey, thumbnailKey] : [storageKey])));
+      await db.transaction(async (tx) => {
+        for (const { id } of page) await files.delete(tx, id);
+      });
+    }
+  }
+
   /** For the worker. Asks who the file belongs to once more, even though the request was checked. */
   async read(clientId: string, id: string): Promise<Buffer> {
     const file = await this.#deps.files.find(clientId, id);

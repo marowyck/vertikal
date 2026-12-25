@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { INVITATION_MS, LANGUAGES, ROLES } from '../modules/accounts/index.ts';
+import type { Action } from '../modules/operations/index.ts';
 import { loadConfig } from '../shared/config.ts';
 import { createContainer } from './container.ts';
 
@@ -35,7 +36,9 @@ const email = () => z.email().parse(values.email).toLowerCase();
 const language = () => z.enum(LANGUAGES).parse(values.language);
 
 const container = await createContainer(loadConfig());
-const { access, accounts, signIn, team, db, storage } = container;
+const { access, accounts, signIn, team, db, storage, history } = container;
+const record = (action: Action, clientId?: string, details: Record<string, string | number | null> = {}) =>
+  history.record({ actor: { kind: 'command' }, action, details, ...(clientId ? { clientId } : {}) });
 try {
   switch (positionals[0]) {
     case 'setup': {
@@ -47,12 +50,14 @@ try {
     case 'client:create': {
       const client = await access.createClient(z.string().min(1).parse(values.name));
       await access.setClientLimits(client.id, limits());
+      await record('client_invited', client.id, limits());
       console.log(`Client id:      ${client.id}\nWebhook secret: ${client.webhookSecret}`);
       break;
     }
     case 'client:limits': {
       const id = z.uuid().parse(values.client);
       if (!(await access.setClientLimits(id, limits()))) throw new Error('No client with this id');
+      await record('limits_changed', id, { ...(await access.clientLimits(id)) });
       console.log(await access.clientLimits(id));
       break;
     }
@@ -66,12 +71,18 @@ try {
         monthlyLimit: z.coerce.number().int().min(0).parse(values['monthly-limit']),
         requestsPerMinute: z.coerce.number().int().min(1).parse(values.rpm),
       });
+      await record('key_created', values.client, { mode });
       console.log(`Key id:  ${key.id}\nAPI key: ${key.secret}`);
       break;
     }
-    case 'key:revoke':
-      console.log((await access.revokeKey(z.uuid().parse(values.key))) ? 'Revoked' : 'No active key with this id');
+    case 'key:revoke': {
+      const id = z.uuid().parse(values.key);
+      const clientId = (await access.listKeys()).find(({ key_id }) => key_id === id)?.client_id as string | undefined;
+      const revoked = await access.revokeKey(id);
+      if (revoked) await record('key_revoked', clientId);
+      console.log(revoked ? 'Revoked' : 'No active key with this id');
       break;
+    }
     case 'key:list':
       console.table(await access.listKeys());
       break;
@@ -80,13 +91,17 @@ try {
       const { live = null, test = null } = (await access.clientLimits(clientId)) ?? {};
       if (live === null && test === null) throw new Error('Set the monthly limits of this client first, with client:limits');
       const member = await team.add(clientId, email(), z.enum(ROLES).parse(values.role), language());
+      await record('member_invited', clientId, { email: member.email, role: member.role });
       if (signIn.canSend) await team.invite(member);
       console.log(signIn.canSend ? `Invitation sent to ${member.email}` : `Send this link to ${member.email}. It works once, for 7 days:\n${await signIn.createLink(member, INVITATION_MS)}`);
       break;
     }
-    case 'admin:create':
-      console.log(`Sign in with this link, once and within 15 minutes:\n${await signIn.createLink(await accounts.addAdmin(email(), language()))}`);
+    case 'admin:create': {
+      const admin = await accounts.addAdmin(email(), language());
+      await record('admin_created', undefined, { email: admin.email });
+      console.log(`Sign in with this link, once and within 15 minutes:\n${await signIn.createLink(admin)}`);
       break;
+    }
     case 'link': {
       const account = await accounts.findByEmail(email());
       if (!account) throw new Error('Nobody has this address');

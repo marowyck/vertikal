@@ -1,3 +1,4 @@
+export { Batches } from './application/batches.ts';
 export { CreateVideos } from './application/create-videos.ts';
 export { EraseVideos } from './application/erase-videos.ts';
 export { GetVideo } from './application/get-video.ts';
@@ -12,6 +13,7 @@ export { MAX_ATTEMPTS, Video } from './domain/video.ts';
 export { templateFields } from './http/openapi.ts';
 export { videoPanelRoutes } from './http/panel-routes.ts';
 export { videoRoutes } from './http/routes.ts';
+export { PostgresBatchRepository } from './infrastructure/batch-repository.ts';
 export { PostgresIdempotencyStore } from './infrastructure/idempotency-store.ts';
 export { createPreviewWorker, RedisPreviewQueue } from './infrastructure/preview-queue.ts';
 export { BullRenderQueue, createRenderWorker } from './infrastructure/render-queue.ts';

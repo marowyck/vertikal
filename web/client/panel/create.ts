@@ -2,12 +2,13 @@ import { SchemaForm } from '../form.ts';
 import { showScenes } from '../scenes.ts';
 import { type Brand, call, failureOf, language, reasonFor, texts, type Usage } from './api.ts';
 import { mediaField } from './media.ts';
-import { button, element, fill, heading, number, select, type View } from './ui.ts';
+import { go } from './router.ts';
+import { box, button, element, fill, heading, notify, number, radios, select, type View } from './ui.ts';
 
 const { create: m, common } = texts.panel;
 const { ui } = texts;
 const DRAFT = 'vertikal-panel-draft';
-const FORMATS = ['9:16', '4:5', '1:1'];
+export const FORMATS = ['9:16', '4:5', '1:1'];
 
 interface Draft {
   template?: string;
@@ -25,13 +26,8 @@ function readDraft(): Draft {
   }
 }
 
-function radios(name: string, className: string, legend: string, options: { value: string; content: Node[] }[], value: string): HTMLFieldSetElement {
-  return element('fieldset', { className: `choice ${className}` }, element('legend', { textContent: legend }), ...options.map((option) =>
-    element('label', {}, element('input', { type: 'radio', name, value: option.value, checked: option.value === value }), ...option.content)));
-}
-
 export const createView: View = async (root, parameters, signal) => {
-  heading(root, m.title);
+  heading(root, { title: m.title });
   let draft = readDraft();
   const from = parameters.get('from');
   const [{ brands }, usage, original] = await Promise.all([
@@ -63,9 +59,9 @@ export const createView: View = async (root, parameters, signal) => {
   const submit = element('button', { type: 'submit', className: 'button', textContent: m.submit });
   const left = element('p', { className: 'note', textContent: usage.remaining ? fill(common.left, { count: number(usage.remaining) }) : m.noneLeft });
   const form = element('form', { noValidate: true, id: 'form' },
-    templates, note, element('div', { className: 'pair' }, formats, ...(brands.length ? [element('div', { className: 'field' }, element('label', { htmlFor: 'brand', textContent: m.brand }), brandSelect)] : [])),
-    element('p', { className: 'draft' }, button(m.example, () => open({ ...entry().example, ...texts.examples[entry().id] }, true), ''), button(m.clear, () => open(blank(), true), '')),
-    fields, element('div', { className: 'submit' }, previewButton, submit, left, problem));
+    box(templates, note, element('div', { className: 'pair' }, formats, ...(brands.length ? [element('div', { className: 'field' }, element('label', { htmlFor: 'brand', textContent: m.brand }), brandSelect)] : []))),
+    box(element('header', { className: 'box-head' }, element('h2', { textContent: m.content }), element('div', { className: 'actions' }, button(m.example, () => open({ ...entry().example, ...texts.examples[entry().id] }, true)), button(m.clear, () => open(blank(), true)))), fields),
+    element('div', { className: 'submit' }, submit, left, problem));
 
   const picture = element('img', { id: 'scene', alt: '', hidden: true });
   const status = element('p', { id: 'status', textContent: ui.empty });
@@ -74,7 +70,7 @@ export const createView: View = async (root, parameters, signal) => {
   const scenes = element('div', { className: 'scenes', hidden: true });
   scenes.setAttribute('role', 'group');
   scenes.setAttribute('aria-label', ui.preview);
-  root.append(element('div', { className: 'studio' }, form, element('aside', {}, stage, scenes)));
+  root.append(element('div', { className: 'studio' }, form, element('aside', { className: 'box' }, stage, scenes, previewButton)));
 
   let current: SchemaForm;
   const chosen = (name: string) => form.querySelector<HTMLInputElement>(`[name=${name}]:checked`)!.value;
@@ -97,7 +93,6 @@ export const createView: View = async (root, parameters, signal) => {
   function open(data: Record<string, unknown>, keep = false): void {
     const { id, fields: schema, description, brand: covered } = entry();
     const values = brand();
-    document.documentElement.dataset.light = id;
     note.textContent = texts.templates[id]?.description ?? description;
     current = new SchemaForm(fields, schema, data, {
       ui, texts: texts.templates[id], media: mediaField, gone: texts.panel.media.gone, itemLabel: (n) => fill(texts.panel.media.item, { n }),
@@ -135,7 +130,8 @@ export const createView: View = async (root, parameters, signal) => {
     await call('POST', '/v1/videos', { body: request(), headers: { 'idempotency-key': sent.key } });
     const { [chosen('template')]: _, ...others } = draft.data;
     sessionStorage.setItem(DRAFT, JSON.stringify({ ...draft, brand: from ? undefined : draft.brand, data: others }));
-    location.hash = '#/videos?new';
+    go(`${texts.app}/videos`);
+    notify(m.queued);
   }
   async function run(work: () => Promise<void>): Promise<void> {
     current.clearErrors();

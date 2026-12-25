@@ -1,6 +1,6 @@
 export const DOCS_LOCALES = [
   { id: 'en', tag: 'en', name: 'English', path: '/docs/', home: '/' },
-  { id: 'pt-br', tag: 'pt-BR', name: 'Português', path: '/docs/pt-br/', home: '/pt-br/' },
+  { id: 'pt-br', tag: 'pt-BR', name: 'Português', path: '/pt-br/docs/', home: '/pt-br/' },
 ] as const;
 
 export type DocsLocale = (typeof DOCS_LOCALES)[number];

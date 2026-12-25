@@ -9,9 +9,10 @@ import { BrandBook, BrandRepository } from '../modules/brands/index.ts';
 import { loadTemplates } from '../modules/catalog/index.ts';
 import { FileLibrary, FileRepository, MakeThumbnails, MediaRules } from '../modules/files/index.ts';
 import { FetchMedia, SafeHttp, UrlPolicy } from '../modules/media/index.ts';
+import { ClientDesk, ClientsRepository, HistoryRepository } from '../modules/operations/index.ts';
 import { Webhooks } from '../modules/notifications/index.ts';
 import {
-  BullRenderQueue, CreateVideos, EraseVideos, GetVideo, ListVideos, PostgresIdempotencyStore, PostgresVideoRepository, PanelVideos, PreviewVideo,
+  Batches, BullRenderQueue, CreateVideos, EraseVideos, GetVideo, ListVideos, PostgresBatchRepository, PostgresIdempotencyStore, PostgresVideoRepository, PanelVideos, PreviewVideo,
   ProcessPreview, ProcessVideo, RedisPreviewQueue, RequestValidator, WORK_PREFIX,
 } from '../modules/videos/index.ts';
 import type { Config } from '../shared/config.ts';
@@ -74,24 +75,46 @@ export async function createContainer(config: Config, options: ContainerOptions 
   const signIn = new SignIn({ db, accounts, mailer: options.mailer ?? smtp, publicUrl: config.PUBLIC_URL });
   const team = new Team({ db, accounts, signIn, clientName: (id) => access.clientName(id) });
 
+  const batchRepository = new PostgresBatchRepository(db.pool);
+  const createVideos = new CreateVideos({
+    db, validator, usage, videos, queue, idempotency: new PostgresIdempotencyStore(db.pool),
+    onEnqueueError: (err) => log.error({ err }, 'could not queue videos; the worker sweep will'),
+  });
   const listVideos = new ListVideos(videos, storage);
+
+  const eraseVideos = new EraseVideos({
+    db, videos, storage, usage, retentionDays: config.VIDEO_RETENTION_DAYS,
+    onStorageError: (err) => log.error({ err }, 'could not remove files; the worker sweep will try again'),
+  });
+  const history = new HistoryRepository(db.pool);
+  const clientDesk = new ClientDesk({
+    clients: new ClientsRepository(db.pool), history, access, accounts, signIn, team,
+    erasers: [
+      (id) => eraseVideos.deleteAll(id),
+      // Brands and videos no longer need them.
+      async (id) => {
+        await brandRepository.deleteAll(id);
+        await fileLibrary.deleteAll(id);
+        await batchRepository.deleteAll(id);
+        return true;
+      },
+    ],
+  });
 
   return {
     config, log, db, redis, templates, access, storage, queue, queueName, previewQueueName, videos, usage, webhooks, workDir,
     accounts, signIn, team, brands, fileLibrary,
     makeThumbnails: new MakeThumbnails(files, storage, join(workDir, WORK_PREFIX)),
     limiter: new RateLimiter(redis, queueName),
-    createVideos: new CreateVideos({
-      db, validator, usage, videos, queue, idempotency: new PostgresIdempotencyStore(db.pool),
-      onEnqueueError: (err) => log.error({ err }, 'could not queue videos; the worker sweep will'),
-    }),
+    createVideos,
+    batches: new Batches(batchRepository, createVideos, validator, templates, storage),
+    forgetEmptyBatches: () => batchRepository.forgetEmpty(),
     getVideo: new GetVideo(videos, storage),
     listVideos,
     panelVideos: new PanelVideos(videos, listVideos, templates, storage),
-    eraseVideos: new EraseVideos({
-      db, videos, storage, usage, retentionDays: config.VIDEO_RETENTION_DAYS,
-      onStorageError: (err) => log.error({ err }, 'could not remove files; the worker sweep will try again'),
-    }),
+    eraseVideos,
+    history,
+    clientDesk,
     previewVideo: new PreviewVideo(validator, previewQueue, config.PREVIEW_TIMEOUT_SECONDS * 1000),
     processPreview: new ProcessPreview({
       templates, media, workDir, log, timeoutMs: config.PREVIEW_TIMEOUT_SECONDS * 1000, ...(templatesDir ? { templatesDir } : {}),

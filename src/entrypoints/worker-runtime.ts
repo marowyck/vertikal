@@ -44,7 +44,7 @@ export async function startWorker(container: Container) {
   worker.on('error', (err) => log.error({ err }, 'render worker error'));
   const previews = createPreviewWorker(redis, config.PREVIEW_CONCURRENCY, (job) => processPreview.execute(job), previewQueueName);
   previews.on('error', (err) => log.error({ err }, 'preview worker error'));
-  const stopErasing = every(ERASE_MS, () => Promise.all([eraseVideos.sweep(), accounts.sweep()]), (err) => log.error({ err }, 'erase sweep error'));
+  const stopErasing = every(ERASE_MS, () => Promise.all([eraseVideos.sweep(), accounts.sweep(), container.forgetEmptyBatches(), container.clientDesk.eraseClosed()]), (err) => log.error({ err }, 'erase sweep error'));
   const stopWebhooks = every(POLL_MS, () => webhooks.deliverDue(), (err) => log.error({ err }, 'webhook delivery error'));
   const stopThumbnails = every(POLL_MS, () => makeThumbnails.execute(), (err) => log.error({ err }, 'thumbnail error'));
   const stopSweep = every(

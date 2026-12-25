@@ -17,8 +17,9 @@ function remember(file: FileView): FileView {
   return file;
 }
 
-/** The file behind a reference, or undefined when it was deleted. */
-function find(reference: string): Promise<FileView | undefined> {
+/** The file behind a reference. Undefined when it was deleted, or is an address of another site. */
+export function fileOf(reference: string): Promise<FileView | undefined> {
+  if (!reference.startsWith(PREFIX)) return Promise.resolve(undefined);
   const id = reference.slice(PREFIX.length);
   if (!known.has(id)) known.set(id, call<FileView>('GET', `/v1/files/${encodeURIComponent(id)}`).catch(() => undefined));
   return known.get(id)!;
@@ -126,7 +127,7 @@ export const mediaField: MediaField = ({ id, label, kind, multiple, min, max, va
       }, 'round earlier') : undefined;
       tile.append(...(earlier ? [earlier] : []), remove);
       describe(value.startsWith(PREFIX) ? fill(m.item, { n: index + 1 }) : URL.canParse(value) ? new URL(value).hostname : value);
-      if (value.startsWith(PREFIX)) void find(value).then((file) => {
+      if (value.startsWith(PREFIX)) void fileOf(value).then((file) => {
         if (file) {
           tile.querySelector('.thumb')!.replaceWith(thumbnail(file));
           describe(file.name);

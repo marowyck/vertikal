@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { AppError } from '../../../shared/errors.ts';
 import { parseInput } from '../../../shared/validation.ts';
@@ -37,10 +37,12 @@ export interface AccountRoutesOptions {
   clientName(clientId: string): Promise<string>;
   /** So that the pages refuse a file that is too large before sending it. */
   maxFileBytes: number;
+  /** Keeps what was done, by whom. */
+  record(request: FastifyRequest, action: 'member_invited' | 'member_role' | 'member_removed', details: Record<string, string>): Promise<void>;
 }
 
 /** Signing in, sessions and people. For the pages of the site only, so it is not in the public reference. */
-export async function accountRoutes(app: FastifyInstance, { signIn, team, accounts, guard, limiter, clientName, maxFileBytes }: AccountRoutesOptions): Promise<void> {
+export async function accountRoutes(app: FastifyInstance, { signIn, team, accounts, guard, limiter, clientName, maxFileBytes, record }: AccountRoutesOptions): Promise<void> {
   const limitAddress = async (ip: string) => {
     const rate = await limiter.hit(`sign-in:${ip}`, ATTEMPTS_PER_ADDRESS, HOUR);
     if (!rate.allowed) throw new AppError('rate_limited', 'Too many attempts. Try again later');
@@ -99,6 +101,7 @@ export async function accountRoutes(app: FastifyInstance, { signIn, team, accoun
     if (!signIn.canSend) throw new AppError('email_unavailable', 'This installation does not send e-mail');
     await limitInvitations(clientId);
     const member = await team.add(clientId, body.email, body.role, body.language);
+    await record(request, 'member_invited', { email: member.email, role: member.role });
     await team.invite(member);
     return reply.code(201).send({ id: member.id, email: member.email, role: member.role, joinedAt: null });
   });
@@ -109,11 +112,19 @@ export async function accountRoutes(app: FastifyInstance, { signIn, team, accoun
     return reply.code(202).send({});
   });
   app.patch('/members/:id', owner, async (request, reply) => {
-    await team.changeRole(memberOf(request).clientId, idOf(request.params), parseInput(roleBody, request.body).role);
+    const { clientId } = memberOf(request);
+    const id = idOf(request.params);
+    const { role } = parseInput(roleBody, request.body);
+    await team.changeRole(clientId, id, role);
+    await record(request, 'member_role', { email: (await accounts.findMember(clientId, id))?.email ?? '', role });
     return reply.code(204).send();
   });
   app.delete('/members/:id', owner, async (request, reply) => {
-    await team.remove(memberOf(request).clientId, idOf(request.params));
+    const { clientId } = memberOf(request);
+    const id = idOf(request.params);
+    const email = (await accounts.findMember(clientId, id))?.email ?? '';
+    await team.remove(clientId, id);
+    await record(request, 'member_removed', { email });
     return reply.code(204).send();
   });
 }

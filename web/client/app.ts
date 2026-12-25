@@ -1,64 +1,38 @@
-/** The panel of a client: who is here, and which view the address asks for. */
-import { closeLanguageMenu } from './languages.ts';
+/** The panel of a client. */
 import { accountView } from './panel/account.ts';
-import { call, failureOf, type Me, reasonFor, texts } from './panel/api.ts';
+import { call, texts, type Usage } from './panel/api.ts';
 import { brandsView } from './panel/brands.ts';
 import { createView } from './panel/create.ts';
 import { filesView } from './panel/files.ts';
 import { limitUploads } from './panel/media.ts';
-import { attempt, button, element, emptyState, type View } from './panel/ui.ts';
+import { sheetView } from './panel/sheet.ts';
+import { enter, openViews } from './panel/shell.ts';
+import { fill, number } from './panel/ui.ts';
 import { usageView } from './panel/usage.ts';
 import { videosView } from './panel/videos.ts';
 
-const main = document.querySelector('main')!;
-closeLanguageMenu();
-// The language changes and the view stays.
-for (const link of document.querySelectorAll<HTMLAnchorElement>('.languages a')) link.addEventListener('click', () => { link.hash = location.hash; });
-document.getElementById('sign-out')!.addEventListener('click', ({ currentTarget }) => void attempt(currentTarget as HTMLButtonElement, async () => {
-  await call('POST', '/logout');
-  sessionStorage.clear();
-  location.replace(texts.enter);
-}));
-
-const me = await call<Me>('GET', '/me');
-if (me.kind === 'admin') location.replace(texts.admin);
-document.getElementById('client')!.textContent = me.client ?? '';
-document.getElementById('email')!.textContent = me.email;
+const { nav, common } = texts.panel;
+const me = await enter('member');
 limitUploads(me);
 
-const views: Record<string, View> = { videos: videosView, create: createView, files: filesView, brands: brandsView, usage: usageView, account: accountView(me) };
-let leaving = new AbortController();
-let first = true;
-
-async function open(): Promise<void> {
-  leaving.abort();
-  leaving = new AbortController();
-  const { signal } = leaving;
-  const [, name = 'videos', query] = /^#\/(\w+)(?:\?(.*))?$/.exec(location.hash) ?? [];
-  const view = Object.hasOwn(views, name) ? name : 'videos';
-  delete document.documentElement.dataset.light;
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('.side nav a')) {
-    if (link.hash === `#/${view}`) {
-      link.setAttribute('aria-current', 'page');
-      // On a phone the menu is a strip that scrolls.
-      link.scrollIntoView({ block: 'nearest', inline: 'center' });
-    } else link.removeAttribute('aria-current');
-  }
-  const root = element('div', { className: `view ${view}` });
-  main.replaceChildren(root);
-  window.scrollTo(0, 0);
-  const title = texts.panel.nav[view as 'videos'];
-  document.title = `${title} | Vertikal`;
-  const work = Promise.resolve(views[view]!(root, new URLSearchParams(query), signal));
-  // Where a new page would start being read. Not on the first one, where the browser does it.
-  if (!first) root.querySelector('h1')?.focus();
-  first = false;
-  try {
-    await work;
-  } catch (error) {
-    if (signal.aborted) return;
-    root.append(emptyState(reasonFor(failureOf(error).code), '', button(texts.panel.common.retry, () => void open(), 'button')));
-  }
+/** How much of the month is left, always in sight. */
+async function drawBalance(): Promise<void> {
+  const { used, limit, remaining } = await call<Usage>('GET', '/v1/usage');
+  const bar = document.querySelector<HTMLProgressElement>('#balance progress')!;
+  bar.max = Math.max(limit, 1);
+  bar.value = Math.min(used, limit);
+  document.querySelector('#balance span')!.textContent = fill(common.left, { count: number(remaining) });
+  document.getElementById('balance')!.hidden = false;
 }
-addEventListener('hashchange', () => void open());
-void open();
+
+openViews(texts.app, [
+  { path: 'videos', view: videosView, item: 'videos', title: nav.videos },
+  { path: 'videos/new', view: createView, item: 'videos/new', title: nav.create },
+  { path: 'videos/:video', view: videosView, item: 'videos', title: nav.videos },
+  { path: 'batches/:batch', view: videosView, item: 'videos', title: nav.videos },
+  { path: 'spreadsheet', view: sheetView, item: 'spreadsheet', title: nav.sheet },
+  { path: 'files', view: filesView, item: 'files', title: nav.files },
+  { path: 'brands', view: brandsView, item: 'brands', title: nav.brands },
+  { path: 'usage', view: usageView, item: 'usage', title: nav.usage },
+  { path: 'account', view: accountView(me), item: 'account', title: nav.account },
+], () => void drawBalance().catch(() => {}));

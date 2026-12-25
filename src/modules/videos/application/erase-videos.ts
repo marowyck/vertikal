@@ -42,6 +42,27 @@ export class EraseVideos {
     await this.#removeFiles(deleted).catch(onStorageError);
   }
 
+  /** When the account is closed. True once nothing is left: a video being rendered has to finish first. */
+  async deleteAll(clientId: string): Promise<boolean> {
+    const { db, videos, usage, onStorageError } = this.#deps;
+    let ids: string[];
+    while ((ids = await videos.findErasable(clientId, 100)).length > 0) {
+      for (const id of ids) {
+        const deleted = await db.transaction(async (tx) => {
+          const video = await videos.findForUpdate(tx, id);
+          // Taken by a worker since the list was read. The next sweep finds it again.
+          if (!video || video.state.deletedAt || video.state.status === 'rendering') return undefined;
+          const next = video.delete(new Date());
+          await videos.save(tx, next);
+          if (video.state.status === 'queued') await usage.refund(tx, video.state.apiKeyId, video.state.usagePeriod);
+          return next;
+        });
+        if (deleted) await this.#removeFiles(deleted).catch(onStorageError);
+      }
+    }
+    return !(await videos.hasContent(clientId));
+  }
+
   /** Erases what is past its time and finishes earlier removals. Returns how many videos were handled. */
   async sweep(limit = 100): Promise<number> {
     const { db, videos, retentionDays, onStorageError } = this.#deps;

@@ -6,6 +6,7 @@ const ja: Messages = {
     description: 'テキストと写真と色を送るだけで、Reels、TikTok、Shorts、フィード用のMP4が届きます。1本ずつでも、1回で100本でも。AIは使いません。',
   },
   nav: { docs: 'ドキュメント', playground: 'プレイグラウンド', language: '言語', skip: '本文へ移動' },
+  notFound: { title: 'ページが見つかりません', text: 'このアドレスは存在しないか、変更されました。', home: 'ホームへ' },
   hero: {
     title: 'データはある。あとは動画に。',
     lead: '物件、セール、イベント、求人。情報はもう手元にあるはずです。JSONで送れば、1件ごとに投稿できるMP4になって返ってきます。',
@@ -124,6 +125,8 @@ const ja: Messages = {
     fix: '上の印が付いた項目を直してください。',
     line: '{line}行目：{message}',
     fieldErrors: {
+      higher: '価格または最低額より大きい値にしてください。',
+      after: '初日より後の日付にしてください。',
       required: '入力してください。',
       tooLong: '{max}文字以内で入力してください。',
       characters: 'ラテン文字、数字、一般的な記号だけが使えます。絵文字は使えません。',

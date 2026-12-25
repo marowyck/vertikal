@@ -6,7 +6,7 @@ export interface Head {
   title: string;
   description: string;
   version: string;
-  script: string;
+  script?: string;
   styles: string[];
   extra?: string;
   /** Template whose colour lights the page. */
@@ -14,9 +14,9 @@ export interface Head {
 }
 
 /** The guide exists in English and Portuguese. */
-export const docsPath = (tag: string) => (tag === 'pt-BR' ? '/docs/pt-br/' : '/docs/');
+export const docsPath = (tag: string) => (tag === 'pt-BR' ? '/pt-br/docs/' : '/docs/');
 /** So do the legal texts. */
-export const legalPath = (tag: string) => (tag === 'pt-BR' ? '/legal/pt-br/' : '/legal/');
+export const legalPath = (tag: string) => (tag === 'pt-BR' ? '/pt-br/legal/' : '/legal/');
 
 export const page = (head: Head, body: string) => `<!doctype html>
 <html lang="${head.lang}"${head.light ? ` data-light="${head.light}"` : ''}>
@@ -30,7 +30,7 @@ export const page = (head: Head, body: string) => `<!doctype html>
 <link rel="preload" href="/assets/fonts/display-latin.woff2" as="font" type="font/woff2" crossorigin>
 ${head.styles.map((name) => `<link rel="stylesheet" href="/assets/${name}.css?v=${head.version}">`).join('\n')}
 ${head.extra ?? ''}
-<script type="module" src="/assets/${head.script}.js?v=${head.version}"></script>
+${head.script ? `<script type="module" src="/assets/${head.script}.js?v=${head.version}"></script>` : ''}
 </head>
 <body>
 ${body}

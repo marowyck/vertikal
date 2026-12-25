@@ -1,5 +1,6 @@
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
+import type { Readable } from 'node:stream';
 import { CreateBucketCommand, DeleteObjectCommand, GetObjectCommand, HeadBucketCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import type { Config } from './config.ts';
@@ -9,6 +10,8 @@ export interface ObjectStorage {
   upload(key: string, file: string, contentType: string): Promise<void>;
   put(key: string, bytes: Buffer, contentType: string): Promise<void>;
   get(key: string): Promise<Buffer>;
+  /** For files too large to hold in memory. */
+  stream(key: string): Promise<Readable>;
   /** Removing something that is not there is not an error. */
   remove(keys: string[]): Promise<void>;
   /** Browsers show the file, or save it when asked to. */
@@ -57,6 +60,10 @@ export class S3Storage implements ObjectStorage {
   async get(key: string): Promise<Buffer> {
     const { Body } = await this.#client.send(new GetObjectCommand({ Bucket: this.#bucket, Key: key }));
     return Buffer.from(await Body!.transformToByteArray());
+  }
+
+  async stream(key: string): Promise<Readable> {
+    return (await this.#client.send(new GetObjectCommand({ Bucket: this.#bucket, Key: key }))).Body as Readable;
   }
 
   async remove(keys: string[]): Promise<void> {

@@ -7,6 +7,7 @@ import { templateFields } from '../../src/modules/videos/index.ts';
 import { locales, type SiteLocale } from '../i18n/index.ts';
 import { SHOWCASE } from '../showcase.ts';
 import type { CatalogEntry, PanelTexts } from '../texts.ts';
+import { iconSvg, type IconName } from '../icons.ts';
 import { footer } from './footer.ts';
 import { esc, page } from './html.ts';
 
@@ -34,7 +35,7 @@ function textsFor(locale: SiteLocale, templates: readonly TemplateDefinition[]):
   const { $schema: _, ...brandSchema } = z.toJSONSchema(brandDetails, { io: 'input', target: 'openapi-3.0' }) as Record<string, unknown>;
   return {
     panel: locale.panel, ui: locale.messages.playground,
-    enter: `${locale.path}enter/`, app: `${locale.path}app/`, admin: '/admin/',
+    enter: `${locale.path}enter/`, app: '/app', admin: '/admin',
     languages: locales.map(({ tag, name }) => ({ tag, name })),
     templates: Object.fromEntries(sorted.flatMap(({ id, translations }) => (translations?.[locale.tag] ? [[id, translations[locale.tag]!]] : []))),
     examples: Object.fromEntries(sorted.map(({ id, examples }) => [id, (examples?.[locale.tag] ?? {}) as Record<string, unknown>])),
@@ -52,14 +53,17 @@ const languages = (locale: SiteLocale, place: string) => `<details class="langua
   .map((l) => `<a href="${l.path}${place}/" hreflang="${l.tag}" lang="${l.tag}"${l === locale ? ' aria-current="page"' : ''}>${l.name}</a>`).join('')}</div></details>`;
 const PRIVATE = '<meta name="robots" content="noindex">';
 
+/** For the pages where no video is made. */
+const withoutCatalog = (locale: SiteLocale, templates: readonly TemplateDefinition[]): PanelTexts =>
+  ({ ...textsFor(locale, templates), templates: {}, examples: {}, stills: {}, catalog: [], brandSchema: {} });
+
 export function enterPage(locale: SiteLocale, version: string, templates: readonly TemplateDefinition[]): string {
   const { panel: { enter: m }, messages: { nav } } = locale;
-  // Only the texts this page uses: the catalogue belongs to the panel.
-  const texts = { ...textsFor(locale, templates), templates: {}, examples: {}, stills: {}, catalog: [], brandSchema: {} };
-  return page({ lang: locale.tag, title: `${m.title} | Vertikal`, description: m.lead, version, script: 'enter', styles: ['base', 'panel'], extra: PRIVATE }, `
+  const texts = withoutCatalog(locale, templates);
+  return page({ lang: locale.tag, title: `${m.title} | Vertikal`, description: m.lead, version, script: 'enter', styles: ['base', 'panel'], extra: PRIVATE, light: 'product-offer' }, `
 <a class="skip" href="#main">${esc(nav.skip)}</a>
 <header class="bar"><a class="wordmark" href="${locale.path}">Vertikal</a><nav>${languages(locale, 'enter')}</nav></header>
-<main class="enter" id="main">
+<main class="enter" id="main"><div class="box">
   <form id="ask" novalidate hidden>
     <h1>${esc(m.title)}</h1>
     <p>${esc(m.lead)}</p>
@@ -78,23 +82,49 @@ export function enterPage(locale: SiteLocale, version: string, templates: readon
     <button type="button" class="button quiet" id="again">${esc(m.again)}</button>
   </div>
   <p class="error" id="problem" role="alert"></p>
-</main>${footer(locale.tag, locales.map((l) => ({ tag: l.tag, name: l.name, href: `${l.path}enter/` })))}
+</div></main>${footer(locale.tag, locales.map((l) => ({ tag: l.tag, name: l.name, href: `${l.path}enter/` })))}
+${embedded(texts)}`);
+}
+
+interface MenuItem { path: string; icon: IconName; name: string }
+
+function panelPage(locale: SiteLocale, version: string, panel: { script: 'app' | 'admin'; main?: MenuItem; menu: MenuItem[]; balance?: boolean }, texts: PanelTexts): string {
+  const { panel: { nav: m, common }, messages: { nav, meta } } = locale;
+  const base = `/${panel.script}`;
+  const link = ({ path, icon, name }: MenuItem, className = '') => `<a${className && ` class="${className}"`} href="${base}/${path}">${iconSvg(icon)}<span>${esc(name)}</span></a>`;
+  return page({ lang: locale.tag, title: `${panel.menu[0]!.name} | Vertikal`, description: meta.description, version, script: panel.script, styles: ['base', 'panel'], extra: PRIVATE, light: 'product-offer' }, `
+<a class="skip" href="#main">${esc(nav.skip)}</a>
+<div class="panel">
+  <header class="phone-bar"><button type="button" class="square" id="menu" aria-label="${esc(m.menu)}" aria-expanded="false" aria-controls="side">${iconSvg('menu')}</button><a class="wordmark" href="${base}/${panel.menu[0]!.path}">Vertikal</a></header>
+  <div class="side" id="side">
+    <div class="brand-row"><a class="wordmark" href="${base}/${panel.menu[0]!.path}">Vertikal</a><button type="button" class="square" id="menu-close" aria-label="${esc(common.close)}">×</button></div>
+    ${panel.main ? link(panel.main, 'button quiet') : ''}
+    <nav aria-label="${esc(m.menu)}">${panel.menu.map((item) => link(item)).join('')}</nav>
+    ${panel.balance ? `<a id="balance" href="${base}/usage" hidden><span></span><progress max="1" value="0" aria-hidden="true"></progress></a>` : ''}
+    <details class="me"><summary><b id="initial" aria-hidden="true"></b><span><strong id="client"></strong><small id="email"></small></span>${iconSvg('more')}</summary>
+      <div><h2>${esc(nav.language)}</h2>${locales.map((l) => `<button type="button" data-language="${l.tag}" lang="${l.tag}"${l === locale ? ' aria-current="true"' : ''}>${l.name}</button>`).join('')}
+      <button type="button" id="sign-out">${iconSvg('leave')}${esc(m.signOut)}</button></div></details>
+  </div>
+  <main id="main" tabindex="-1"><p class="note">${esc(common.loading)}</p></main>
+</div>
+<p id="toast" role="status" hidden></p>
 ${embedded(texts)}`);
 }
 
 export function appPage(locale: SiteLocale, version: string, templates: readonly TemplateDefinition[]): string {
-  const { panel: { nav: m, common }, messages: { nav, meta } } = locale;
-  const views = ['videos', 'create', 'files', 'brands', 'usage', 'account'] as const;
-  return page({ lang: locale.tag, title: `${m.videos} | Vertikal`, description: meta.description, version, script: 'app', styles: ['base', 'panel'], extra: PRIVATE }, `
-<a class="skip" href="#main">${esc(nav.skip)}</a>
-<div class="panel">
-  <header class="side">
-    <div class="who"><a class="wordmark" href="#/videos">Vertikal</a><p id="client"></p></div>
-    <nav aria-label="${esc(m.menu)}">${views.map((view) => `<a href="#/${view}">${esc(m[view])}</a>`).join('')}</nav>
-    <div class="me"><p class="note" id="email"></p>${languages(locale, 'app')}<button type="button" class="small" id="sign-out">${esc(m.signOut)}</button></div>
-  </header>
-  <main id="main" tabindex="-1"><p class="note">${esc(common.loading)}</p></main>
-</div>
-<p id="toast" role="status" hidden></p>
-${embedded(textsFor(locale, templates))}`);
+  const { nav } = locale.panel;
+  return panelPage(locale, version, {
+    script: 'app', balance: true, main: { path: 'videos/new', icon: 'create', name: nav.create },
+    menu: [
+      { path: 'videos', icon: 'videos', name: nav.videos }, { path: 'spreadsheet', icon: 'sheet', name: nav.sheet }, { path: 'files', icon: 'files', name: nav.files },
+      { path: 'brands', icon: 'brands', name: nav.brands }, { path: 'usage', icon: 'usage', name: nav.usage }, { path: 'account', icon: 'account', name: nav.account },
+    ],
+  }, textsFor(locale, templates));
+}
+
+export function adminPage(locale: SiteLocale, version: string, templates: readonly TemplateDefinition[]): string {
+  const { admin } = locale.panel;
+  return panelPage(locale, version, {
+    script: 'admin', menu: [{ path: 'clients', icon: 'clients', name: admin.title }, { path: 'history', icon: 'history', name: admin.history }, { path: 'account', icon: 'account', name: admin.account }],
+  }, withoutCatalog(locale, templates));
 }

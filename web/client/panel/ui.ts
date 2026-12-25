@@ -1,3 +1,4 @@
+import { type IconName, iconSvg } from '../../icons.ts';
 import { element, fill } from '../form.ts';
 import { failureOf, language, reasonFor, texts } from './api.ts';
 
@@ -12,6 +13,17 @@ export const button = (text: string, onClick: (event: MouseEvent) => void, class
   node.addEventListener('click', onClick);
   return node;
 };
+
+export function icon(name: IconName): Element {
+  const holder = element('template', { innerHTML: iconSvg(name) });
+  return holder.content.firstElementChild!;
+}
+export const link = (href: string, text: string, className = '') => element('a', { href, textContent: text, className });
+/** Puts a drawing before the text of a button or link. */
+export function withIcon<T extends HTMLElement>(name: IconName, node: T): T {
+  node.prepend(icon(name));
+  return node;
+}
 
 let hiding: ReturnType<typeof setTimeout> | undefined;
 /** A short message that goes away. Screen readers read it too. */
@@ -58,26 +70,59 @@ export function openDialog(title: string, ...content: Node[]): HTMLDialogElement
   return dialog;
 }
 
-/** Asks before doing something that cannot be undone. Stays open, with the reason, when it fails. */
-export function confirmAction(title: string, text: string, action: string, work: () => Promise<void>, after?: () => void): void {
+/** Asks before doing something that matters. Stays open, with the reason, when it fails. */
+export function confirmAction(title: string, text: string, action: string, work: () => Promise<void>, after?: () => void, style = 'button danger'): void {
   const go = button(action, () => void attempt(go, work).then((done) => {
     if (!done) return;
     dialog.close();
     after?.();
-  }), 'button danger');
+  }), style);
   const cancel = button(common.cancel, () => dialog.close(), 'button quiet');
   const dialog = openDialog(title, element('p', { textContent: text }), element('div', { className: 'actions' }, cancel, go));
   dialog.classList.add('narrow');
   cancel.focus();
 }
 
-export function heading(root: HTMLElement, title: string, ...actions: Node[]): void {
-  const h1 = element('h1', { textContent: title, tabIndex: -1 });
-  root.append(element('header', { className: 'top' }, h1, ...(actions.length ? [element('div', { className: 'actions' }, ...actions)] : [])));
+export interface Heading {
+  title: string;
+  /** Under the title: what this page is for, or how it is going. */
+  lead?: string | Node;
+  /** The page this one belongs to. */
+  back?: { href: string; name: string };
+}
+/** Every page starts with this. Says where the text and the actions are, for pages that change them. */
+export function heading(root: HTMLElement, { title, lead, back }: Heading, ...actions: Node[]): HTMLElement {
+  const buttons = element('div', { className: 'actions' }, ...actions);
+  root.append(element('header', { className: 'top' }, element('div', { className: 'titles' },
+    back ? withIcon('back', link(back.href, back.name, 'back')) : undefined, element('h1', { textContent: title, tabIndex: -1 }),
+    typeof lead === 'string' ? element('p', { className: 'lead', textContent: lead }) : lead), buttons));
+  return buttons;
+}
+
+/** A surface that holds things that belong together. */
+export const box = (...content: (Node | undefined)[]) => element('div', { className: 'box' }, ...content);
+
+/** A title and what it is about on one side, and its box on the other. */
+export function setting(root: HTMLElement, title: string, note: string, content: Node, ...actions: Node[]): void {
+  root.append(element('section', { className: 'setting' }, element('header', {}, element('h2', { textContent: title }), note ? element('p', { className: 'note', textContent: note }) : undefined,
+    actions.length ? element('div', { className: 'actions' }, ...actions) : undefined), box(content)));
+}
+
+export function radios(name: string, className: string, legend: string, options: { value: string; content: Node[] }[], value: string): HTMLFieldSetElement {
+  return element('fieldset', { className: `choice ${className}` }, element('legend', { textContent: legend }), ...options.map((option) =>
+    element('label', {}, element('input', { type: 'radio', name, value: option.value, checked: option.value === value }), ...option.content)));
+}
+/** One of a few, side by side. */
+export const segments = (name: string, legend: string, options: [value: string, text: string][], value: string) =>
+  radios(name, 'segments', legend, options.map(([each, text]) => ({ value: each, content: [element('span', { textContent: text })] })), value);
+
+export function table(headers: string[], rows: (string | Node)[][]): HTMLElement {
+  return element('div', { className: 'table-scroll', tabIndex: 0 }, element('table', {}, element('thead', {}, element('tr', {}, ...headers.map((textContent) => element('th', { scope: 'col', textContent })))),
+    element('tbody', {}, ...rows.map((cells) => element('tr', {}, ...cells.map((cell, index) => element(index ? 'td' : 'th', index ? {} : { scope: 'row' }, typeof cell === 'string' ? document.createTextNode(cell) : cell)))))));
 }
 
 export const emptyState = (title: string, text = '', ...actions: Node[]) =>
-  element('div', { className: 'nothing' }, element('h2', { textContent: title }), text ? element('p', { textContent: text }) : undefined, ...actions);
+  element('div', { className: 'box nothing' }, element('h2', { textContent: title }), text ? element('p', { textContent: text }) : undefined, ...actions);
 
 export function field(label: string, control: HTMLElement, note?: string): HTMLElement {
   control.id ||= `c-${crypto.randomUUID()}`;

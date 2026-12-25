@@ -4,6 +4,7 @@ const en = {
     description: 'Send text, photos and your colour. Get an MP4 for Reels, TikTok, Shorts and the feed. One at a time or a hundred per request, with no AI.',
   },
   nav: { docs: 'Docs', playground: 'Playground', language: 'Language', skip: 'Skip to content' },
+  notFound: { title: 'Page not found', text: 'This address does not exist, or it has moved.', home: 'Go to the home page' },
   hero: {
     title: 'You have the data. Here is the video.',
     lead: 'Your listings, offers, events and vacancies are already written down somewhere. Send them as JSON and each one comes back as an MP4, ready to post.',
@@ -123,6 +124,8 @@ const en = {
     line: 'Line {line}: {message}',
     /** Shown beside a field. */
     fieldErrors: {
+      higher: 'It must be higher than the price or minimum.',
+      after: 'It must be after the first day.',
       required: 'Fill in this field.',
       tooLong: 'Use at most {max} characters.',
       characters: 'Use only Latin letters, digits and common punctuation, without emoji.',

@@ -1,5 +1,5 @@
 /** Asking for a link, and using it. */
-import { closeLanguageMenu } from './languages.ts';
+import { closeLanguageMenu, rememberLanguage } from './languages.ts';
 import { call, failureOf, language, type Me, reasonFor, texts } from './panel/api.ts';
 import { fill } from './form.ts';
 import { fillSite } from './site-config.ts';
@@ -17,7 +17,14 @@ const show = (part: HTMLElement) => {
   for (const other of [ask, confirm, sent]) other.hidden = other !== part;
   problem.textContent = '';
 };
-const go = (kind: Me['kind']) => location.replace(kind === 'admin' ? texts.admin : texts.app);
+/** To the address that asked for the sign-in, when it belongs to this person's panel. */
+const go = (kind: Me['kind']) => {
+  const base = kind === 'admin' ? texts.admin : texts.app;
+  const wanted = localStorage.getItem('vertikal-return') ?? '';
+  localStorage.removeItem('vertikal-return');
+  rememberLanguage(language);
+  location.replace(wanted.startsWith(`${base}/`) ? wanted : base);
+};
 
 // The token is only in the address, after the "#". It leaves the history as soon as it is read.
 const token = location.hash.slice(1);

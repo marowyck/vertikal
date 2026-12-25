@@ -32,6 +32,11 @@ export class BrandRepository {
     await tx.query('DELETE FROM brands WHERE client_id = $1 AND id = $2', [clientId, id]);
   }
 
+  /** When the account is closed. */
+  async deleteAll(clientId: string): Promise<void> {
+    await this.#db.query('DELETE FROM brands WHERE client_id = $1', [clientId]);
+  }
+
   async setDefault(tx: Transaction, clientId: string, id: string): Promise<void> {
     // In two steps, because there may never be two at the same time.
     await tx.query('UPDATE brands SET is_default = false WHERE client_id = $1 AND is_default AND id <> $2', [clientId, id]);

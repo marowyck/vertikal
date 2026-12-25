@@ -6,6 +6,7 @@ import { type VideoView, viewOf } from './video-view.ts';
 export interface VideoFilters {
   status?: VideoStatus | undefined;
   template?: string | undefined;
+  batch?: string | undefined;
   limit: number;
   cursor?: string | undefined;
 }
@@ -26,9 +27,9 @@ export class ListVideos {
   }
 
   /** The same, together with the videos themselves. */
-  async page(clientId: string, { status, template, limit, cursor }: VideoFilters, withData = false) {
+  async page(clientId: string, { status, template, batch, limit, cursor }: VideoFilters, withData = false) {
     const after = cursor === undefined ? undefined : decodeCursor(cursor);
-    const found = await this.#videos.listForClient(clientId, { status, templateId: template, after, limit: limit + 1, withData });
+    const found = await this.#videos.listForClient(clientId, { status, templateId: template, batchId: batch, after, limit: limit + 1, withData });
     const page = found.slice(0, limit);
     return {
       page,

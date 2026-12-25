@@ -6,6 +6,7 @@ const fr: Messages = {
     description: 'Envoyez textes, photos et votre couleur. Recevez un MP4 pour Reels, TikTok, Shorts et le fil. Une par une ou cent par requête, sans IA.',
   },
   nav: { docs: 'Documentation', playground: 'Playground', language: 'Langue', skip: 'Aller au contenu' },
+  notFound: { title: 'Page introuvable', text: 'Cette adresse n’existe pas ou a changé.', home: 'Aller à l’accueil' },
   hero: {
     title: 'Vous avez les données. Voici la vidéo.',
     lead: 'Vos biens, offres, événements et postes sont déjà écrits quelque part. Envoyez-les en JSON : chacun revient en MP4, prêt à publier.',
@@ -124,6 +125,8 @@ const fr: Messages = {
     fix: 'Corrigez les champs signalés ci-dessus.',
     line: 'Ligne {line} : {message}',
     fieldErrors: {
+      higher: 'Doit être supérieur au prix ou au minimum.',
+      after: 'Doit être après le premier jour.',
       required: 'Remplissez ce champ.',
       tooLong: 'Utilisez au maximum {max} caractères.',
       characters: 'Utilisez seulement des lettres latines, des chiffres et la ponctuation courante, sans émojis.',

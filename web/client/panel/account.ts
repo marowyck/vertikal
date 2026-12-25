@@ -1,5 +1,5 @@
 import { call, failureOf, language, type Me, reasonFor, texts } from './api.ts';
-import { attempt, button, confirmAction, copyButton, element, field, fill, heading, moment, notify, number, openDialog, select, type View } from './ui.ts';
+import { attempt, button, confirmAction, copyButton, element, field, fill, heading, moment, notify, number, openDialog, select, setting, type View } from './ui.ts';
 
 const { account: m, common } = texts.panel;
 
@@ -24,19 +24,19 @@ interface Session {
   current: boolean;
 }
 
-function section(root: HTMLElement, title: string, note: string, ...actions: Node[]): HTMLUListElement {
+export function section(root: HTMLElement, title: string, note: string, ...actions: Node[]): HTMLUListElement {
   const list = element('ul', { className: 'rows' });
-  root.append(element('section', {}, element('header', {}, element('div', {}, element('h2', { textContent: title }), note ? element('p', { className: 'note', textContent: note }) : undefined), element('div', { className: 'actions' }, ...actions)), list));
+  setting(root, title, note, list, ...actions);
   return list;
 }
-const row = (title: string, note: string, ...actions: Node[]) =>
+export const row = (title: string, note: string, ...actions: Node[]) =>
   element('li', {}, element('div', { className: 'what' }, element('strong', { textContent: title }), element('span', { className: 'note', textContent: note })), element('div', { className: 'actions' }, ...actions));
 
 /** A small form in a dialog. Stays open, with the reason, when the server refuses. */
-function ask(title: string, text: string, action: string, controls: HTMLElement[], work: () => Promise<void>): void {
+export function ask(title: string, text: string, action: string, controls: HTMLElement[], work: () => Promise<void>, style = 'button'): void {
   const problem = element('p', { className: 'error' });
   problem.setAttribute('role', 'alert');
-  const submit = element('button', { type: 'submit', className: 'button', textContent: action });
+  const submit = element('button', { type: 'submit', className: style, textContent: action });
   const form = element('form', { noValidate: true }, ...controls, problem, element('div', { className: 'actions' }, button(common.cancel, () => dialog.close(), 'button quiet'), submit));
   const dialog = openDialog(title, ...(text ? [element('p', { textContent: text })] : []), form);
   dialog.classList.add('narrow');
@@ -48,10 +48,10 @@ function ask(title: string, text: string, action: string, controls: HTMLElement[
     work().then(() => dialog.close(), (error: unknown) => (problem.textContent = reasonFor(failureOf(error).code))).finally(() => (submit.disabled = false));
   });
 }
-const refuse = (message: string): never => { throw { code: message, message, fields: [] }; };
+export const refuse = (message: string): never => { throw { code: message, message, fields: [] }; };
 
 export const accountView = (me: Me): View => async (root, _parameters, signal) => {
-  heading(root, m.title);
+  heading(root, { title: m.title });
   const isOwner = me.role === 'owner';
 
   // --- People ---
@@ -66,10 +66,12 @@ export const accountView = (me: Me): View => async (root, _parameters, signal) =
       void drawPeople();
     });
   };
-  const people = section(root, m.people, m.peopleNote, ...(isOwner ? [button(m.invite, invite)] : []));
+  // Administrators belong to no client: here they only see their devices.
+  const isMember = me.kind === 'member';
+  const people = isMember ? section(root, m.people, m.peopleNote, ...(isOwner ? [button(m.invite, invite)] : [])) : undefined;
   const drawPeople = () => attempt(undefined, async () => {
     const { members } = await call<{ members: Person[] }>('GET', '/members', { signal });
-    people.replaceChildren(...members.map((person) => {
+    people!.replaceChildren(...members.map((person) => {
       const { id, email, role, joinedAt } = person;
       const note = [m[role], id === me.id ? m.you : '', joinedAt ? '' : m.pending].filter(Boolean).join(' · ');
       if (!isOwner) return row(email, note);
@@ -136,5 +138,5 @@ export const accountView = (me: Me): View => async (root, _parameters, signal) =
     sessions.replaceChildren(...all.map(({ id, device, lastSeenAt, current }) => row(device, current ? m.current : fill(m.seen, { date: moment(lastSeenAt) }),
       ...(current ? [] : [button(m.end, ({ currentTarget }) => void attempt(currentTarget as HTMLButtonElement, () => call('DELETE', `/sessions/${id}`)).then(drawSessions))]))));
   });
-  await Promise.all([drawPeople(), ...(isOwner ? [drawKeys()] : []), drawSessions()]);
+  await Promise.all([...(isMember ? [drawPeople()] : []), ...(isOwner ? [drawKeys()] : []), drawSessions()]);
 };

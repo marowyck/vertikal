@@ -6,7 +6,7 @@ Estes termos valem para o site, o playground e a API do Vertikal ("o serviço"),
 
 O Vertikal transforma em vídeos os textos, imagens, músicas e configurações que você envia, com templates fixos. Os vídeos são desenhados por código. Não usamos inteligência artificial para criar, alterar ou revisar o que você envia.
 
-Os templates, limites e recursos estão descritos no [guia](/docs/pt-br/) e podem evoluir. Avisamos com antecedência qualquer mudança que quebre pedidos existentes, salvo quando a segurança ou a lei exigir que ajamos antes.
+Os templates, limites e recursos estão descritos no [guia](/pt-br/docs/) e podem evoluir. Avisamos com antecedência qualquer mudança que quebre pedidos existentes, salvo quando a segurança ou a lei exigir que ajamos antes.
 
 ## 2. Acesso e chaves
 
