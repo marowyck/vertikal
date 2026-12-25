@@ -28,7 +28,7 @@ docker compose run --rm api node src/entrypoints/admin-cli.ts key:create --clien
 | Endereço | O que é |
 |---|---|
 | http://localhost:3400 | Site, em sete idiomas (português em `/pt-br/`) |
-| http://localhost:3400/playground | Preencha os campos, gere e assista ao vídeo |
+| http://localhost:3400/pt-br/playground | Preencha os campos, gere e assista ao vídeo (também em sete idiomas) |
 | http://localhost:3400/docs | Documentação OpenAPI |
 | http://localhost:9401 | Painel do armazenamento (MinIO) |
 
@@ -134,7 +134,7 @@ Qualquer resposta `2xx` em até 10 segundos vale como recebida. Senão, há mais
 
 ## Criar um template
 
-Crie uma pasta em `templates/` com `index.ts`, `schema.ts`, `example.json` e `scenes/`. A API, o worker, a documentação e o playground a encontram ao reiniciar. Cada cena deve depender só dos dados e do número do quadro. Para testar sem API nem fila:
+Crie uma pasta em `templates/` com `index.ts`, `schema.ts`, `example.json` e `scenes/`. Um `translations.ts` opcional traduz os nomes e as dicas dos campos no playground. A API, o worker, a documentação e o playground a encontram ao reiniciar. Cada cena deve depender só dos dados e do número do quadro. Para testar sem API nem fila:
 
 ```bash
 docker build --target dev -f docker/Dockerfile -t vertikal-dev .

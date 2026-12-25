@@ -28,7 +28,7 @@ docker compose run --rm api node src/entrypoints/admin-cli.ts key:create --clien
 | Address | What it is |
 |---|---|
 | http://localhost:3400 | Site, in seven languages |
-| http://localhost:3400/playground | Fill in the fields, make a video and watch it |
+| http://localhost:3400/playground | Fill in the fields, make a video and watch it. Also in seven languages, e.g. `/pt-br/playground` |
 | http://localhost:3400/docs | OpenAPI documentation |
 | http://localhost:9401 | Storage console (MinIO) |
 
@@ -149,6 +149,7 @@ templates/my-template/
   schema.ts      Zod schema of the fields
   example.json   a request that works (checked at start)
   scenes/        one function per scene: draw(ctx, frame)
+  translations.ts   optional: field names and hints for the playground in other languages
 ```
 
 A scene must depend only on its data and the frame number: no clock, no randomness. Try it without API or queue:
