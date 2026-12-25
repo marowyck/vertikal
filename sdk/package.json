@@ -1,0 +1,11 @@
+{
+  "name": "vertikal",
+  "version": "1.0.0",
+  "description": "Client for the Vertikal API: JSON in, MP4 out.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "files": ["dist", "README.md"],
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "scripts": { "build": "node ../scripts/build-sdk.ts", "prepack": "npm run build" },
+  "keywords": ["video", "api", "mp4", "reels", "tiktok", "shorts", "templates"]
+}

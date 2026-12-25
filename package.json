@@ -1,15 +1,16 @@
 {
   "name": "vertikal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=24"
   },
-  "description": "Template-based vertical video API. JSON in, MP4 out.",
+  "description": "Template-based video API. JSON in, MP4 out.",
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc --noEmit -p web/tsconfig.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web/tsconfig.json && tsc --noEmit -p sdk",
     "build:web": "node web/build.ts",
+    "build:sdk": "node scripts/build-sdk.ts",
     "test": "sh scripts/test.sh",
     "test:unit": "vitest run tests/unit",
     "admin": "docker compose run --rm api node src/entrypoints/admin-cli.ts"
